@@ -1,0 +1,180 @@
+# QMSI — DATA ENGINEERING V1
+
+**Projeto:** Quantum Market State Indicator  
+**Fase:** 1 — Data Engineering  
+**Data:** 2026-12-11  
+**Instrumento inicial:** WIN — Mini-Índice B3  
+**Timezone de referência:** America/Sao_Paulo  
+**Estado:** especificação técnica inicial; ingestão ligada a fornecedor ainda pendente.
+
+## 1. Objetivo
+
+Construir uma camada de dados independente de fornecedor e plataforma, que receba dados históricos ou intradiários, valide sua integridade, associe cada registro à sessão correta e produza um dataset canônico auditável.
+
+Nenhum cálculo do motor matemático QMSI deverá consumir dados brutos diretamente.
+
+## 2. Princípios obrigatórios
+
+1. **Proveniência:** todo lote deve identificar fonte, instrumento, contrato, período, formato e método de aquisição.
+2. **Tempo explícito:** timestamps devem ser timezone-aware. A referência de mercado é America/Sao_Paulo; armazenamento canônico deve preservar instante inequívoco.
+3. **Sessão explícita:** a sessão não será inferida apenas pela data civil. Deve ser atribuída por calendário de negociação versionado.
+4. **Sem mistura de sessões:** VWAP, TWAP, Cumulative Delta e demais acumuladores intradiários serão reiniciados em cada session_id.
+5. **Sem fabricar fluxo:** OHLCV não equivale a negócios classificados por agressor. Delta estimado deverá ser identificado como estimativa.
+6. **Sem correção silenciosa:** linhas inválidas serão rejeitadas ou colocadas em quarentena, com motivo registrado.
+7. **Reprodutibilidade:** mesmo arquivo, configuração, versão de código e calendário devem produzir o mesmo resultado.
+8. **Sem look-ahead:** nenhuma transformação operacional poderá consultar dados posteriores ao instante de cálculo.
+
+## 3. Granularidade e escopo inicial
+
+O primeiro dataset de pesquisa será de barras de 1 minuto. Barras de 5 minutos serão derivadas de dados de granularidade inferior ou obtidas de fonte identificada e comparadas. Dados tick/trade serão uma camada separada, não presumida como disponível.
+
+Instrumento inicial: contratos individuais WIN. Séries contínuas ajustadas não serão tratadas como contratos negociáveis. A regra de rolagem será documentada e não poderá ocultar descontinuidades.
+
+## 4. Contrato canônico
+
+Campos mínimos por barra:
+
+| Campo | Tipo lógico | Obrigatório | Regra |
+|---|---|---:|---|
+| timestamp | datetime timezone-aware | Sim | Instante de referência da barra |
+| symbol | string | Sim | Ex.: WIN |
+| contract | string | Sim | Identificador do vencimento efetivamente negociado |
+| session_id | string | Sim após calendar join | Identificador único do pregão/sessão |
+| open | decimal/float | Sim | Preço válido |
+| high | decimal/float | Sim | Maior ou igual a open, close e low |
+| low | decimal/float | Sim | Menor ou igual a open, close e high |
+| close | decimal/float | Sim | Preço válido |
+| volume | integer | Sim | Volume não negativo; unidade documentada |
+| financial_volume | decimal/float | Não | Unidade monetária e metodologia documentadas |
+| buyer_aggressor_volume | integer/float | Não | Exige origem e regra de classificação |
+| seller_aggressor_volume | integer/float | Não | Exige origem e regra de classificação |
+| trade_count | integer | Não | Quantidade de negócios, se fornecida |
+| source_id | string | Sim no lote | Identificador da fonte |
+
+As unidades de volume e volume financeiro devem ser registradas por fornecedor. Não assumir que contratos, quantidade de negócios e volume financeiro são equivalentes.
+
+## 5. Camadas de armazenamento
+
+- **raw/**: cópia imutável do arquivo recebido.
+- **quarantine/**: linhas ou lotes rejeitados, acompanhados de motivos.
+- **processed/**: dados validados e normalizados.
+- **manifests/**: proveniência, hashes, parâmetros, calendário e estatísticas do lote.
+
+Não sobrescrever dados brutos. Correções devem gerar novo lote e novo manifesto.
+
+## 6. Calendário de negociação
+
+O calendário será uma tabela versionada com, no mínimo:
+
+- session_id;
+- session_date;
+- market;
+- timezone;
+- open_timestamp;
+- close_timestamp;
+- session_type;
+- source;
+- calendar_version.
+
+A sessão não será codificada como um horário fixo permanente no programa. Feriados, sessões especiais, alterações de horário e leilões exigem fonte e regra explícitas. A política para leilões e barras parciais será definida antes de incluí-los no dataset.
+
+A atribuição de sessão deverá usar intervalos documentados. Registros fora de qualquer sessão válida serão rejeitados ou classificados como fora de sessão; nunca atribuídos automaticamente ao pregão anterior.
+
+## 7. Regras de qualidade
+
+### Bloqueantes
+- timestamp ausente ou sem timezone;
+- symbol ou contract ausente;
+- OHLC não numérico ou não finito;
+- high inferior a qualquer outro preço da barra;
+- low superior a qualquer outro preço da barra;
+- volume negativo;
+- chave duplicada (timestamp, symbol, contract, interval);
+- sessão inexistente ou incompatível com o calendário;
+- timestamp fora da janela permitida.
+
+### Alertas
+- lacunas temporais;
+- barras sem negócios;
+- volume financeiro zero com volume positivo;
+- saltos de preço extremos;
+- mudança inesperada de unidade;
+- desequilíbrio agressor inconsistente;
+- divergência entre soma de barras e totais fornecidos pela origem.
+
+Alertas não serão automaticamente corrigidos. A política de tolerância será calibrada com o fornecedor e documentada.
+
+## 8. Acumuladores intradiários
+
+Todo acumulador deverá ser indexado por session_id e contrato, no mínimo.
+
+Exemplos:
+- Cumulative Delta;
+- volume acumulado;
+- volume financeiro acumulado;
+- numerador e denominador da VWAP;
+- TWAP, caso venha a ser incluído.
+
+Uma mudança de session_id implica reinicialização. Uma mudança de contrato também exige segregação, mesmo que ocorra dentro de uma data civil.
+
+## 9. Manifesto de lote
+
+Cada lote deverá registrar:
+- batch_id;
+- source_id e nome do fornecedor;
+- instrumento e contrato;
+- intervalo temporal;
+- granularidade;
+- timezone de origem;
+- hash SHA-256 do arquivo bruto;
+- tamanho e número de registros;
+- número de registros aceitos/rejeitados;
+- versão do schema;
+- versão do calendário;
+- versão do código;
+- parâmetros de transformação;
+- timestamp de ingestão;
+- observações e limitações.
+
+## 10. Estratégia de validação
+
+A validação será incremental:
+1. validação estrutural do arquivo;
+2. validação de tipos e campos;
+3. validação OHLCV;
+4. detecção de duplicidades;
+5. associação ao calendário;
+6. verificação de lacunas;
+7. reconciliação de totais com a fonte, quando disponível;
+8. geração do manifesto.
+
+Não haverá treinamento de modelos nem cálculo de sinais na FASE 1.
+
+## 11. Critérios de aceite da FASE 1
+
+- contrato canônico documentado;
+- calendário externo versionado e associado por session_id;
+- dados brutos preservados;
+- validações bloqueantes automatizadas;
+- quarentena com motivo;
+- manifesto de proveniência reproduzível;
+- acumuladores reiniciados por sessão e contrato;
+- fornecedor e licença/termos de uso documentados;
+- conjunto histórico piloto reconciliado.
+
+## 12. Dependência pendente
+
+A implementação do adaptador real depende da identificação da fonte dos dados intradiários WIN. Antes de escolher um fornecedor, verificar disponibilidade de:
+- barras históricas de 1 minuto;
+- negócios individuais;
+- volume financeiro;
+- classificação de agressor;
+- histórico por contrato;
+- política de correções e ajustes;
+- licença de uso, armazenamento e processamento.
+
+**Não presumir que COTAHIST atende ao requisito intradiário:** COTAHIST é um arquivo de histórico de negociações com granularidade e conteúdo próprios, não substitui automaticamente dados tick ou barras de 1 minuto para WIN.
+
+## 13. Estado
+
+Especificação V1 criada. O adaptador de fornecedor permanece bloqueado até decisão sobre a fonte de dados. Próximo entregável: piloto de ingestão com arquivo real e manifesto reproduzível.
