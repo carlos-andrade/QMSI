@@ -127,22 +127,110 @@ def test_absence_statuses_reject_values():
         )
 
 
-def test_schedule_rejects_publication_after_effective_date():
-    with pytest.raises(ValueError, match="before it is published"):
+def test_schedule_allows_publication_that_declares_retroactive_validity():
+    retroactive = ScheduleVersion(
+        schedule_id="RETRO",
+        exchange="B3",
+        instrument="FUT WIN",
+        timezone_name="America/Sao_Paulo",
+        effective_from=date(2025, 3, 10),
+        effective_until=None,
+        published_on=date(2025, 3, 25),
+        source_title="B3 Circular errata",
+        source_reference="https://www.b3.com.br/source",
+        facts=(ScheduleFact(
+            "OPEN", FactStatus.DOCUMENTED, "09:00", "Open", "Source"
+        ),),
+        recorded_from=date(2025, 3, 25),
+    )
+    assert retroactive.effective_from == date(2025, 3, 10)
+    assert retroactive.recorded_from == date(2025, 3, 25)
+
+
+def test_schedule_rejects_recording_before_publication():
+    with pytest.raises(ValueError, match="cannot precede publication"):
         ScheduleVersion(
             schedule_id="BAD",
             exchange="B3",
             instrument="FUT WIN",
             timezone_name="America/Sao_Paulo",
-            effective_from=date(2025, 11, 3),
+            effective_from=date(2025, 3, 10),
             effective_until=None,
-            published_on=date(2025, 11, 4),
+            published_on=date(2025, 3, 25),
+            recorded_from=date(2025, 3, 24),
             source_title="Source",
             source_reference="URL",
             facts=(ScheduleFact(
                 "OPEN", FactStatus.DOCUMENTED, "09:00", "Open", "Source"
             ),),
         )
+
+
+def test_bitemporal_resolution_reconstructs_what_was_known_at_cutoff():
+    first = make_version("V1", date(2025, 3, 10), date(2025, 12, 31))
+    first = __import__("dataclasses").replace(
+        first, published_on=date(2025, 3, 10),
+        recorded_from=date(2025, 3, 10), recorded_until=date(2025, 3, 25)
+    )
+    corrected = __import__("dataclasses").replace(
+        first, schedule_id="V2", published_on=date(2025, 3, 25),
+        recorded_from=date(2025, 3, 25), recorded_until=None,
+        supersedes_schedule_ids=("V1",)
+    )
+    registry = ScheduleRegistry((first, corrected))
+
+    assert registry.resolve(
+        "FUT WIN", date(2025, 4, 1), known_as_of=date(2025, 3, 24)
+    ).schedule_id == "V1"
+    assert registry.resolve(
+        "FUT WIN", date(2025, 4, 1), known_as_of=date(2025, 3, 25)
+    ).schedule_id == "V2"
+    assert registry.resolve("FUT WIN", date(2025, 4, 1)).schedule_id == "V2"
+
+
+def test_bitemporal_registry_rejects_overlap_in_both_time_dimensions():
+    first = make_version("V1", date(2025, 3, 10), date(2025, 12, 31))
+    second = __import__("dataclasses").replace(first, schedule_id="V2")
+    with pytest.raises(ValueError, match="both valid time and transaction time"):
+        ScheduleRegistry((first, second))
+
+
+def test_bitemporal_registry_allows_valid_time_overlap_when_knowledge_is_sequential():
+    first = make_version("V1", date(2025, 3, 10), date(2025, 12, 31))
+    first = __import__("dataclasses").replace(
+        first, published_on=date(2025, 3, 10),
+        recorded_from=date(2025, 3, 10), recorded_until=date(2025, 3, 25)
+    )
+    second = __import__("dataclasses").replace(
+        first, schedule_id="V2", published_on=date(2025, 3, 25),
+        recorded_from=date(2025, 3, 25), recorded_until=None,
+        supersedes_schedule_ids=("V1",)
+    )
+    registry = ScheduleRegistry((first, second))
+    assert registry.resolve("FUT WIN", date(2025, 4, 1), date(2025, 3, 24)).schedule_id == "V1"
+    assert registry.resolve("FUT WIN", date(2025, 4, 1), date(2025, 3, 25)).schedule_id == "V2"
+
+
+def test_bitemporal_registry_rejects_unknown_superseded_id():
+    version = __import__("dataclasses").replace(
+        make_version(), supersedes_schedule_ids=("MISSING",)
+    )
+    with pytest.raises(ValueError, match="unknown superseded"):
+        ScheduleRegistry((version,))
+
+
+def test_bitemporal_registry_rejects_supersession_cycle():
+    first = __import__("dataclasses").replace(
+        make_version("V1"), supersedes_schedule_ids=("V2",)
+    )
+    second = __import__("dataclasses").replace(
+        make_version("V2", date(2026, 3, 9), None),
+        published_on=date(2025, 10, 24),
+        recorded_from=date(2025, 10, 24),
+        supersedes_schedule_ids=("V1",)
+    )
+    with pytest.raises(ValueError, match="acyclic"):
+        ScheduleRegistry((first, second))
 
 
 def test_datetime_is_not_accepted_as_trading_date():
