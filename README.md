@@ -31,6 +31,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Auditoria técnica do canal P V1](docs/CHANNEL_P_AUDIT_V1.md)
 - [Canal F (Flow) V1 — definição operacional provisória](docs/CHANNEL_F_FLOW_V1.md)
 - [Canal V (Volume) V1 — definição operacional provisória](docs/CHANNEL_V_VOLUME_V1.md)
+- [Canal L (Location) V1 — definição operacional provisória](docs/CHANNEL_L_LOCATION_V1.md)
 - [Metodologia de janelas do canal P V1](docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md)
 
 ## Estrutura inicial
@@ -47,6 +48,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
 - `src/qmsi/channels/channel_f.py`: features descritivas de agressor BUY/SELL somente quando classificadas pela fonte; quantidade UNKNOWN e cobertura são reportadas separadamente.
 - `src/qmsi/channels/channel_v.py`: contagem, quantidade total, distribuição de tamanho e concentração por negócio; não calcula volume financeiro.
+- `src/qmsi/channels/channel_l.py`: VWAP cumulativa por sessão e localização do último negócio; exige atestado de completude do fluxo desde a abertura.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
 - `src/qmsi/channels/window_evaluation.py`: agregação descritiva de cobertura e distribuições sobre instantes de decisão fornecidos pelo chamador.
@@ -97,3 +99,6 @@ O Canal F foi implementado como proposta operacional provisória de Flow. O imba
 
 
 O Canal V foi implementado como proposta operacional provisória. Mede número de negócios, quantidade total, média, mediana, máximo, participação do maior negócio e HHI da distribuição de quantidade por negócio. Não calcula volume financeiro nem identifica participantes; os testes são sintéticos e não representam validação de feed WIN.
+
+
+O Canal L foi implementado provisoriamente como VWAP cumulativa por sessão. Leilões são excluídos da soma; o acumulador atravessa segmentos contínuos da mesma sessão sem reiniciar. A função exige atestado explícito de completude do fluxo desde a abertura, que não é verificável pelo próprio módulo. Inclinação temporal da VWAP permanece fora desta primeira implementação.
