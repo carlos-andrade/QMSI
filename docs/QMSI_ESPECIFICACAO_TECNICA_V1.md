@@ -175,6 +175,8 @@ Se o lado agressor não existir ou não for confiável:
 
 Cumulative Delta, quando disponível, será acumulado por sessão e contrato, reiniciando na abertura de cada sessão.
 
+**Aditivo de implementação — Canal F provisório:** o módulo `src/qmsi/channels/channel_f.py` calcula (Q_B), (Q_S), (Q_U), quantidade classificada (Q_C=Q_B+Q_S), quantidade total (Q_T), fluxo assinado (Q_B-Q_S), cobertura (Q_C/Q_T) e participação desconhecida (Q_U/Q_T). O imbalance é ((Q_B-Q_S)/Q_C) quando (Q_C>0); quando não há quantidade classificada, retorna `None), não zero. Não usa (epsilon) arbitrário para fabricar valor numérico em ausência total de classificação. A semântica é uma implementação operacional provisória, sujeita à consolidação global dos canais.
+
 ### 5.3 Canal V — Volume
 
 Separar rigorosamente:
