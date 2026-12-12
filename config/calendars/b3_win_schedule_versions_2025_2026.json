@@ -1,0 +1,363 @@
+{
+  "schema_version": "1.0",
+  "exchange": "B3",
+  "instrument": "FUT WIN",
+  "timezone_name": "America/Sao_Paulo",
+  "validity_semantics": "inclusive calendar dates",
+  "versions": [
+    {
+      "schedule_id": "B3-OC-043-2025-VNC-FUT-WIN",
+      "exchange": "B3",
+      "instrument": "FUT WIN",
+      "timezone_name": "America/Sao_Paulo",
+      "effective_from": "2025-11-03",
+      "effective_until": "2026-03-08",
+      "published_on": "2025-10-23",
+      "source_title": "Ofício Circular B3 043/2025-VNC, Anexo 1",
+      "source_reference": "https://www.b3.com.br/data/files/36/22/17/A0/0131A910F51990A9AC094EA8/OC%20043-2025-VNC%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf",
+      "facts": [
+        {
+          "key": "REGULAR_TRADING_OPEN",
+          "status": "DOCUMENTED",
+          "value": "09:00",
+          "meaning": "Início da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "REGULAR_TRADING_CLOSE",
+          "status": "DOCUMENTED",
+          "value": "18:25",
+          "meaning": "Fim da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "PRE_OPEN_START",
+          "status": "DERIVED",
+          "value": "08:55",
+          "meaning": "Início da pré-abertura",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Derivado de 09:00 menos cinco minutos, conforme nota (1)."
+        },
+        {
+          "key": "ELECTRONIC_CALL_START",
+          "status": "DOCUMENTED",
+          "value": "18:25",
+          "meaning": "Início do call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "ELECTRONIC_CALL_END",
+          "status": "NOT_SPECIFIED",
+          "value": null,
+          "meaning": "Fim do call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). A tabela não apresenta campo de encerramento do call."
+        },
+        {
+          "key": "ORDER_CANCEL_BEFORE_TRADING_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Cancelamento de ofertas antes da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_BEFORE_TRADING_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim do cancelamento de ofertas antes da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_AFTER_CALL_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Cancelamento de ofertas após o call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_AFTER_CALL_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim do cancelamento de ofertas após o call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXTENDED_TRADING_D0_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Início da negociação estendida D0",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXTENDED_TRADING_D0_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim da negociação estendida D0",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "AFTER_HOURS_D1_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Início da negociação after-hours D+1",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "AFTER_HOURS_D1_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim da negociação after-hours D+1",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXPIRING_CONTRACT_TRADING_CLOSE",
+          "status": "DOCUMENTED",
+          "value": "18:00",
+          "meaning": "Encerramento da negociação do contrato vincendo",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Exceção de vencimento indicada na nota (2)."
+        },
+        {
+          "key": "SETTLEMENT_PRICE_WINDOW",
+          "status": "DOCUMENTED",
+          "value": "18:00-18:15",
+          "meaning": "Janela de apuração do preço de ajuste",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Nota (4); não representa por si só uma pausa de negociação."
+        }
+      ]
+    },
+    {
+      "schedule_id": "B3-OC-005-2026-PRE-FUT-WIN",
+      "exchange": "B3",
+      "instrument": "FUT WIN",
+      "timezone_name": "America/Sao_Paulo",
+      "effective_from": "2026-03-09",
+      "effective_until": "2026-11-02",
+      "published_on": "2026-02-24",
+      "source_title": "Ofício Circular B3 005/2026-PRE, Anexo 1",
+      "source_reference": "https://www.b3.com.br/data/files/E3/B2/C2/12/BC09C910F37907C9AC094EA8/OC%20005-2026%20PRE%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf",
+      "facts": [
+        {
+          "key": "REGULAR_TRADING_OPEN",
+          "status": "DOCUMENTED",
+          "value": "09:00",
+          "meaning": "Início da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "REGULAR_TRADING_CLOSE",
+          "status": "DOCUMENTED",
+          "value": "18:25",
+          "meaning": "Fim da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "PRE_OPEN_START",
+          "status": "DERIVED",
+          "value": "08:55",
+          "meaning": "Início da pré-abertura",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Derivado de 09:00 menos cinco minutos, conforme nota (1)."
+        },
+        {
+          "key": "ELECTRONIC_CALL_START",
+          "status": "DOCUMENTED",
+          "value": "18:25",
+          "meaning": "Início do call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "ELECTRONIC_CALL_END",
+          "status": "NOT_SPECIFIED",
+          "value": null,
+          "meaning": "Fim do call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). A tabela não apresenta campo de encerramento do call."
+        },
+        {
+          "key": "ORDER_CANCEL_BEFORE_TRADING_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Cancelamento de ofertas antes da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_BEFORE_TRADING_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim do cancelamento de ofertas antes da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_AFTER_CALL_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Cancelamento de ofertas após o call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_AFTER_CALL_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim do cancelamento de ofertas após o call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXTENDED_TRADING_D0_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Início da negociação estendida D0",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXTENDED_TRADING_D0_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim da negociação estendida D0",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "AFTER_HOURS_D1_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Início da negociação after-hours D+1",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "AFTER_HOURS_D1_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim da negociação after-hours D+1",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXPIRING_CONTRACT_TRADING_CLOSE",
+          "status": "DOCUMENTED",
+          "value": "18:00",
+          "meaning": "Encerramento da negociação do contrato vincendo",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Exceção de vencimento indicada na nota (2)."
+        },
+        {
+          "key": "SETTLEMENT_PRICE_WINDOW",
+          "status": "DOCUMENTED",
+          "value": "18:00-18:15",
+          "meaning": "Janela de apuração do preço de ajuste",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Nota (4); não representa por si só uma pausa de negociação."
+        }
+      ]
+    },
+    {
+      "schedule_id": "B3-OC-050-2026-VNC-FUT-WIN",
+      "exchange": "B3",
+      "instrument": "FUT WIN",
+      "timezone_name": "America/Sao_Paulo",
+      "effective_from": "2026-11-03",
+      "effective_until": null,
+      "published_on": "2026-10-13",
+      "source_title": "Ofício Circular B3 050/2026-VNC, Anexo 1",
+      "source_reference": "https://www.b3.com.br/data/files/99/B7/82/67/8A631A103BBB511AAC094EA8/OC%20050-2026-VNC%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf",
+      "facts": [
+        {
+          "key": "REGULAR_TRADING_OPEN",
+          "status": "DOCUMENTED",
+          "value": "09:00",
+          "meaning": "Início da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "REGULAR_TRADING_CLOSE",
+          "status": "DOCUMENTED",
+          "value": "18:25",
+          "meaning": "Fim da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "PRE_OPEN_START",
+          "status": "DERIVED",
+          "value": "08:55",
+          "meaning": "Início da pré-abertura",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Derivado de 09:00 menos cinco minutos, conforme nota (1)."
+        },
+        {
+          "key": "ELECTRONIC_CALL_START",
+          "status": "DOCUMENTED",
+          "value": "18:25",
+          "meaning": "Início do call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Valor explícito na linha FUT WIN."
+        },
+        {
+          "key": "ELECTRONIC_CALL_END",
+          "status": "NOT_SPECIFIED",
+          "value": null,
+          "meaning": "Fim do call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). A tabela não apresenta campo de encerramento do call."
+        },
+        {
+          "key": "ORDER_CANCEL_BEFORE_TRADING_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Cancelamento de ofertas antes da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_BEFORE_TRADING_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim do cancelamento de ofertas antes da negociação normal",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_AFTER_CALL_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Cancelamento de ofertas após o call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "ORDER_CANCEL_AFTER_CALL_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim do cancelamento de ofertas após o call eletrônico",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXTENDED_TRADING_D0_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Início da negociação estendida D0",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXTENDED_TRADING_D0_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim da negociação estendida D0",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "AFTER_HOURS_D1_START",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Início da negociação after-hours D+1",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "AFTER_HOURS_D1_END",
+          "status": "NOT_SCHEDULED",
+          "value": null,
+          "meaning": "Fim da negociação after-hours D+1",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Campo indicado por traço na tabela FUT WIN."
+        },
+        {
+          "key": "EXPIRING_CONTRACT_TRADING_CLOSE",
+          "status": "DOCUMENTED",
+          "value": "18:00",
+          "meaning": "Encerramento da negociação do contrato vincendo",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Exceção de vencimento indicada na nota (2)."
+        },
+        {
+          "key": "SETTLEMENT_PRICE_WINDOW",
+          "status": "DOCUMENTED",
+          "value": "18:00-18:15",
+          "meaning": "Janela de apuração do preço de ajuste",
+          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Nota (4); não representa por si só uma pausa de negociação."
+        }
+      ]
+    }
+  ]
+}
