@@ -34,6 +34,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
+- `src/qmsi/channels/window_evaluation.py`: agregação descritiva de cobertura e distribuições sobre instantes de decisão fornecidos pelo chamador.
 - `docs/CHANNEL_P_PRICE_V1.md`: metodologia, fórmulas, limites e testes do canal P.
 - `tests/`: testes do contrato, sessão e invariantes matemáticos.
 - `docs/`: especificações e decisões auditáveis.
