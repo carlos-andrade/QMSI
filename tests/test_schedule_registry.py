@@ -293,6 +293,40 @@ def test_official_win_schedule_config_loads_and_resolves_expected_periods():
         "FUT WIN", date(2026, 11, 3), known_as_of=date(2026, 10, 13)
     ).schedule_id == "B3-OC-050-2026-VNC-FUT-WIN"
 
+    # Historical retroactive publications: same market-valid interval,
+    # different knowledge intervals.
+    assert registry.resolve(
+        "FUT WIN", date(2025, 4, 1), known_as_of=date(2025, 3, 24)
+    ).schedule_id == "B3-OC-014-2025-PRE-FUT-WIN"
+    assert registry.resolve(
+        "FUT WIN", date(2025, 4, 1), known_as_of=date(2025, 3, 25)
+    ).schedule_id == "B3-OC-040-2025-PRE-FUT-WIN"
+    assert registry.resolve(
+        "FUT WIN", date(2025, 4, 1), known_as_of=date(2025, 6, 25)
+    ).schedule_id == "B3-OC-040-2025-PRE-FUT-WIN"
+    assert registry.resolve(
+        "FUT WIN", date(2025, 4, 1), known_as_of=date(2025, 6, 26)
+    ).schedule_id == "B3-OC-017-2025-VNC-FUT-WIN"
+
+    # The October publication is for the November validity window; it does
+    # not erase the then-current schedule for October trading dates.
+    assert registry.resolve(
+        "FUT WIN", date(2025, 10, 20), known_as_of=date(2025, 10, 15)
+    ).schedule_id == "B3-OC-017-2025-VNC-FUT-WIN"
+    assert registry.resolve(
+        "FUT WIN", date(2025, 11, 5), known_as_of=date(2025, 10, 15)
+    ).schedule_id == "B3-OC-040-2025-VNC-FUT-WIN"
+    assert registry.resolve(
+        "FUT WIN", date(2025, 11, 5), known_as_of=date(2025, 10, 23)
+    ).schedule_id == "B3-OC-043-2025-VNC-FUT-WIN"
+
+    early_2025 = registry.resolve("FUT WIN", date(2025, 4, 1))
+    assert early_2025.fact("EXPIRING_CONTRACT_TRADING_CLOSE").value == "17:00"
+    assert early_2025.fact("SETTLEMENT_PRICE_WINDOW").value == "17:00-17:15"
+    late_2025 = registry.resolve("FUT WIN", date(2025, 11, 5))
+    assert late_2025.fact("EXPIRING_CONTRACT_TRADING_CLOSE").value == "18:00"
+    assert late_2025.fact("SETTLEMENT_PRICE_WINDOW").value == "18:00-18:15"
+
 
 
 def test_schedule_rejects_unknown_iana_timezone():
