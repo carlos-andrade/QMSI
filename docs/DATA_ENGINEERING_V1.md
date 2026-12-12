@@ -248,3 +248,53 @@ Até o fechamento desses itens, não implementar um parser presumindo cabeçalho
 Inspecionar recursivamente o acervo B3, localizar os artefatos históricos relativos ao WIN e selecionar um arquivo piloto. Só então definir o adaptador de ingestão e seus testes.
 
 **Estado da decisão:** fonte institucional escolhida (B3); arquivo histórico WIN específico e formato ainda não confirmados.
+
+
+---
+
+## 15. Aditivo de arquitetura — granularidade tick aprovada (2026-12-12)
+
+Esta seção registra a decisão posterior da Especificação Técnica QMSI V1 e prevalece sobre qualquer referência anterior a barras de 1 minuto como granularidade primária.
+
+### 15.1 Decisão
+
+A granularidade primária da QMSI V1 é **negócio individual (tick / trade-by-trade)**. Neste documento, tick significa evento de negócio executado, não tick size do contrato.
+
+Barras OHLCV poderão ser derivadas dos negócios para visualização, agregações e comparação com baselines. Não são a fonte observacional primária definida para a V1.
+
+### 15.2 Contrato de evento pretendido
+
+O contrato tick deverá ser definido após inspeção de uma amostra real e deverá contemplar, conforme efetiva disponibilidade da fonte:
+
+- event_timestamp;
+- symbol;
+- contract;
+- price;
+- quantity e unidade;
+- source_id;
+- trade_id e/ou sequence_number, se fornecidos;
+- aggressor_side e metodologia, se fornecidos;
+- receive_timestamp, quando disponível;
+- event_action para correções/cancelamentos, se existentes;
+- referência ao payload bruto.
+
+Não presumir que todos os campos opcionais existam. Não preencher agressor desconhecido com zero ou lado inferido. Não deduplicar negócios usando somente timestamp, preço e quantidade sem garantia de unicidade da fonte.
+
+### 15.3 Estado do código atual
+
+O contrato implementado em src/qmsi/data_contract.py e a suíte associada são orientados a barras OHLCV. Eles permanecem preservados como implementação existente, mas **não constituem implementação do contrato tick**.
+
+A evolução deverá criar contrato e validação próprios para eventos de negócio, com testes unitários e de integração baseados em amostra real. Não adaptar silenciosamente a semântica de barras para ticks.
+
+### 15.4 Dependência da atualização B3
+
+A base do repositório B3 está em atualização. Por decisão do responsável, o QMSI não deverá, nesta etapa, inventariar para ingestão, copiar, baixar, transformar ou integrar arquivos WIN do B3. A escolha do B3 como fonte de referência permanece registrada; a inspeção do acervo e a seleção do arquivo piloto serão retomadas somente após conclusão da atualização e autorização.
+
+### 15.5 Prevalência documental
+
+Em caso de divergência:
+1. QMSI_ESPECIFICACAO_TECNICA_V1.md define as decisões de produto, matemática e granularidade;
+2. este documento define a engenharia de dados, respeitando a decisão tick;
+3. código existente descreve somente o que está efetivamente implementado e testado.
+
+A decisão tick não declara concluída a FASE 1. Permanecem pendentes o arquivo real, layout, proveniência, direitos de uso, contrato tick, calendário aplicável, testes e manifesto de um lote piloto.
