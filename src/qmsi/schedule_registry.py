@@ -189,12 +189,9 @@ class ScheduleRegistry:
                 superseded = by_id[superseded_id]
                 if superseded.instrument != item.instrument:
                     raise ValueError("a schedule may supersede only the same instrument")
-                assert item.recorded_from is not None
-                assert superseded.recorded_from is not None
-                if item.recorded_from <= superseded.recorded_from:
-                    raise ValueError("superseding schedule must be recorded later")
 
-        # Detect cycles in the directed supersession graph.
+        # Detect cycles before checking edge chronology, so cyclic graphs receive
+        # the precise structural error rather than an incidental date-order error.
         visiting: set[str] = set()
         visited: set[str] = set()
 
@@ -211,6 +208,14 @@ class ScheduleRegistry:
 
         for schedule_id in ids:
             visit(schedule_id)
+
+        for item in self.versions:
+            for superseded_id in item.supersedes_schedule_ids:
+                superseded = by_id[superseded_id]
+                assert item.recorded_from is not None
+                assert superseded.recorded_from is not None
+                if item.recorded_from <= superseded.recorded_from:
+                    raise ValueError("superseding schedule must be recorded later")
 
     def resolve(
         self,
