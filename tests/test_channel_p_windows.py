@@ -9,7 +9,7 @@ from qmsi.channels.windows import (
     select_trade_count_window,
 )
 from qmsi.session import scope_tick_events
-from qmsi.tick_contract import TickEvent
+from qmsi.tick_contract import EventAction, TickEvent
 
 
 OPEN = datetime(2026, 12, 12, 13, 0, tzinfo=timezone.utc)
@@ -146,3 +146,20 @@ def test_scoped_events_retain_calendar_boundaries():
     items = scoped([event(0, 100), event(1, 101)])
     assert items[0].session_open_timestamp == OPEN
     assert items[0].session_close_timestamp == CLOSE
+
+
+
+def test_price_windows_reject_corrections_and_cancellations():
+    cancelled = TickEvent(
+        event_timestamp=OPEN + timedelta(seconds=1),
+        symbol="WIN",
+        contract="WINZ26",
+        price=Decimal("101"),
+        quantity=Decimal("1"),
+        source_id="synthetic-window-test",
+        event_action=EventAction.CANCEL,
+        reference_trade_id="trade-1",
+    )
+    items = scoped([event(0, 100), cancelled])
+    with pytest.raises(ValueError, match="executed TRADE events only"):
+        select_trade_count_window(items, window_size=2)
