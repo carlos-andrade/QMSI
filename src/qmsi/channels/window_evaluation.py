@@ -6,6 +6,7 @@ It does not choose a sampling cadence or perform statistical inference.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from math import fsum
 from statistics import median, pstdev
 from typing import Sequence
@@ -47,8 +48,8 @@ class SessionWindowEvaluation:
     contract: str
     session_id: str
     calendar_version: str
-    first_decision_timestamp: object
-    last_decision_timestamp: object
+    first_decision_timestamp: datetime
+    last_decision_timestamp: datetime
     decision_count: int
     trade_count: WindowVariantSummary
     clock_time: WindowVariantSummary
@@ -79,7 +80,8 @@ def _summarize_variant(
     for result in available:
         selection = result.selection
         features = result.features
-        assert selection is not None and features is not None
+        if selection is None or features is None:
+            raise ValueError("available window result is missing selection/features")
         values["event_count"].append(float(selection.event_count))
         values["observed_duration_seconds"].append(
             selection.observed_duration_seconds
