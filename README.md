@@ -29,6 +29,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Manifesto de proveniência de dados V1](docs/DATA_MANIFEST_V1.md)
 - [Mathematical Foundations V1](docs/MATHEMATICAL_FOUNDATIONS.md)
 - [Auditoria técnica do canal P V1](docs/CHANNEL_P_AUDIT_V1.md)
+- [Canal F (Flow) V1 — definição operacional provisória](docs/CHANNEL_F_FLOW_V1.md)
 - [Metodologia de janelas do canal P V1](docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md)
 
 ## Estrutura inicial
@@ -43,6 +44,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/session.py`: associação de eventos tick ao calendário tabular legado e ao novo calendário segmentado, preservando a classificação intradiária.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
+- `src/qmsi/channels/channel_f.py`: features descritivas de agressor BUY/SELL somente quando classificadas pela fonte; quantidade UNKNOWN e cobertura são reportadas separadamente.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
 - `src/qmsi/channels/window_evaluation.py`: agregação descritiva de cobertura e distribuições sobre instantes de decisão fornecidos pelo chamador.
@@ -87,3 +89,6 @@ As exceções oficiais de 2026 foram estruturadas em artefato separado, com 14 d
 
 
 O Schedule Registry V2 substitui a regra temporal unidimensional. A validade usa intervalos inclusivos; o tempo de conhecimento usa [recorded_from, recorded_until), com fim exclusivo. Relações de substituição são explícitas e não eliminam automaticamente a validade histórica de uma publicação para datas anteriores.
+
+
+O Canal F foi implementado como proposta operacional provisória de Flow. O imbalance usa somente quantidade com agressor classificado; a cobertura e a quantidade UNKNOWN são apresentadas separadamente. Não há inferência de agressor, detecção de absorção ou previsão. A semântica global dos canais ainda não está congelada.
