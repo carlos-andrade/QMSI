@@ -29,6 +29,8 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
 - `src/qmsi/session.py`: associação de eventos tick ao calendário versionado via `assign_tick_sessions`.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
+- `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
+- `docs/CHANNEL_P_PRICE_V1.md`: metodologia, fórmulas, limites e testes do canal P.
 - `tests/`: testes do contrato, sessão e invariantes matemáticos.
 - `docs/`: especificações e decisões auditáveis.
 
@@ -54,4 +56,4 @@ pytest
 
 ## Estado
 
-A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick foi criado e testado com fixtures sintéticas; adapter B3, ingestão real e validação empírica permanecem pendentes. Os primitivos matemáticos 2D foram adicionados com testes unitários próprios. Não usar BDI diário como tick.
+A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick foi criado e testado com fixtures sintéticas; adapter B3, ingestão real e validação empírica permanecem pendentes. Os primitivos matemáticos 2D foram adicionados com testes unitários próprios. O canal P possui implementação inicial e testes sintéticos versionados; execução da suíte e validação com dados reais ainda pendentes. Não usar BDI diário como tick.
