@@ -30,6 +30,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Mathematical Foundations V1](docs/MATHEMATICAL_FOUNDATIONS.md)
 - [Auditoria técnica do canal P V1](docs/CHANNEL_P_AUDIT_V1.md)
 - [Canal F (Flow) V1 — definição operacional provisória](docs/CHANNEL_F_FLOW_V1.md)
+- [Canal V (Volume) V1 — definição operacional provisória](docs/CHANNEL_V_VOLUME_V1.md)
 - [Metodologia de janelas do canal P V1](docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md)
 
 ## Estrutura inicial
@@ -45,6 +46,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
 - `src/qmsi/channels/channel_f.py`: features descritivas de agressor BUY/SELL somente quando classificadas pela fonte; quantidade UNKNOWN e cobertura são reportadas separadamente.
+- `src/qmsi/channels/channel_v.py`: contagem, quantidade total, distribuição de tamanho e concentração por negócio; não calcula volume financeiro.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
 - `src/qmsi/channels/window_evaluation.py`: agregação descritiva de cobertura e distribuições sobre instantes de decisão fornecidos pelo chamador.
@@ -92,3 +94,6 @@ O Schedule Registry V2 substitui a regra temporal unidimensional. A validade usa
 
 
 O Canal F foi implementado como proposta operacional provisória de Flow. O imbalance usa somente quantidade com agressor classificado; a cobertura e a quantidade UNKNOWN são apresentadas separadamente. Não há inferência de agressor, detecção de absorção ou previsão. A semântica global dos canais ainda não está congelada.
+
+
+O Canal V foi implementado como proposta operacional provisória. Mede número de negócios, quantidade total, média, mediana, máximo, participação do maior negócio e HHI da distribuição de quantidade por negócio. Não calcula volume financeiro nem identifica participantes; os testes são sintéticos e não representam validação de feed WIN.
