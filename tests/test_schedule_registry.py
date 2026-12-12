@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime
 import json
 from pathlib import Path
@@ -168,11 +169,11 @@ def test_schedule_rejects_recording_before_publication():
 
 def test_bitemporal_resolution_reconstructs_what_was_known_at_cutoff():
     first = make_version("V1", date(2025, 3, 10), date(2025, 12, 31))
-    first = __import__("dataclasses").replace(
+    first = replace(
         first, published_on=date(2025, 3, 10),
         recorded_from=date(2025, 3, 10), recorded_until=date(2025, 3, 25)
     )
-    corrected = __import__("dataclasses").replace(
+    corrected = replace(
         first, schedule_id="V2", published_on=date(2025, 3, 25),
         recorded_from=date(2025, 3, 25), recorded_until=None,
         supersedes_schedule_ids=("V1",)
@@ -190,18 +191,18 @@ def test_bitemporal_resolution_reconstructs_what_was_known_at_cutoff():
 
 def test_bitemporal_registry_rejects_overlap_in_both_time_dimensions():
     first = make_version("V1", date(2025, 3, 10), date(2025, 12, 31))
-    second = __import__("dataclasses").replace(first, schedule_id="V2")
+    second = replace(first, schedule_id="V2")
     with pytest.raises(ValueError, match="both valid time and transaction time"):
         ScheduleRegistry((first, second))
 
 
 def test_bitemporal_registry_allows_valid_time_overlap_when_knowledge_is_sequential():
     first = make_version("V1", date(2025, 3, 10), date(2025, 12, 31))
-    first = __import__("dataclasses").replace(
+    first = replace(
         first, published_on=date(2025, 3, 10),
         recorded_from=date(2025, 3, 10), recorded_until=date(2025, 3, 25)
     )
-    second = __import__("dataclasses").replace(
+    second = replace(
         first, schedule_id="V2", published_on=date(2025, 3, 25),
         recorded_from=date(2025, 3, 25), recorded_until=None,
         supersedes_schedule_ids=("V1",)
@@ -212,7 +213,7 @@ def test_bitemporal_registry_allows_valid_time_overlap_when_knowledge_is_sequent
 
 
 def test_bitemporal_registry_rejects_unknown_superseded_id():
-    version = __import__("dataclasses").replace(
+    version = replace(
         make_version(), supersedes_schedule_ids=("MISSING",)
     )
     with pytest.raises(ValueError, match="unknown superseded"):
@@ -220,10 +221,10 @@ def test_bitemporal_registry_rejects_unknown_superseded_id():
 
 
 def test_bitemporal_registry_rejects_supersession_cycle():
-    first = __import__("dataclasses").replace(
+    first = replace(
         make_version("V1"), supersedes_schedule_ids=("V2",)
     )
-    second = __import__("dataclasses").replace(
+    second = replace(
         make_version("V2", date(2026, 3, 9), None),
         published_on=date(2025, 10, 24),
         recorded_from=date(2025, 10, 24),
@@ -275,6 +276,22 @@ def test_official_win_schedule_config_loads_and_resolves_expected_periods():
 
     november_2025 = registry.resolve("FUT WIN", date(2025, 12, 1))
     assert november_2025.fact("SETTLEMENT_PRICE_WINDOW").value == "18:00-18:15"
+
+    # Point-in-time queries must not expose a schedule before its publication.
+    with pytest.raises(ScheduleUnavailableError):
+        registry.resolve(
+            "FUT WIN", date(2026, 3, 10), known_as_of=date(2026, 2, 23)
+        )
+    assert registry.resolve(
+        "FUT WIN", date(2026, 3, 10), known_as_of=date(2026, 2, 24)
+    ).schedule_id == "B3-OC-005-2026-PRE-FUT-WIN"
+    with pytest.raises(ScheduleUnavailableError):
+        registry.resolve(
+            "FUT WIN", date(2026, 11, 3), known_as_of=date(2026, 10, 12)
+        )
+    assert registry.resolve(
+        "FUT WIN", date(2026, 11, 3), known_as_of=date(2026, 10, 13)
+    ).schedule_id == "B3-OC-050-2026-VNC-FUT-WIN"
 
 
 
