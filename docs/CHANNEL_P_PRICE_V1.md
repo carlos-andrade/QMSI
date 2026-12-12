@@ -36,7 +36,8 @@ Se L=0, D=0 e as eficiências são reportadas como zero, mas path_length permane
 6. A janela em N negócios não tem duração constante; qualquer comparação deverá considerar a duração efetiva e o horário da sessão.
 7. A janela por tempo usa o intervalo (t-Δ, t], exige janela completa desde a abertura da sessão e quantidade mínima de negócios configurada.
 8. Os seletores rejeitam eventos CORRECTION/CANCEL até existir reconciliação explícita desses eventos.
-7. Não há normalização estatística, score direcional, peso de canal ou conversão em amplitude complexa nesta entrega.
+9. O comparador pareado avalia ambas as janelas no mesmo timestamp de decisão; uma variante indisponível registra motivo específico, enquanto dados estruturalmente inválidos continuam gerando erro.
+10. Não há normalização estatística, score direcional, peso de canal ou conversão em amplitude complexa nesta entrega.
 
 ## 5. Ausências e qualidade
 
@@ -44,7 +45,7 @@ O contrato TickEvent já exige preço e quantidade positivos e timestamp com tim
 
 ## 6. Testes
 
-A suíte inclui tests/test_channel_p.py, tests/test_scoped_channel_p.py, tests/test_channel_p_properties.py e tests/test_channel_p_windows.py. Os seletores de janela possuem testes sintéticos para fronteiras temporais, aquecimento, limites de sessão, ordenação e eventos de correção/cancelamento. O resultado de CI da implementação ampliada será registrado após a conclusão do workflow correspondente.
+A suíte inclui tests/test_channel_p.py, tests/test_scoped_channel_p.py, tests/test_channel_p_properties.py e tests/test_channel_p_windows.py. Os seletores de janela possuem testes sintéticos para fronteiras temporais, aquecimento, limites de sessão, ordenação e eventos de correção/cancelamento. A execução GitHub Actions 49038659448, commit dc26f60adea6198c8fb8f693af5ab27f9b9aecaa, aprovou 75 testes em 0,47 s. Inclui comparação pareada, registro de janelas indisponíveis e propagação de entradas estruturalmente inválidas.
 
 Os testes usam eventos sintéticos e verificam a implementação. Não demonstram que P acrescenta poder preditivo ou rentabilidade no WIN.
 
@@ -52,6 +53,12 @@ Os testes usam eventos sintéticos e verificam a implementação. Não demonstra
 
 A seleção de janelas foi separada do cálculo de features. `select_trade_count_window` seleciona os últimos N negócios da sessão/contrato corrente. `select_clock_time_window` seleciona eventos em (t-Δ, t], exigindo que a janela completa caiba na sessão e que haja pelo menos `min_events`. Ambos retornam metadados de exposição e não calculam scores. O tempo de atividade permanece não implementado.
 
-## 8. Próximas decisões metodológicas
+## 8. Comparação pareada
+
+`compare_price_windows` avalia as variantes TRADE_COUNT e CLOCK_TIME no mesmo evento final de decisão e devolve, para cada uma, seleção, features P ou motivo de indisponibilidade. Uma janela que ainda não completou o aquecimento não invalida a outra variante. Erros estruturais — como ordem temporal inválida ou ausência de escopo — não são mascarados como simples indisponibilidade.
+
+O comparador opera em um instante de decisão por chamada. Ainda não é um avaliador de sessão completo nem calcula cobertura agregada de um dataset. A avaliação longitudinal deverá iterar por decisões de forma eficiente, respeitando a dependência entre janelas sobrepostas.
+
+## 9. Próximas decisões metodológicas
 
 Antes de converter as features em evidência normalizada para amplitudes, definir e testar: (a) escalas robustas condicionadas por horário/sessão; (b) janela fixa em negócios versus janelas de relógio como variantes; (c) tratamento de microestrutura e mudanças mínimas de preço; (d) redundância entre R, D, E_d e o futuro canal R (Risk); e (e) contribuição incremental contra baseline clássico sem interferência.
