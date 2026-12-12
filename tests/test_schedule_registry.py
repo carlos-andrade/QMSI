@@ -1,0 +1,183 @@
+from datetime import date, datetime
+import json
+from pathlib import Path
+
+import pytest
+
+from qmsi.schedule_registry import (
+    FactStatus,
+    ScheduleFact,
+    ScheduleRegistry,
+    ScheduleUnavailableError,
+    ScheduleVersion,
+)
+
+
+def make_version(
+    schedule_id="S1",
+    start=date(2025, 11, 3),
+    end=date(2026, 3, 8),
+    instrument="FUT WIN",
+):
+    return ScheduleVersion(
+        schedule_id=schedule_id,
+        exchange="B3",
+        instrument=instrument,
+        timezone_name="America/Sao_Paulo",
+        effective_from=start,
+        effective_until=end,
+        published_on=date(2025, 10, 23),
+        source_title="B3 Circular 043/2025-VNC",
+        source_reference="https://www.b3.com.br/circular-043",
+        facts=(
+            ScheduleFact(
+                "REGULAR_TRADING_OPEN",
+                FactStatus.DOCUMENTED,
+                "09:00",
+                "Trading open",
+                "Published in FUT WIN row",
+            ),
+            ScheduleFact(
+                "PRE_OPEN_START",
+                FactStatus.DERIVED,
+                "08:55",
+                "Pre-open start",
+                "09:00 less five minutes under note (1)",
+            ),
+            ScheduleFact(
+                "ELECTRONIC_CALL_END",
+                FactStatus.NOT_SPECIFIED,
+                None,
+                "Electronic call end",
+                "No end field in the source table",
+            ),
+            ScheduleFact(
+                "EXTENDED_TRADING_D0_START",
+                FactStatus.NOT_SCHEDULED,
+                None,
+                "Extended trading D0",
+                "Dash in the FUT WIN table",
+            ),
+        ),
+    )
+
+
+def test_registry_resolves_inclusive_validity_boundaries():
+    first = make_version()
+    second = make_version(
+        "S2", date(2026, 3, 9), date(2026, 11, 2)
+    )
+    registry = ScheduleRegistry((first, second))
+    assert registry.resolve("FUT WIN", date(2025, 11, 3)).schedule_id == "S1"
+    assert registry.resolve("FUT WIN", date(2026, 3, 8)).schedule_id == "S1"
+    assert registry.resolve("FUT WIN", date(2026, 3, 9)).schedule_id == "S2"
+    assert registry.resolve("FUT WIN", date(2026, 11, 2)).schedule_id == "S2"
+
+
+def test_registry_rejects_overlapping_validity_intervals():
+    first = make_version()
+    second = make_version("S2", date(2026, 3, 8), None)
+    with pytest.raises(ValueError, match="must not overlap"):
+        ScheduleRegistry((first, second))
+
+
+def test_registry_rejects_duplicate_schedule_ids():
+    first = make_version()
+    second = make_version("S1", date(2026, 3, 9), None)
+    with pytest.raises(ValueError, match="unique"):
+        ScheduleRegistry((first, second))
+
+
+def test_registry_does_not_fill_coverage_gaps():
+    first = make_version(end=date(2026, 3, 7))
+    second = make_version("S2", date(2026, 3, 9), None)
+    registry = ScheduleRegistry((first, second))
+    with pytest.raises(ScheduleUnavailableError):
+        registry.resolve("FUT WIN", date(2026, 3, 8))
+
+
+def test_registry_requires_exact_instrument_match():
+    registry = ScheduleRegistry((make_version(),))
+    with pytest.raises(ScheduleUnavailableError):
+        registry.resolve("WIN", date(2026, 1, 5))
+
+
+def test_fact_statuses_distinguish_missing_from_not_scheduled():
+    version = make_version()
+    assert version.fact("ELECTRONIC_CALL_END").status is FactStatus.NOT_SPECIFIED
+    assert version.fact("EXTENDED_TRADING_D0_START").status is FactStatus.NOT_SCHEDULED
+    assert version.fact("PRE_OPEN_START").status is FactStatus.DERIVED
+
+
+def test_documented_and_derived_facts_require_values():
+    with pytest.raises(ValueError, match="require a value"):
+        ScheduleFact(
+            "BAD", FactStatus.DOCUMENTED, None, "Meaning", "Source"
+        )
+    with pytest.raises(ValueError, match="require a value"):
+        ScheduleFact(
+            "BAD", FactStatus.DERIVED, None, "Meaning", "Source"
+        )
+
+
+def test_absence_statuses_reject_values():
+    with pytest.raises(ValueError, match="must not contain a value"):
+        ScheduleFact(
+            "BAD", FactStatus.NOT_SPECIFIED, "18:30", "Meaning", "Source"
+        )
+
+
+def test_schedule_rejects_publication_after_effective_date():
+    with pytest.raises(ValueError, match="before it is published"):
+        ScheduleVersion(
+            schedule_id="BAD",
+            exchange="B3",
+            instrument="FUT WIN",
+            timezone_name="America/Sao_Paulo",
+            effective_from=date(2025, 11, 3),
+            effective_until=None,
+            published_on=date(2025, 11, 4),
+            source_title="Source",
+            source_reference="URL",
+            facts=(ScheduleFact(
+                "OPEN", FactStatus.DOCUMENTED, "09:00", "Open", "Source"
+            ),),
+        )
+
+
+def test_datetime_is_not_accepted_as_trading_date():
+    registry = ScheduleRegistry((make_version(),))
+    with pytest.raises(TypeError, match="must be a date"):
+        registry.resolve("FUT WIN", datetime(2026, 1, 5))
+
+
+def test_registry_json_round_trip_is_deterministic():
+    registry = ScheduleRegistry((make_version(),))
+    restored = ScheduleRegistry.from_dict(json.loads(registry.to_json()))
+    assert restored == registry
+    assert restored.to_json() == registry.to_json()
+
+
+def test_official_win_schedule_config_loads_and_resolves_expected_periods():
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "config"
+        / "calendars"
+        / "b3_win_schedule_versions_2025_2026.json"
+    )
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    registry = ScheduleRegistry.from_dict(payload)
+    assert registry.resolve("FUT WIN", date(2025, 11, 3)).schedule_id == (
+        "B3-OC-043-2025-VNC-FUT-WIN"
+    )
+    assert registry.resolve("FUT WIN", date(2026, 3, 9)).schedule_id == (
+        "B3-OC-005-2026-PRE-FUT-WIN"
+    )
+    assert registry.resolve("FUT WIN", date(2026, 11, 3)).schedule_id == (
+        "B3-OC-050-2026-VNC-FUT-WIN"
+    )
+    current = registry.resolve("FUT WIN", date(2026, 12, 12))
+    assert current.fact("REGULAR_TRADING_OPEN").value == "09:00"
+    assert current.fact("PRE_OPEN_START").value == "08:55"
+    assert current.fact("ELECTRONIC_CALL_END").status is FactStatus.NOT_SPECIFIED
+    assert current.fact("EXTENDED_TRADING_D0_START").status is FactStatus.NOT_SCHEDULED
