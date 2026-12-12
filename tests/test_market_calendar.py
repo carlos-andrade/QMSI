@@ -9,6 +9,7 @@ from qmsi.market_calendar import (
     NonTradingDay,
     CalendarStatus,
     SegmentType,
+    SessionKind,
     TradingCalendar,
     TradingSegment,
 )
@@ -260,3 +261,56 @@ def test_non_trading_days_must_be_chronological():
                 NonTradingDay(date(2026, 12, 11), "Earlier", "fixture"),
             ),
         )
+
+
+
+def test_special_session_requires_schedule_and_source_provenance():
+    with pytest.raises(ValueError, match="SPECIAL sessions require"):
+        CalendarSession(
+            session_id="SPECIAL-2026-02-18",
+            session_date=date(2026, 2, 18),
+            open_timestamp=dt(12),
+            close_timestamp=dt(22),
+            segments=(
+                TradingSegment("CONT", SegmentType.CONTINUOUS, dt(13), dt(22)),
+            ),
+            session_kind=SessionKind.SPECIAL,
+        )
+
+
+def test_special_session_round_trip_preserves_provenance():
+    from qmsi.market_calendar import SessionKind
+
+    special = CalendarSession(
+        session_id="SPECIAL-2026-02-18",
+        session_date=date(2026, 2, 18),
+        open_timestamp=dt(12),
+        close_timestamp=dt(22),
+        segments=(
+            TradingSegment("CONT", SegmentType.CONTINUOUS, dt(13), dt(22)),
+        ),
+        session_kind=SessionKind.SPECIAL,
+        schedule_id="B3-DERIVATIVES-GRID-2026-02",
+        source_reference="B3 Circular 003/2026-VNC, Annex 2",
+    )
+    calendar = TradingCalendar(
+        market="B3_DERIVATIVES",
+        timezone_name="America/Sao_Paulo",
+        calendar_version="SPECIAL-SESSION-TEST-V1",
+        source="B3",
+        source_reference="B3 Circular 003/2026-VNC",
+        sessions=(special,),
+    )
+    restored = TradingCalendar.from_dict(json.loads(calendar.to_json()))
+    assert restored.sessions[0].session_kind is SessionKind.SPECIAL
+    assert restored.sessions[0].schedule_id == "B3-DERIVATIVES-GRID-2026-02"
+    assert restored.sessions[0].source_reference == "B3 Circular 003/2026-VNC, Annex 2"
+
+
+def test_regular_session_metadata_remains_backward_compatible():
+    calendar = make_calendar()
+    restored = TradingCalendar.from_dict(json.loads(calendar.to_json()))
+    session = restored.sessions[0]
+    assert session.session_kind is SessionKind.REGULAR
+    assert session.schedule_id is None
+    assert session.source_reference is None
