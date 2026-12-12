@@ -38,7 +38,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
 - `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas, exceções de dias sem sessão e metadados de proveniência por sessão; sem horários oficiais embutidos.
 - `src/qmsi/schedule_registry.py`: registro bitemporal de fatos de grade por instrumento, separando vigência de mercado e tempo de conhecimento; registra substituições documentais e resolve consultas point-in-time.
-- `config/calendars/b3_win_schedule_versions_2025_2026.json`: três grades oficiais FUT WIN com vigências e fontes documentadas.
+- `config/calendars/b3_win_schedule_versions_2025_2026.json`: sete versões documentais FUT WIN de 2025–2026, com vigência de mercado, tempo de conhecimento e relações de substituição.
 - `config/calendars/b3_win_2026_exceptions.json`: 14 datas sem sessão no segmento Listado, sessão especial incompleta de 18/02 e controles negativos de não fechamento.
 - `src/qmsi/session.py`: associação de eventos tick ao calendário tabular legado e ao novo calendário segmentado, preservando a classificação intradiária.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
@@ -80,7 +80,7 @@ A especificação técnica V1 está consolidada para espaço matemático 2D, dad
 A estrutura de calendário também distingue sessões regulares e especiais. Sessões especiais exigem identificador da grade horária e referência documental específica; os limites efetivos continuam dependentes de evidência oficial e não são inferidos pelo código.
 
 
-O registro bitemporal de grades FUT WIN cobre atualmente as circulares 043/2025-VNC, 005/2026-PRE e 050/2026-VNC. A consulta point-in-time distingue a data de negociação da data em que a publicação já era conhecida. A reconstrução anterior a 03/11/2025 permanece bloqueada até concluir a auditoria das circulares históricas. O registro não constitui calendário diário nem autoriza inferir o término do call eletrônico.
+O registro bitemporal de grades FUT WIN cobre atualmente as circulares 014/2025-PRE, 040/2025-PRE, 017/2025-VNC, 040/2025-VNC, 043/2025-VNC, 005/2026-PRE e 050/2026-VNC. A consulta point-in-time distingue a data de negociação da data em que a publicação já era conhecida. A reconstrução anterior a 10/03/2025 permanece bloqueada até concluir a auditoria de fontes anteriores. O registro não constitui calendário diário nem autoriza inferir o término do call eletrônico.
 
 
 As exceções oficiais de 2026 foram estruturadas em artefato separado, com 14 datas sem sessão no segmento Listado e sessão especial de 18/02 registrada sem inventar horário de encerramento. O artefato ainda não gera calendário diário operacional.
