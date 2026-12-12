@@ -95,13 +95,14 @@ def calculate_scoped_flow_features(
         if event.aggressor_side is AggressorSide.BUY:
             buy_count += 1
             buy_quantity += event.quantity
-            # TickEvent validates that this method is present for BUY/SELL.
-            assert event.aggressor_method is not None
+            if not event.aggressor_method:
+                raise ValueError("BUY aggressor event is missing aggressor_method")
             methods.add(event.aggressor_method)
         elif event.aggressor_side is AggressorSide.SELL:
             sell_count += 1
             sell_quantity += event.quantity
-            assert event.aggressor_method is not None
+            if not event.aggressor_method:
+                raise ValueError("SELL aggressor event is missing aggressor_method")
             methods.add(event.aggressor_method)
         elif event.aggressor_side is AggressorSide.UNKNOWN:
             unknown_count += 1
