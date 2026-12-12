@@ -14,6 +14,10 @@ from qmsi.session import SessionScopedTickEvent
 from qmsi.tick_contract import EventAction
 
 
+class WindowUnavailableError(ValueError):
+    """A valid window specification cannot be evaluated at this event yet."""
+
+
 @dataclass(frozen=True, slots=True)
 class WindowSelection:
     """Selected events plus the exact exposure used by a window selector."""
@@ -114,7 +118,7 @@ def select_trade_count_window(
     stream = _validate_stream(events)
     scoped = _trailing_scope(stream)
     if len(scoped) < window_size:
-        raise ValueError("incomplete trade-count window; session warm-up required")
+        raise WindowUnavailableError("incomplete trade-count window; session warm-up required")
 
     selected = scoped[-window_size:]
     start = selected[0].event.event_timestamp
@@ -154,7 +158,7 @@ def select_clock_time_window(
     end = latest.event.event_timestamp
     cutoff = end - duration
     if cutoff < latest.session_open_timestamp:
-        raise ValueError("incomplete clock-time window; session warm-up required")
+        raise WindowUnavailableError("incomplete clock-time window; session warm-up required")
     if end > latest.session_close_timestamp:
         raise ValueError("latest event exceeds its calendar session close")
 
@@ -163,7 +167,7 @@ def select_clock_time_window(
         if cutoff < item.event.event_timestamp <= end
     )
     if len(selected) < min_events:
-        raise ValueError("clock-time window has fewer than min_events")
+        raise WindowUnavailableError("clock-time window has fewer than min_events")
     start = selected[0].event.event_timestamp
     return WindowSelection(
         window_type="CLOCK_TIME",
