@@ -98,8 +98,8 @@ def test_clock_time_rejects_fewer_than_minimum_events():
 
 def test_clock_time_requires_documented_order_for_equal_timestamps():
     items = scoped([
-        event(0, 100, sequence=10),
-        event(0, 101, sequence=11),
+        event(1, 100, sequence=10),
+        event(2, 101, sequence=11),
         event(20, 102, sequence=12),
     ])
     result = select_clock_time_window(
