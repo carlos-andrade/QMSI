@@ -54,3 +54,32 @@ def test_overlapping_calendar_is_rejected():
     )
     with pytest.raises(ValueError, match="overlapping"):
         assign_sessions(bars, calendar)
+
+
+def test_assigns_tick_events_and_preserves_close_boundary_as_unassigned():
+    from qmsi.session import assign_tick_sessions
+
+    events = pd.DataFrame(
+        {
+            "event_timestamp": pd.to_datetime(
+                ["2026-12-10T13:00:00Z", "2026-12-10T21:00:00Z"]
+            ),
+            "symbol": ["WIN", "WIN"],
+            "contract": ["WING27", "WING27"],
+            "price": [158000, 158005],
+        }
+    )
+    calendar = pd.DataFrame(
+        {
+            "session_id": ["B3-2026-12-10"],
+            "open_timestamp": pd.to_datetime(["2026-12-10T13:00:00Z"]),
+            "close_timestamp": pd.to_datetime(["2026-12-10T21:00:00Z"]),
+            "calendar_version": ["test-v1"],
+        }
+    )
+    result = assign_tick_sessions(events, calendar)
+    assert result["session_id"].iloc[0] == "B3-2026-12-10"
+    assert pd.isna(result["session_id"].iloc[1])
+    assert result["calendar_version"].iloc[0] == "test-v1"
+    assert "event_timestamp" in result.columns
+    assert "timestamp" not in result.columns
