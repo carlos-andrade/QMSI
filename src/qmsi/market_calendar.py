@@ -109,6 +109,23 @@ class CalendarSession:
         object.__setattr__(self, "close_timestamp", closed)
 
 
+
+
+@dataclass(frozen=True, slots=True)
+class NonTradingDay:
+    """A source-documented date with no trading session for this calendar."""
+
+    session_date: date
+    reason: str
+    source_reference: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.session_date, date) or isinstance(self.session_date, datetime):
+            raise TypeError("session_date must be a datetime.date")
+        _nonempty(self.reason, "reason")
+        _nonempty(self.source_reference, "source_reference")
+
+
 @dataclass(frozen=True, slots=True)
 class CalendarMatch:
     """Classification of one timestamp against a calendar."""
@@ -117,6 +134,7 @@ class CalendarMatch:
     calendar_version: str
     segment_id: str | None
     status: CalendarStatus
+    non_trading_reason: str | None = None
 
     @property
     def is_continuous_trading(self) -> bool:
@@ -133,6 +151,7 @@ class TradingCalendar:
     source: str
     source_reference: str
     sessions: tuple[CalendarSession, ...]
+    non_trading_days: tuple[NonTradingDay, ...] = ()
 
     def __post_init__(self) -> None:
         for field_name in (
@@ -160,6 +179,19 @@ class TradingCalendar:
                 raise ValueError("calendar sessions must not overlap")
             previous_close = session.close_timestamp
 
+        if not isinstance(self.non_trading_days, tuple):
+            raise TypeError("non_trading_days must be a tuple")
+        if any(not isinstance(item, NonTradingDay) for item in self.non_trading_days):
+            raise TypeError("non_trading_days must contain NonTradingDay instances")
+        exception_dates = [item.session_date for item in self.non_trading_days]
+        if len(exception_dates) != len(set(exception_dates)):
+            raise ValueError("non-trading dates must be unique within a calendar")
+        session_dates = {item.session_date for item in self.sessions}
+        if session_dates.intersection(exception_dates):
+            raise ValueError("a date cannot contain both a session and a non-trading exception")
+        if exception_dates != sorted(exception_dates):
+            raise ValueError("non_trading_days must be supplied in chronological order")
+
     def classify(self, timestamp: datetime) -> CalendarMatch:
         """Classify an instant; intervals use [start, end) semantics."""
         instant = _utc(timestamp, "timestamp")
@@ -179,11 +211,17 @@ class TradingCalendar:
                     None,
                     CalendarStatus.OUTSIDE_SEGMENT,
                 )
+        local_date = instant.astimezone(ZoneInfo(self.timezone_name)).date()
+        exception = next(
+            (item for item in self.non_trading_days if item.session_date == local_date),
+            None,
+        )
         return CalendarMatch(
             None,
             self.calendar_version,
             None,
             CalendarStatus.OUTSIDE_SESSION,
+            exception.reason if exception is not None else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -194,6 +232,14 @@ class TradingCalendar:
             "calendar_version": self.calendar_version,
             "source": self.source,
             "source_reference": self.source_reference,
+            "non_trading_days": [
+                {
+                    "session_date": item.session_date.isoformat(),
+                    "reason": item.reason,
+                    "source_reference": item.source_reference,
+                }
+                for item in self.non_trading_days
+            ],
             "sessions": [
                 {
                     "session_id": session.session_id,
@@ -253,6 +299,14 @@ class TradingCalendar:
                 source=payload["source"],
                 source_reference=payload["source_reference"],
                 sessions=tuple(sessions),
+                non_trading_days=tuple(
+                    NonTradingDay(
+                        session_date=date.fromisoformat(item["session_date"]),
+                        reason=item["reason"],
+                        source_reference=item["source_reference"],
+                    )
+                    for item in payload.get("non_trading_days", [])
+                ),
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError(f"invalid calendar payload: {exc}") from exc
