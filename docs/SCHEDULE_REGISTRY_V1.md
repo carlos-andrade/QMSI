@@ -93,3 +93,15 @@ Os testes demonstram a lógica do registro, não a exatidão empírica do feed n
 ## 7. Fontes
 
 As URLs oficiais, datas de publicação, trechos e ressalvas estão em docs/B3_CALENDAR_EVIDENCE_QMSI_2026-12-12.md.
+
+
+## 8. Bloqueio para reconstrução histórica anterior a 03/11/2025
+
+A auditoria localizou publicações de 2025 que declaram uma grade em vigor desde 10/03/2025, embora algumas tenham sido publicadas posteriormente (040/2025-PRE em 25/03 e 017/2025-VNC em 26/06). O registro atual rejeita `published_on > effective_from`, portanto não pode representar essas fontes sem distorcer a cronologia.
+
+Não alterar artificialmente a data de vigência para a data de publicação. A próxima versão do contrato deve separar:
+- tempo de validade no mercado (`valid time`);
+- tempo em que a publicação passou a ser conhecida/registrada (`transaction time`);
+- relação de substituição entre circulares.
+
+A cobertura anterior a 03/11/2025 permanece bloqueada até essa revisão bitemporal. Evidências e URLs estão na seção 16 de `docs/B3_CALENDAR_EVIDENCE_QMSI_2026-12-12.md`.
