@@ -18,6 +18,7 @@ from qmsi.channels.windows import (
     select_trade_count_window,
 )
 from qmsi.channels.channel_f import FlowFeatures, calculate_scoped_flow_features
+from qmsi.channels.channel_v import VolumeFeatures, calculate_scoped_volume_features
 from qmsi.channels.channel_p import (
     PriceFeatures,
     calculate_price_features,
@@ -25,6 +26,8 @@ from qmsi.channels.channel_p import (
 )
 
 __all__ = [
+    "VolumeFeatures",
+    "calculate_scoped_volume_features",
     "FlowFeatures",
     "calculate_scoped_flow_features",
     "PriceFeatures",
