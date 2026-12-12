@@ -93,3 +93,17 @@ def test_sequence_number_must_be_non_negative_integer():
 def test_receive_timestamp_must_be_timezone_aware():
     with pytest.raises(ValueError, match="timezone-aware"):
         valid_event(receive_timestamp=datetime(2026, 12, 10, 13, 0))
+
+
+def test_optional_metadata_must_be_nonempty_strings_when_supplied():
+    with pytest.raises(TypeError, match="trade_id must be a string"):
+        valid_event(trade_id=123)
+    with pytest.raises(TypeError, match="aggressor_method must be a string"):
+        valid_event(aggressor_method=123)
+    with pytest.raises(ValueError, match="raw_payload_reference must be non-empty"):
+        valid_event(raw_payload_reference=" ")
+    with pytest.raises(TypeError, match="reference_trade_id must be a string"):
+        valid_event(
+            event_action=EventAction.CANCEL,
+            reference_trade_id=123,
+        )
