@@ -21,6 +21,11 @@ class SegmentType(StrEnum):
     OTHER = "OTHER"
 
 
+class SessionKind(StrEnum):
+    REGULAR = "REGULAR"
+    SPECIAL = "SPECIAL"
+
+
 class CalendarStatus(StrEnum):
     CONTINUOUS = "CONTINUOUS"
     AUCTION = "AUCTION"
@@ -76,9 +81,23 @@ class CalendarSession:
     open_timestamp: datetime
     close_timestamp: datetime
     segments: tuple[TradingSegment, ...]
+    session_kind: SessionKind = SessionKind.REGULAR
+    schedule_id: str | None = None
+    source_reference: str | None = None
 
     def __post_init__(self) -> None:
         _nonempty(self.session_id, "session_id")
+        if not isinstance(self.session_kind, SessionKind):
+            raise TypeError("session_kind must be a SessionKind")
+        if self.schedule_id is not None:
+            _nonempty(self.schedule_id, "schedule_id")
+        if self.source_reference is not None:
+            _nonempty(self.source_reference, "source_reference")
+        if self.session_kind is SessionKind.SPECIAL:
+            if self.schedule_id is None or self.source_reference is None:
+                raise ValueError(
+                    "SPECIAL sessions require schedule_id and source_reference"
+                )
         if not isinstance(self.session_date, date) or isinstance(self.session_date, datetime):
             raise TypeError("session_date must be a datetime.date")
         opened = _utc(self.open_timestamp, "open_timestamp")
@@ -246,6 +265,9 @@ class TradingCalendar:
                     "session_date": session.session_date.isoformat(),
                     "open_timestamp": session.open_timestamp.isoformat(),
                     "close_timestamp": session.close_timestamp.isoformat(),
+                    "session_kind": session.session_kind.value,
+                    "schedule_id": session.schedule_id,
+                    "source_reference": session.source_reference,
                     "segments": [
                         {
                             "segment_id": segment.segment_id,
@@ -290,6 +312,9 @@ class TradingCalendar:
                         open_timestamp=datetime.fromisoformat(item["open_timestamp"]),
                         close_timestamp=datetime.fromisoformat(item["close_timestamp"]),
                         segments=segments,
+                        session_kind=SessionKind(item.get("session_kind", "REGULAR")),
+                        schedule_id=item.get("schedule_id"),
+                        source_reference=item.get("source_reference"),
                     )
                 )
             return cls(
