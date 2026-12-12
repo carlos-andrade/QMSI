@@ -195,3 +195,26 @@ As três grades consultadas identificam o início do call eletrônico às 18:25,
 - manter eventos fora da negociação contínua sem classificação operacional até obter fonte que defina a fase e seus limites.
 
 O Ofício 043/2025-VNC também não basta para reconstruir o período anterior a 03/11/2025. Essa cobertura histórica continua pendente de fontes anteriores.
+
+
+## 12. Interpretação rigorosa dos campos da tabela FUT WIN
+
+A leitura das colunas completas do Anexo 1 dos Ofícios 043/2025-VNC e 005/2026-PRE permite qualificar melhor a evidência:
+
+- A tabela contém colunas separadas para cancelamento de ofertas antes da negociação normal, início do call eletrônico, cancelamento de ofertas após o call, negociação estendida D0 e negociação after-hours D+1.
+- Na linha FUT WIN, os campos de cancelamento de ofertas, negociação estendida D0 e after-hours D+1 aparecem como traço (–). No registro QMSI, esses campos são classificados como **NOT_SCHEDULED** para a grade publicada, não como horários desconhecidos.
+- O campo de encerramento do call eletrônico não existe como coluna independente na tabela. Seu fim é, portanto, **NOT_SPECIFIED**; não pode ser inferido do início do call nem do horário de correção de negócios.
+- A pré-abertura às 08:55 é **DERIVED**, aplicando a regra publicada de início cinco minutos antes da negociação normal às 09:00.
+- O encerramento normal às 18:25 e o início do call eletrônico às 18:25 são dois fatos distintos publicados na mesma linha. A igualdade dos horários não autoriza o motor a atribuir duração ao call.
+- A nota de vencimento indica encerramento às 18:00 para o contrato vincendo; a nota de ajuste indica a janela 18:00–18:15. A janela de ajuste não deve ser classificada automaticamente como pausa ou negociação contínua.
+
+Essa distinção substitui qualquer interpretação anterior que tratasse todos os campos ausentes como simplesmente desconhecidos. O registro de grade mantém a diferença entre valor publicado, valor derivado, fase não programada e dado não especificado.
+
+## 13. Registro versionado de grades
+
+Foi criado config/calendars/b3_win_schedule_versions_2025_2026.json, com três versões e vigências inclusivas:
+- 03/11/2025 a 08/03/2026 — Ofício 043/2025-VNC;
+- 09/03/2026 a 02/11/2026 — Ofício 005/2026-PRE;
+- desde 03/11/2026 — Ofício 050/2026-VNC.
+
+O artefato contém fatos de grade e sua proveniência; **não é um calendário diário de sessões**. A resolução por data seleciona a publicação válida, mas não gera timestamps de sessão nem classifica o call como AUCTION. A construção de sessões continua condicionada à confirmação das demais fases, do calendário anual e das exceções por vencimento.
