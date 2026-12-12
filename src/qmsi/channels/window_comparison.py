@@ -8,6 +8,7 @@ from typing import Sequence
 from qmsi.channels.channel_p import PriceFeatures, calculate_scoped_price_features
 from qmsi.channels.windows import (
     WindowSelection,
+    WindowUnavailableError,
     select_clock_time_window,
     select_trade_count_window,
 )
@@ -50,7 +51,7 @@ def _evaluate_variant(
 ) -> WindowVariantResult:
     try:
         selection = selector(events, **selector_kwargs)
-    except ValueError as exc:
+    except WindowUnavailableError as exc:
         return WindowVariantResult(
             window_type=window_type,
             selection=None,
