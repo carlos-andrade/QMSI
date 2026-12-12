@@ -797,3 +797,24 @@ Sem negócios classificados por agressor e sem documentação da fonte, não ser
 | Repositório | https://github.com/carlos-andrade/QMSI |
 
 **Nota de integridade:** este documento consolida o conteúdo e as decisões técnicas da conversa em formato Markdown. É um registro documental consolidado, não uma transcrição forense com metadados internos de mensagens. Preserva as perguntas, decisões, fórmulas, propostas, ressalvas e próximos passos relevantes.
+
+
+---
+
+# ADITIVO — DECISÕES CONSOLIDADAS DA QMSI V1 (2026-12-12)
+
+Após o registro original desta conversa, foram aprovadas as seguintes decisões:
+- espaço matemático: dimensão complexa 2D, com dois estados direcionais (vendedor/comprador);
+- granularidade primária: negócios individuais (tick / trade-by-trade), não barras de 1 minuto;
+- natureza: analítica e probabilística, sem execução automática;
+- instrumento inicial: WIN;
+- repositório de referência dos dados históricos: B3.
+
+A granularidade tick substitui a proposta anterior de barras de 1 minuto como observação primária. Barras poderão ser derivadas posteriormente, sem substituir os eventos originais.
+
+A base B3 encontra-se em atualização. A extração, cópia, ingestão e integração de arquivos WIN pelo QMSI ficam suspensas até a conclusão dessa atualização e autorização para retomada.
+
+A especificação técnica consolidada e prevalente é:
+docs/QMSI_ESPECIFICACAO_TECNICA_V1.md
+
+A camada Data Engineering deverá respeitar a granularidade tick, mas o código atualmente existente continua orientado a barras OHLCV. Não declarar ingestão tick implementada nem testes aprovados sem implementação e execução verificáveis.
