@@ -234,3 +234,40 @@ Consequentemente, no registro versionado:
 - 050/2026-VNC: SETTLEMENT_PRICE_WINDOW = DOCUMENTED, 18:00-18:15.
 
 A versão de fevereiro de 2026 não recebe a janela por herança da grade anterior ou posterior. A correção está refletida no JSON e coberta por teste automatizado.
+
+
+## 15. Artefato estruturado de exceções WIN para 2026
+
+Foi criado `config/calendars/b3_win_2026_exceptions.json`, separado da grade horária. O arquivo contém 14 datas sem sessão de negociação para o segmento Listado, com motivo e referência B3 individual; inclui também a sessão especial de 18/02/2026 e duas datas explicitamente tratadas como não fechamentos.
+
+A base documental é:
+- Ofício 003/2026-VNC: Quadro A e seção 1.1 do Anexo 1 definem feriados/pontos facultativos e a ausência de negociação no segmento Listado;
+- Ofício 041/2026-VNC: errata de 30/06/2026, que confirma que os demais quadros permanecem inalterados e corrige 03/07 no quadro CSD2;
+- Ofício 003/2026-VNC, Anexo 2, seção 1.1.2: para derivativos financeiros e de commodities em 18/02, pré-abertura/call 12:55–13:00 e início da sessão às 13:00.
+
+### Datas sem sessão incluídas
+
+01/01; 16/02; 17/02; 03/04; 21/04; 01/05; 04/06; 07/09; 12/10; 02/11; 20/11; 24/12; 25/12; 31/12/2026.
+
+A contagem correta é **14 datas**. As datas de 24/12 e 31/12 possuem atividades específicas de Balcão sem contraparte central, mas isso não representa sessão de negociação do segmento Listado nem do FUT WIN.
+
+### Sessão especial de 18/02/2026
+
+O artefato registra apenas fatos:
+- pré-abertura/call de abertura de derivativos: 12:55–13:00;
+- início da sessão de derivativos: 13:00;
+- encerramento específico do FUT WIN: NOT_SPECIFIED neste ofício;
+- fim do call eletrônico: NOT_SPECIFIED neste ofício.
+
+O estado é `FACTS_ONLY_NOT_EXECUTABLE`. Não foi criada uma `CalendarSession`: a publicação remete os horários de encerramento à grade então vigente, e o encerramento FUT WIN aplicável em 18/02 ainda precisa de fonte histórica confirmada. O fato de a grade 005/2026-PRE passar a vigorar em 09/03/2026 impede aplicá-la retroativamente à sessão de fevereiro.
+
+### Não fechamentos explicitamente preservados
+
+- 09/07/2026: feriado municipal de São Paulo, com funcionamento normal dos mercados listados;
+- 03/07/2026: a errata 041/2026-VNC exclui a data da suspensão do CSD2; não é fechamento do FUT WIN com base nessa errata.
+
+Esses registros não são exceções de sessão. São controles negativos para evitar que um calendário genérico de feriados ou feriados norte-americanos feche indevidamente o WIN.
+
+### Limite de integração
+
+O JSON é um artefato documental validado por testes, não um gerador de calendário diário. Ele ainda precisa de um carregador formal e de integração com `TradingCalendar`. Não criar sessões regulares para todos os dias úteis por inferência de calendário civil. A ausência de uma data no arquivo não prova que houve negociação: significa apenas que não há exceção de fechamento registrada neste artefato.
