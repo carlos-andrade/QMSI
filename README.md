@@ -26,6 +26,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 
 - `src/qmsi/data_contract.py`: validação inicial do contrato OHLCV canônico.
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
+- `src/qmsi/session.py`: associação de eventos tick ao calendário versionado via `assign_tick_sessions`.
 - `src/qmsi/session.py`: associação explícita ao calendário de sessões.
 - `tests/`: testes iniciais do contrato e da sessão.
 - `docs/`: especificações e decisões auditáveis.
