@@ -6,6 +6,7 @@ import pytest
 
 from qmsi.market_calendar import (
     CalendarSession,
+    NonTradingDay,
     CalendarStatus,
     SegmentType,
     TradingCalendar,
@@ -180,3 +181,82 @@ def test_timezone_name_is_metadata_for_exchange_local_interpretation():
     local = instant.astimezone(ZoneInfo(calendar.timezone_name))
     assert local.date() == date(2026, 12, 10)
     assert calendar.classify(local).status is CalendarStatus.CONTINUOUS
+
+
+
+def test_declared_non_trading_date_returns_source_reason():
+    calendar = TradingCalendar(
+        market="B3_DERIVATIVES",
+        timezone_name="America/Sao_Paulo",
+        calendar_version="SYNTHETIC-HOLIDAY-V1",
+        source="synthetic test fixture",
+        source_reference="tests/test_market_calendar.py",
+        sessions=(make_session(),),
+        non_trading_days=(
+            NonTradingDay(
+                date(2026, 12, 11),
+                "Officially declared no trading session",
+                "B3 circular test reference",
+            ),
+        ),
+    )
+    instant = datetime(2026, 12, 11, 9, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+    match = calendar.classify(instant)
+    assert match.status is CalendarStatus.OUTSIDE_SESSION
+    assert match.non_trading_reason == "Officially declared no trading session"
+
+
+def test_non_trading_date_is_not_allowed_to_overlap_session_date():
+    with pytest.raises(ValueError, match="both a session and a non-trading"):
+        TradingCalendar(
+            market="B3_DERIVATIVES",
+            timezone_name="America/Sao_Paulo",
+            calendar_version="SYNTHETIC-CONFLICT-V1",
+            source="synthetic test fixture",
+            source_reference="tests/test_market_calendar.py",
+            sessions=(make_session(),),
+            non_trading_days=(
+                NonTradingDay(
+                    date(2026, 12, 10),
+                    "Conflicting no-session declaration",
+                    "fixture",
+                ),
+            ),
+        )
+
+
+def test_non_trading_dates_round_trip_through_json():
+    calendar = TradingCalendar(
+        market="B3_DERIVATIVES",
+        timezone_name="America/Sao_Paulo",
+        calendar_version="SYNTHETIC-HOLIDAY-V1",
+        source="synthetic test fixture",
+        source_reference="tests/test_market_calendar.py",
+        sessions=(make_session(),),
+        non_trading_days=(
+            NonTradingDay(
+                date(2026, 12, 11),
+                "Holiday",
+                "B3 circular fixture",
+            ),
+        ),
+    )
+    decoded = TradingCalendar.from_dict(json.loads(calendar.to_json()))
+    assert decoded == calendar
+    assert decoded.to_json() == calendar.to_json()
+
+
+def test_non_trading_days_must_be_chronological():
+    with pytest.raises(ValueError, match="chronological"):
+        TradingCalendar(
+            market="B3_DERIVATIVES",
+            timezone_name="America/Sao_Paulo",
+            calendar_version="SYNTHETIC-HOLIDAY-V1",
+            source="synthetic test fixture",
+            source_reference="tests/test_market_calendar.py",
+            sessions=(make_session(),),
+            non_trading_days=(
+                NonTradingDay(date(2026, 12, 12), "Later", "fixture"),
+                NonTradingDay(date(2026, 12, 11), "Earlier", "fixture"),
+            ),
+        )
