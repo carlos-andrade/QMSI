@@ -5,7 +5,7 @@ This module stores published schedule facts; it does not infer calendar segments
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 import json
 from typing import Any
@@ -65,11 +65,14 @@ class ScheduleVersion:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be a non-empty string")
-        if not isinstance(self.effective_from, date) or isinstance(self.effective_from, type(None)):
+        if not isinstance(self.effective_from, date) or isinstance(self.effective_from, datetime):
             raise TypeError("effective_from must be a date")
-        if self.effective_until is not None and not isinstance(self.effective_until, date):
+        if self.effective_until is not None and (
+            not isinstance(self.effective_until, date)
+            or isinstance(self.effective_until, datetime)
+        ):
             raise TypeError("effective_until must be a date or None")
-        if not isinstance(self.published_on, date):
+        if not isinstance(self.published_on, date) or isinstance(self.published_on, datetime):
             raise TypeError("published_on must be a date")
         if self.effective_until is not None and self.effective_until < self.effective_from:
             raise ValueError("effective_until must not precede effective_from")
@@ -128,7 +131,7 @@ class ScheduleRegistry:
             previous_by_instrument[item.instrument] = item
 
     def resolve(self, instrument: str, trading_date: date) -> ScheduleVersion:
-        if not isinstance(trading_date, date):
+        if not isinstance(trading_date, date) or isinstance(trading_date, datetime):
             raise TypeError("trading_date must be a date")
         matches = [
             item for item in self.versions
@@ -174,7 +177,7 @@ class ScheduleRegistry:
         }
 
     def to_json(self) -> str:
-        return json.dumps(self.to_dict(), ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+        return json.dumps(self.to_dict(), ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> "ScheduleRegistry":
