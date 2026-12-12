@@ -879,17 +879,17 @@ Documentação específica: `docs/CHANNEL_P_PRICE_V1.md`. Testes sintéticos: `t
 
 ## Aditivo de engenharia — Canal V (Volume), 2026-12-12
 
-O Canal V possui implementação operacional provisória em `src/qmsi/channels/channel_v.py`. A interface estrita `calculate_scoped_volume_features` calcula, sobre os últimos N negócios contínuos e calendarizados: número de negócios, quantidade total, média e mediana de quantidade por negócio, maior quantidade individual, participação do maior negócio e HHI da distribuição de quantidade por negócio.
+O Canal V possui implementação operacional provisória em \`src/qmsi/channels/channel_v.py\`. A interface estrita \`calculate_scoped_volume_features\` calcula, sobre os últimos N negócios contínuos e calendarizados: número de negócios, quantidade total, média e mediana de quantidade por negócio, maior quantidade individual, participação do maior negócio e HHI da distribuição de quantidade por negócio.
 
-[
+\[
 Q=\sum_i q_i,\quad \bar q=Q/N,\quad S_{max}=q_{max}/Q
-]
+\]
 
-[
+\[
 HHI_Q=\sum_i(q_i/Q)^2,\qquad 1/N\leq HHI_Q\leq1
-]
+\]
 
-A saída mantém quantidades em `Decimal`. A janela não mistura sessões, segmentos, calendários, símbolos ou contratos; aceita somente negociação contínua e exige sequência para ordenar timestamps iguais. Correções e cancelamentos permanecem bloqueados até reconciliação explícita.
+A saída mantém quantidades em \`Decimal\`. A janela não mistura sessões, segmentos, calendários, símbolos ou contratos; aceita somente negociação contínua e exige sequência para ordenar timestamps iguais. Correções e cancelamentos permanecem bloqueados até reconciliação explícita.
 
 **Limites:** Canal V não calcula volume financeiro, não identifica participantes, não classifica absorção/exaustão e não gera score ou previsão. Quantidade de contratos não será convertida em notional sem confirmação documental das unidades e do multiplicador aplicável. O Canal F decompõe quantidade por agressor; o Canal V caracteriza atividade e distribuição de tamanho. Essas saídas compartilham a mesma quantidade-base e não devem ser tratadas como evidências independentes sem análise de redundância.
 
