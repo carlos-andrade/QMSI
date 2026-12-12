@@ -154,3 +154,14 @@ A serialização JSON inclui os três campos. A desserialização de payloads an
 O módulo src/qmsi/schedule_registry.py e o artefato config/calendars/b3_win_schedule_versions_2025_2026.json mantêm grades publicadas por instrumento e vigência. A grade não é uma sessão diária: ela contém fatos documentais, fatos derivados e estados de ausência explicitamente diferenciados.
 
 A geração de CalendarSession permanece bloqueada quando faltarem fronteiras de segmentos, calendário de negociação ou regras de exceção. O registro de grade não autoriza converter o início do call em um segmento AUCTION sem limite final documentado.
+
+
+## 14. Exceções oficiais WIN de 2026 — artefato documental
+
+O arquivo `config/calendars/b3_win_2026_exceptions.json` registra 14 datas sem sessão de negociação para o segmento Listado, com motivo e referência oficial. Também registra:
+- a sessão especial de 18/02/2026 apenas como fatos documentados;
+- 09/07/2026 e 03/07/2026 como não fechamentos explicitamente documentados.
+
+A sessão especial de 18/02 tem pré-abertura/call de 12:55 a 13:00 e início de negociação às 13:00 para derivativos financeiros e de commodities. O encerramento aplicável ao FUT WIN não está especificado no documento consultado; por isso, o registro é `FACTS_ONLY_NOT_EXECUTABLE` e não gera `CalendarSession`.
+
+O artefato não é um calendário diário completo, não cria sessões para dias úteis por inferência e não substitui a grade horária versionada. A ausência de uma data no JSON não comprova que houve negociação. O carregador formal e a integração com `TradingCalendar` permanecem pendentes.
