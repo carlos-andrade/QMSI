@@ -272,16 +272,36 @@ Uma transformada de Hilbert convencional aplicada ao vetor completo pode usar am
 
 ### 6.4 Normalização direcional
 
-Com intensidades agregadas \(J_{sell,t}\) e \(J_{buy,t}\):
+Com intensidades agregadas \(J_{sell,t}\) e \(J_{buy,t}\), definir:
 
 \[
-p^{internal}_{sell,t}=
-\frac{J_{sell,t}}{J_{sell,t}+J_{buy,t}}
+N_t=\sqrt{J_{sell,t}+J_{buy,t}}
+\]
+
+Quando \(N_t>0\) e estiver numericamente estável, as amplitudes direcionais normalizadas serão:
+
+\[
+\alpha_t=\frac{Z_{sell,t}}{N_t},
+\qquad
+\beta_t=\frac{Z_{buy,t}}{N_t}
+\]
+
+Assim:
+
+\[
+|\alpha_t|^2+|\beta_t|^2=1
+\]
+
+e as intensidades internas são:
+
+\[
+p^{internal}_{sell,t}=|\alpha_t|^2
+=\frac{J_{sell,t}}{J_{sell,t}+J_{buy,t}}
 \]
 
 \[
-p^{internal}_{buy,t}=
-\frac{J_{buy,t}}{J_{sell,t}+J_{buy,t}}
+p^{internal}_{buy,t}=|\beta_t|^2
+=\frac{J_{buy,t}}{J_{sell,t}+J_{buy,t}}
 \]
 
 O denominador nulo ou numericamente instável deverá gerar estado não informativo/indisponível explicitamente tratado, não um sinal direcional artificial.
