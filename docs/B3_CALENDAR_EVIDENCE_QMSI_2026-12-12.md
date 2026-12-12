@@ -308,3 +308,65 @@ A próxima revisão do registro deve separar:
 - **source supersession:** relação explícita entre publicação substituída e publicação substituta.
 
 A resolução deve permitir reproduzir tanto a grade efetiva para uma data de negociação quanto o conjunto de documentos conhecido em uma data de corte. Isso evita perda de proveniência e ambiguidade em auditorias históricas. Até a implementação e os testes dessa semântica bitemporal, a cobertura estruturada de FUT WIN anterior a 03/11/2025 permanece bloqueada.
+
+
+## 17. Reconstrução bitemporal verificada — grades WIN de março a novembro de 2025
+
+A leitura direta dos documentos oficiais permitiu reconstruir o encadeamento documental e identificar uma diferença material nos parâmetros de vencimento e ajuste entre a grade anterior a novembro e a grade de novembro.
+
+### Publicações e vigências
+
+| Publicação | Data publicada | Vigência da grade WIN | Relação documental |
+|---|---:|---|---|
+| 014/2025-PRE | 18/02/2025 | Desde 10/03/2025 | Revogada/substituída pela 040/2025-PRE |
+| 040/2025-PRE | 25/03/2025 | Grade declarada em vigor desde 10/03/2025 | Substituída pela 017/2025-VNC |
+| 017/2025-VNC | 26/06/2025 | Grade declarada em vigor desde 10/03/2025 | Substituída pela 040/2025-VNC |
+| 040/2025-VNC | 14/10/2025 | Nova grade a partir de 03/11/2025 | Errata 043/2025-VNC |
+| 043/2025-VNC | 23/10/2025 | Nova grade a partir de 03/11/2025 | Errata substitutiva da 040/2025-VNC |
+
+Fontes oficiais:
+- 014/2025-PRE: https://www.b3.com.br/data/files/63/C3/B3/53/16A1591029BEEC39AC094EA8/OC%20014-2025%20PRE%20Novos%20Horarios%20de%20Negociacao%202025%20vf%20%28PT%29.pdf
+- 040/2025-PRE: https://www.b3.com.br/data/files/5B/92/A2/7A/2EDC5910D27A8C59AC094EA8/OC%20040-2025%20PRE%20Alteracao%20Janela%20de%20Aprecamento%20S_P%20%28PT%29.pdf
+- 017/2025-VNC: https://www.b3.com.br/data/files/23/F0/6B/B8/E7EA7910C2881879AC094EA8/OC%20017-2025-VNC%20Novos%20Hor%C3%A1rios%20de%20Negocia%C3%A7%C3%A3o_PT.pdf
+- 040/2025-VNC: https://www.b3.com.br/data/files/A5/90/2C/43/244E9910F5D34899AC094EA8/OC%20040-2025-VNC%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf
+- 043/2025-VNC: https://www.b3.com.br/data/files/36/22/17/A0/0131A910F51990A9AC094EA8/OC%20043-2025-VNC%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf
+
+### Fatos específicos do FUT WIN
+
+Nos Ofícios 014/2025-PRE, 040/2025-PRE e 017/2025-VNC:
+- negociação normal: 09:00–18:25;
+- início do call eletrônico: 18:25;
+- pré-abertura: 08:55, derivada da regra de cinco minutos;
+- encerramento do contrato vincendo: 17:00;
+- janela de apuração do preço de ajuste: 17:00–17:15.
+
+A publicação 040/2025-PRE de 25/03/2025 altera a janela de apuração do preço de ajuste de contratos futuros de S&P 500, mas seu Anexo I mantém para FUT WIN a grade que declara em vigor desde 10/03/2025. O Ofício 017/2025-VNC reproduz a grade de derivativos em vigor desde 10/03/2025 e declara substituir integralmente o Ofício 040/2025-PRE.
+
+Nos Ofícios 040/2025-VNC e 043/2025-VNC, para a grade válida a partir de 03/11/2025:
+- negociação normal: 09:00–18:25;
+- início do call eletrônico: 18:25;
+- pré-abertura: 08:55;
+- encerramento do contrato vincendo: 18:00;
+- janela de apuração do preço de ajuste: 18:00–18:15.
+
+Portanto, **o horário de encerramento do contrato vincendo e a janela de ajuste mudam entre a grade válida desde 10/03/2025 e a grade válida desde 03/11/2025**. Não transportar a regra 17:00/17:15 para novembro nem antecipar a regra 18:00/18:15 para a grade anterior.
+
+### Interpretação bitemporal adotada
+
+O arquivo `config/calendars/b3_win_schedule_versions_2025_2026.json` agora registra as publicações históricas de 2025 separadamente, com:
+- `effective_from/effective_until`: período de validade no mercado;
+- `published_on/recorded_from/recorded_until`: período de conhecimento do documento no registro;
+- `supersedes_schedule_ids`: cadeia de substituição documental.
+
+Para as três primeiras publicações, a validade é representada de 10/03/2025 a 02/11/2025, com intervalos de conhecimento sucessivos:
+- 014/2025-PRE conhecida desde 18/02 até 25/03;
+- 040/2025-PRE conhecida desde 25/03 até 26/06;
+- 017/2025-VNC conhecida desde 26/06 em diante para a sua janela de validade.
+
+A data final 02/11/2025 é derivada como o dia anterior à entrada em vigor da nova grade, em 03/11/2025. Para 040/2025-VNC e 043/2025-VNC, a validade é 03/11/2025 a 08/03/2026, com correção documental conhecida em 23/10/2025.
+
+A publicação de uma nova grade futura não apaga a aplicabilidade da grade anterior às datas de negociação anteriores à nova vigência. Por isso, o registro preserva 017/2025-VNC para datas de negociação até 02/11/2025, mesmo após a publicação de 040/2025-VNC em 14/10/2025.
+
+### Evidência e limite
+
+A reconstrução cobre os documentos identificados desde 10/03/2025. Não foi ampliada para 2024 ou anos anteriores. A presença dos documentos no registro demonstra cronologia documental estruturada; não equivale à geração de sessões diárias nem valida timestamps de feed.
