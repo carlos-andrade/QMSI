@@ -1,6 +1,6 @@
 # QMSI — Contrato de calendário de negociação V1
 
-**Estado:** contrato implementado; integração com a atribuição de sessões existente ainda não concluída.  
+**Estado:** contrato e integração inicial com o escopo de eventos e janelas contínuas implementados; calendário B3 oficial ainda não integrado.  
 **Mercado-alvo:** derivativos B3, inicialmente WIN.  
 **Timezone de referência:** `America/Sao_Paulo`.  
 **Dados de calendário usados nos testes:** exclusivamente sintéticos.
@@ -81,7 +81,7 @@ O contrato consegue representar leilões e pausas, mas a política operacional d
 - sessões especiais devem ser descritas por segmentos e limites efetivos publicados;
 - barras que cruzem fronteiras entre segmentos não devem ser aceitas como barras contínuas sem regra explícita.
 
-O código atual apenas classifica os segmentos. Não implementa parser de calendário B3, regras de leilão, nem integração com `scope_tick_events` e seletores do Canal P.
+A função `scope_tick_events_with_calendar`, em `src/qmsi/session.py`, associa cada `TickEvent` à sessão e ao segmento, preservando a ordem e o evento bruto. A classificação fica em metadados derivados (`segment_id`, `segment_status` e limites do segmento). Os seletores do Canal P aceitam somente eventos `CONTINUOUS` quando essa classificação está presente; a janela é limitada a um único segmento contínuo. O aquecimento da janela por relógio começa na abertura do segmento, não na abertura global da sessão. Chamadas diretas a `calculate_scoped_price_features` também rejeitam eventos não contínuos. O caminho legado baseado em `scope_tick_events`/DataFrame permanece compatível, mas não possui classificação intradiária e não substitui a nova função.
 
 ## 7. Testes e limites
 
@@ -94,5 +94,18 @@ Antes de usar este calendário com dados WIN:
 2. confirmar a cobertura histórica e as alterações de horário;
 3. mapear os tipos de sessão e segmentos publicados;
 4. criar fixture baseada em documento real, preservando referência e hash;
-5. integrar a classificação aos eventos e impedir que leilões/pausas entrem inadvertidamente nas features contínuas;
+5. validar a integração com fixtures baseadas em documentos B3 reais e testar sessões especiais, mudanças históricas e lacunas de dados;
 6. testar dias normais, feriados, sessões especiais e mudanças históricas.
+
+
+## 9. Integração técnica inicial
+
+A integração preserva a sessão como unidade diária de reinicialização, mas trata cada segmento contínuo como uma fronteira adicional de elegibilidade para as janelas de preço. Assim:
+- leilões, pausas, OTHER e OUTSIDE_SEGMENT são mantidos e classificados, não apagados;
+- apenas eventos CONTINUOUS podem compor features estritas do Canal P;
+- janelas por negócios e por relógio não atravessam mudanças de segmento;
+- o aquecimento por relógio é medido desde o início do segmento contínuo vigente;
+- a passagem de um evento de leilão/pausa para o fluxo não cria continuidade artificial;
+- eventos fora da sessão permanecem sem sessão atribuída e são rejeitados pelos seletores.
+
+A suíte de integração usa horários e eventos sintéticos. Ela comprova as regras de software, não a exatidão do calendário real nem a semântica operacional da B3.
