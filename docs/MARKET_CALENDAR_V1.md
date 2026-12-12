@@ -133,3 +133,17 @@ Esses fatos estão registrados com a fonte e suas ressalvas em `docs/B3_CALENDAR
 O contrato agora aceita `TradingCalendar.non_trading_days`, uma tupla de `NonTradingDay` com data, motivo e referência documental. A classificação de um instante fora das sessões consulta a data no fuso IANA do mercado e retorna o motivo apenas quando há exceção cadastrada.
 
 Essa estrutura não gera automaticamente os feriados de 2026 nem presume feriados futuros. Os registros devem ser construídos a partir das publicações oficiais aplicáveis ao segmento e à vigência. Datas sem evidência permanecem sem classificação de feriado.
+
+
+## 12. Proveniência por sessão e sessões especiais
+
+`CalendarSession` agora aceita:
+- `session_kind`: `REGULAR` (padrão compatível) ou `SPECIAL`;
+- `schedule_id`: identificador da grade horária que fundamenta a sessão;
+- `source_reference`: referência documental específica da sessão.
+
+Uma sessão `SPECIAL` exige `schedule_id` e `source_reference` não vazios. A validação não inventa limites horários nem modifica segmentos: os horários efetivos continuam sendo fornecidos explicitamente em `segments` e nas fronteiras da sessão.
+
+Para sessões regulares, esses campos continuam opcionais por compatibilidade com fixtures e calendários anteriores. **Qualquer artefato oficial de produção deverá preenchê-los**, mesmo quando a fonte específica da sessão herdar a grade global do calendário. `source_reference` pode então apontar para a publicação da grade aplicável.
+
+A serialização JSON inclui os três campos. A desserialização de payloads antigos sem eles assume `REGULAR`, mantendo compatibilidade. A sessão especial da Quarta-feira de Cinzas de 18/02/2026 pode ser identificada como `SPECIAL` e referenciar o Ofício 003/2026-VNC, mas não deve ser materializada como calendário operacional até a grade completa vigente naquela data estar confirmada.
