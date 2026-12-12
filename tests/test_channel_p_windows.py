@@ -221,16 +221,17 @@ def test_paired_comparison_records_unavailable_variant_without_shortening():
 def test_paired_comparison_rejects_unscoped_latest_event():
     unscoped_items = scoped([event(0, 100), event(2, 101)])
     outside_calendar = event(40_000, 102)
-    mixed = unscoped_items + scoped(
+    latest_time = outside_calendar.event_timestamp
+    second_session = scoped(
         [outside_calendar],
-        open_time=OPEN + timedelta(days=1),
-        close_time=CLOSE + timedelta(days=1),
+        open_time=latest_time - timedelta(seconds=1),
+        close_time=latest_time + timedelta(hours=1),
         session="S2",
     )
-    # The latest event is assigned to a different session; the comparison
-    # is allowed to evaluate only that latest session, never combine them.
+    # The latest event belongs to a new session with only one observed trade.
+    # Neither variant may borrow events from the previous session.
     result = compare_price_windows(
-        mixed,
+        unscoped_items + second_session,
         trade_count=2,
         clock_duration=timedelta(seconds=1),
         min_clock_events=2,
@@ -238,3 +239,4 @@ def test_paired_comparison_rejects_unscoped_latest_event():
     assert result.session_id == "S2"
     assert not result.trade_count.available
     assert not result.clock_time.available
+    assert "warm-up" in result.trade_count.unavailable_reason
