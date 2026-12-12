@@ -168,6 +168,7 @@ def test_price_windows_reject_corrections_and_cancellations():
 from datetime import timedelta
 
 from qmsi.channels.window_comparison import compare_price_windows
+from qmsi.channels.window_evaluation import evaluate_session_windows
 
 
 def test_paired_comparison_uses_same_decision_event_but_distinct_windows():
@@ -251,3 +252,72 @@ def test_paired_comparison_propagates_structurally_invalid_event_order():
             clock_duration=timedelta(seconds=2),
             min_clock_events=2,
         )
+
+
+
+def test_session_evaluation_reports_coverage_and_rejection_reasons():
+    items = scoped([
+        event(0, 100),
+        event(2, 101),
+        event(11, 102),
+        event(12, 103),
+        event(20, 104),
+        event(21, 105),
+        event(30, 106),
+    ])
+    comparisons = [
+        compare_price_windows(
+            items[:index],
+            trade_count=2,
+            clock_duration=timedelta(seconds=10),
+            min_clock_events=4,
+        )
+        for index in (5, 6, 7)
+    ]
+    summary = evaluate_session_windows(comparisons)
+
+    assert summary.decision_count == 3
+    assert summary.trade_count.available_count == 3
+    assert summary.trade_count.coverage == 1.0
+    assert summary.clock_time.available_count == 0
+    assert summary.clock_time.coverage == 0.0
+    assert summary.clock_time.unavailable_reasons == (
+        ("clock-time window has fewer than min_events", 3),
+    )
+
+
+def test_session_evaluation_rejects_non_increasing_decision_timestamps():
+    items = scoped([event(0, 100), event(2, 101), event(11, 102), event(20, 103)])
+    row = compare_price_windows(
+        items,
+        trade_count=2,
+        clock_duration=timedelta(seconds=10),
+        min_clock_events=2,
+    )
+    with pytest.raises(ValueError, match="strictly increasing"):
+        evaluate_session_windows((row, row))
+
+
+def test_session_evaluation_rejects_mixed_sessions():
+    first = scoped([event(0, 100), event(2, 101)], session="S1")
+    latest_time = event(20, 102).event_timestamp
+    second = scoped(
+        [event(20, 102)],
+        open_time=latest_time - timedelta(seconds=1),
+        close_time=latest_time + timedelta(hours=1),
+        session="S2",
+    )
+    row1 = compare_price_windows(
+        first,
+        trade_count=2,
+        clock_duration=timedelta(seconds=1),
+        min_clock_events=2,
+    )
+    row2 = compare_price_windows(
+        second,
+        trade_count=2,
+        clock_duration=timedelta(seconds=1),
+        min_clock_events=2,
+    )
+    with pytest.raises(ValueError, match="cannot mix sessions"):
+        evaluate_session_windows((row1, row2))
