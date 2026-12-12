@@ -788,3 +788,60 @@ Essas pendências serão resolvidas com evidência, decisões versionadas e test
 A QMSI deverá provar que sua representação 2D, seus canais e a interferência oferecem informação incremental robusta. Se não superar modelos clássicos equivalentes, a arquitetura deverá ser simplificada ou a hipótese rejeitada.
 
 **Estado final desta especificação:** decisões estruturais V1 consolidadas; implementação tick e matemática pendentes; atualização do repositório B3 respeitada e não interferida.
+
+
+---
+
+## 22. Aditivo — auditoria efetiva da fonte B3 (2026-12-12)
+
+A inspeção direta do repositório B3 foi concluída no snapshot da branch main cujo commit observado foi 944b763ce4f270a9e335ab645841bd5737d955b2. O relatório detalhado está em docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md.
+
+### 22.1 Resultado de disponibilidade
+
+O acervo B3 contém evidência de WIN diário por vencimento em amostras BDI, mas não contém, no estado auditado, uma fita de negócios individuais gratuita e autorizada.
+
+A amostra BDI de 25/11/2026 possui uma linha diária para WINZ26 com abertura, mínima, máxima, média, fechamento, ajuste, ofertas, quantidade de negócios, quantidade de contratos e volume financeiro. O arquivo de posições em aberto possui três linhas de contratos. O manifesto classifica os CSVs como amostra derivada do texto indexado do PDF, não como arquivo bruto nem parser executado sobre o PDF binário, e marca a amostra como SAMPLE_ONLY_NOT_FULLY_RECONCILED.
+
+As amostras de 2020–2022 examinadas mostram estatísticas agregadas WIN. As primeiras amostras detalhadas por vencimento confirmadas no dossiê B3 aparecem em 15/12/2023, com confirmações posteriores em 2024, 2025 e 2026. A cobertura diária integral não está certificada.
+
+### 22.2 Ausência de granularidade tick
+
+Nenhuma das amostras BDI examinadas contém uma linha por negócio, timestamp de cada execução, trade_id, sequência individual ou classificação agressora por negócio. BVBG.086.01 e BVBG.187.01 são relatórios diários/EOD; as amostras consultadas não comprovam granularidade trade-by-trade.
+
+COTAHIST_A2020 e COTAHIST_A2021 examinados não forneceram registros WIN nos filtros e critérios documentados no repositório B3.
+
+Portanto, BDI diário não pode ser usado como substituto de tick. Não sintetizar negócios a partir de contagens ou volumes agregados.
+
+### 22.3 Governança de aquisição
+
+A matriz de fontes gratuitas do repositório B3 exclui UP2DATA contratado, Nelogica Data Solution, UMDF e distribuidores pagos. A decisão de exclusividade também exige origem B3 para observações quantitativas.
+
+A documentação que identifica a Nelogica como fonte tecnicamente capaz de fornecer tick-by-tick é descoberta de mercado, não autorização de aquisição no escopo gratuito e exclusivo B3. Não usar essa fonte sem alteração explícita da política do projeto.
+
+Pesquisa por Pregão permanece bloqueada para coleta automatizada; BDI PDF/Acervo exige consulta/download manual; BDI Table API e COTAHIST Daily permanecem REVIEW_REQUIRED. A Issue #97 continua aberta. A automação recorrente de descoberta WINFUT descrita no B3 pesquisa fontes, mas não realiza ingestão.
+
+### 22.4 Consequência para a V1
+
+A granularidade tick continua sendo a decisão de produto. A fonte primária tick, porém, está pendente. O QMSI pode avançar com contrato canônico, validação de eventos, sessão e núcleo matemático independente da origem. Testes sintéticos comprovam invariantes e lógica de software, não qualidade do mercado nem capacidade preditiva.
+
+O BDI diário poderá ser mantido como referência EOD independente em etapa futura, se os direitos aplicáveis forem confirmados. Não deverá alimentar os canais intradiários como se fosse uma sequência de negócios.
+
+### 22.5 Implementação iniciada
+
+Foi criado src/qmsi/tick_contract.py com:
+- evento imutável TickEvent;
+- timestamps timezone-aware normalizados para UTC;
+- preço e quantidade em Decimal finito e positivo;
+- contrato/vencimento explícito;
+- agressor UNKNOWN por padrão;
+- BUY/SELL exigem metodologia de classificação;
+- sequence_number opcional e não negativo;
+- correção/cancelamento exigem referência ao negócio original.
+
+Foram criados testes sintéticos em tests/test_tick_contract.py. Não existe ainda adapter B3, parser, ingestão, sessão tick integrada ou dataset real tick.
+
+### 22.6 Estado de validação
+
+Na verificação local isolada, 19 testes passaram: 12 testes do novo contrato tick e 7 testes existentes de contrato OHLCV/sessão reproduzidos a partir do snapshot consultado. Essa execução não foi uma execução de GitHub Actions nem substitui uma execução direta da suíte no checkout do repositório. O resultado deve ser tratado como verificação local isolada.
+
+**Gate mantido:** não treinar, calibrar ou declarar desempenho empírico da QMSI com a amostra BDI diária. A validação tick só começa após obtenção de arquivo B3 original, gratuito, autorizado, com negócios individuais e layout verificável.
