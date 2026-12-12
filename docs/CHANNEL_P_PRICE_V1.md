@@ -1,6 +1,6 @@
 # QMSI — Canal P (Price) V1
 
-**Status:** implementação inicial de features descritivas; metodologia de score e integração com amplitudes não aprovadas.
+**Status:** features descritivas implementadas; interface estrita com escopo de calendário disponível; metodologia de score e integração com amplitudes não aprovadas.
 
 ## 1. Objetivo
 
@@ -8,7 +8,7 @@ Extrair evidências exclusivamente do caminho de preços dos negócios individua
 
 ## 2. Entradas e escopo
 
-A função recebe uma sequência cronológica de TickEvent, um session_id explícito e window_size. A janela utilizada são os últimos N eventos, incluindo o evento mais recente. O chamador deve entregar eventos de uma única sessão; a função valida símbolo, contrato e ordem temporal, mas não consulta calendário nem atribui sessão.
+A interface de compatibilidade `calculate_price_features` recebe TickEvent, session_id e window_size; o session_id é informado pelo chamador e não é autenticado por essa função. Para processamento com atribuição verificável, usar `scope_tick_events` com calendário versionado e depois `calculate_scoped_price_features`. Essa interface estrita rejeita eventos sem sessão, janelas que misturam sessões ou versões de calendário e empates de timestamp sem sequence_number nos dois eventos adjacentes. A atribuição é metadado derivado e não modifica o TickEvent bruto.
 
 Não agrega contratos diferentes. Não mistura sessões. Não ordena silenciosamente os eventos. Quando timestamps coincidem e ambos os sequence_number existem, exige sequência crescente. Empates sem sequência são contabilizados como incerteza de ordenação intratimestamp.
 
@@ -38,11 +38,11 @@ Se L=0, D=0 e as eficiências são reportadas como zero, mas path_length permane
 
 ## 5. Ausências e qualidade
 
-O contrato TickEvent já exige preço e quantidade positivos e timestamp com timezone. O canal exige pelo menos dois eventos e session_id não vazio. Falta de sequência nos timestamps empatados é exposta em timestamp_ties_without_sequence; não é corrigida por ordenação inventada.
+O contrato TickEvent já exige preço e quantidade positivos e timestamp com timezone. O canal exige pelo menos dois eventos e session_id não vazio. Na interface de compatibilidade, falta de sequência nos timestamps empatados é exposta em timestamp_ties_without_sequence. Na interface estrita, esses empates são rejeitados por ambiguidade; nenhuma sequência é inventada.
 
 ## 6. Testes
 
-A suíte tests/test_channel_p.py cobre trajetória ascendente e descendente, caminho com preços repetidos, seleção da janela final, mistura de contratos, timestamps fora de ordem, empates temporais, ausência de sequência e parâmetros inválidos.
+A suíte inclui tests/test_channel_p.py, tests/test_scoped_channel_p.py e tests/test_channel_p_properties.py. A execução GitHub Actions 49037564957 aprovou 58 testes em 0,49 s no commit ba32e92f1c7a6d0adaa1a12bfb7bc8307c8c5556. A exportação pública da nova interface ocorreu no commit seguinte e sua CI deve ser verificada separadamente.
 
 Os testes usam eventos sintéticos e verificam a implementação. Não demonstram que P acrescenta poder preditivo ou rentabilidade no WIN.
 
