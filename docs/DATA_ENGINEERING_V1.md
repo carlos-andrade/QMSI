@@ -333,7 +333,7 @@ O modelo não atribui session_id: a sessão será associada em etapa separada po
 
 ### 16.4 Testes e limites
 
-Foi criado tests/test_tick_contract.py com testes sintéticos. Uma execução local isolada dos 12 novos testes e dos 7 testes existentes reproduzidos a partir do snapshot consultado resultou em 19 passed. Não foi execução de CI/GitHub Actions nem prova de compatibilidade com um fornecedor real.
+Foi criado tests/test_tick_contract.py com testes sintéticos. Uma execução local isolada dos 13 novos testes e dos 7 testes existentes reproduzidos a partir do snapshot consultado resultou em 20 passed. Não foi execução de CI/GitHub Actions nem prova de compatibilidade com um fornecedor real.
 
 Permanecem pendentes: adapter B3, parser, ingestão real, manifesto de lote tick, integração com calendário, testes de integração com arquivo real e validação empírica.
 
