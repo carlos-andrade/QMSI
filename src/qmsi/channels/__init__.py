@@ -7,6 +7,7 @@ from qmsi.channels.window_comparison import (
 )
 from qmsi.channels.windows import (
     WindowSelection,
+    WindowUnavailableError,
     select_clock_time_window,
     select_trade_count_window,
 )
@@ -21,6 +22,7 @@ __all__ = [
     "calculate_price_features",
     "calculate_scoped_price_features",
     "WindowSelection",
+    "WindowUnavailableError",
     "select_clock_time_window",
     "select_trade_count_window",
     "PriceWindowComparison",
