@@ -284,10 +284,15 @@ def test_special_session_round_trip_preserves_provenance():
     special = CalendarSession(
         session_id="SPECIAL-2026-02-18",
         session_date=date(2026, 2, 18),
-        open_timestamp=dt(12),
-        close_timestamp=dt(22),
+        open_timestamp=datetime(2026, 2, 18, 12, 55, tzinfo=timezone.utc),
+        close_timestamp=datetime(2026, 2, 18, 22, 0, tzinfo=timezone.utc),
         segments=(
-            TradingSegment("CONT", SegmentType.CONTINUOUS, dt(13), dt(22)),
+            TradingSegment(
+                "CONT",
+                SegmentType.CONTINUOUS,
+                datetime(2026, 2, 18, 13, 0, tzinfo=timezone.utc),
+                datetime(2026, 2, 18, 22, 0, tzinfo=timezone.utc),
+            ),
         ),
         session_kind=SessionKind.SPECIAL,
         schedule_id="B3-DERIVATIVES-GRID-2026-02",
@@ -307,9 +312,14 @@ def test_special_session_round_trip_preserves_provenance():
     assert restored.sessions[0].source_reference == "B3 Circular 003/2026-VNC, Annex 2"
 
 
-def test_regular_session_metadata_remains_backward_compatible():
+def test_legacy_calendar_payload_without_session_metadata_defaults_regular():
     calendar = make_calendar()
-    restored = TradingCalendar.from_dict(json.loads(calendar.to_json()))
+    payload = json.loads(calendar.to_json())
+    for session in payload["sessions"]:
+        session.pop("session_kind")
+        session.pop("schedule_id")
+        session.pop("source_reference")
+    restored = TradingCalendar.from_dict(payload)
     session = restored.sessions[0]
     assert session.session_kind is SessionKind.REGULAR
     assert session.schedule_id is None
