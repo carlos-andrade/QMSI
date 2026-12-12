@@ -240,3 +240,14 @@ def test_paired_comparison_does_not_borrow_events_from_previous_session():
     assert not result.trade_count.available
     assert not result.clock_time.available
     assert "warm-up" in result.trade_count.unavailable_reason
+
+
+def test_paired_comparison_propagates_structurally_invalid_event_order():
+    items = scoped([event(0, 100), event(2, 101), event(5, 102)])
+    with pytest.raises(ValueError, match="ordered by event_timestamp"):
+        compare_price_windows(
+            tuple(reversed(items)),
+            trade_count=2,
+            clock_duration=timedelta(seconds=2),
+            min_clock_events=2,
+        )
