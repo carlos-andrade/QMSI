@@ -30,6 +30,14 @@ Metadados obrigatórios:
 - `open_timestamp` e `close_timestamp`: limites globais da sessão;
 - `segments`: intervalos classificados dentro da sessão.
 
+### NonTradingDay
+
+- `session_date`: data local de negociação/mercado sem sessão;
+- `reason`: motivo documentado;
+- `source_reference`: referência da publicação que sustenta a exceção.
+
+Datas sem sessão são armazenadas explicitamente, em vez de criar sessões artificiais com duração zero. `TradingCalendar.classify()` continua retornando `OUTSIDE_SESSION`, mas informa `non_trading_reason` quando a data local possui exceção documentada. Datas sem sessão cadastrada e fora de todas as sessões continuam sem motivo inferido.
+
 ### TradingSegment
 
 Tipos suportados:
@@ -118,3 +126,10 @@ A suíte de integração usa horários e eventos sintéticos. Ela comprova as re
 Foi localizado o Ofício Circular B3 050/2026-VNC, de 13/10/2026, com grade de derivativos vigente a partir de 03/11/2026. Para FUT WIN, o documento indica negociação normal de 09:00 a 18:25, início do call eletrônico às 18:25 e pré-abertura cinco minutos antes da negociação. A nota de vencimento encerra o contrato vincendo às 18:00; a apuração do ajuste é indicada entre 18:00 e 18:15.
 
 Esses fatos estão registrados com a fonte e suas ressalvas em `docs/B3_CALENDAR_EVIDENCE_QMSI_2026-12-12.md`. Eles ainda não formam um calendário diário completo. Em particular, não se deve inventar o fim do call eletrônico, tratar a apuração de ajuste como pausa, nem aplicar essa grade retroativamente. A geração de sessões oficiais aguarda a documentação complementar e o calendário de feriados/sessões especiais.
+
+
+## 11. Representação explícita de dias sem sessão
+
+O contrato agora aceita `TradingCalendar.non_trading_days`, uma tupla de `NonTradingDay` com data, motivo e referência documental. A classificação de um instante fora das sessões consulta a data no fuso IANA do mercado e retorna o motivo apenas quando há exceção cadastrada.
+
+Essa estrutura não gera automaticamente os feriados de 2026 nem presume feriados futuros. Os registros devem ser construídos a partir das publicações oficiais aplicáveis ao segmento e à vigência. Datas sem evidência permanecem sem classificação de feriado.
