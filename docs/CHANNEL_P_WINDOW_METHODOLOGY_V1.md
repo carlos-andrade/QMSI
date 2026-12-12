@@ -119,7 +119,7 @@ A função `compare_price_windows`, em `src/qmsi/channels/window_comparison.py`,
 
 Erros de ordenação, ausência de escopo ou outros defeitos estruturais são propagados. O comparador não encurta janelas, não compara decisões em timestamps diferentes e não produz score ou previsão.
 
-**Limite atual:** a função compara um único instante por chamada. Ainda não calcula cobertura agregada por sessão/dataset, distribuição intradiária ou inferência estatística. Isso exige um avaliador longitudinal eficiente e dados reais.
+**Limite atual:** a função compara um único instante por chamada. A agregação descritiva das comparações fornecidas é feita por `evaluate_session_windows`; ela não escolhe os instantes de decisão nem garante cobertura integral do pregão. Não há inferência estatística nem avaliação empírica sem dados reais.
 
 ## 10. Avaliação descritiva por sessão
 
