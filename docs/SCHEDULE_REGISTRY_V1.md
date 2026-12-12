@@ -1,5 +1,7 @@
 # QMSI — Registro versionado de grades de negociação V1
 
+> **Obsoleto para novas implementações:** o contrato V1 foi substituído pelo modelo bitemporal V2. Consulte [SCHEDULE_REGISTRY_V2_BITEMPORAL.md](SCHEDULE_REGISTRY_V2_BITEMPORAL.md). Este documento permanece como histórico da primeira versão.
+
 **Instrumento inicial:** FUT WIN  
 **Bolsa:** B3  
 **Timezone civil:** America/Sao_Paulo  
