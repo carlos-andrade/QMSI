@@ -34,7 +34,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/data_contract.py`: validação inicial do contrato OHLCV canônico.
 - `src/qmsi/data_manifest.py`: manifesto imutável de proveniência, serialização determinística e verificação SHA-256/tamanho do arquivo bruto.
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
-- `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas e exceções explícitas de dias sem sessão; sem horários oficiais embutidos.
+- `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas, exceções de dias sem sessão e metadados de proveniência por sessão; sem horários oficiais embutidos.
 - `src/qmsi/session.py`: associação de eventos tick ao calendário tabular legado e ao novo calendário segmentado, preservando a classificação intradiária.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
@@ -70,3 +70,6 @@ pytest
 ## Estado
 
 A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick, o escopo por calendário, os seletores de janela do canal P, o manifesto de proveniência e a integração do calendário segmentado foram implementados e testados com fixtures sintéticas. Foi documentada evidência oficial B3 para a grade FUT WIN vigente desde 03/11/2026; ainda faltam detalhes de fases do call, calendário de feriados, exceções e grades históricas para compor sessões oficiais completas. Janelas estritas do Canal P aceitam somente eventos contínuos e não atravessam leilões, pausas ou segmentos distintos. O canal P continua descritivo: não produz score, amplitude ou previsão. Adapter B3, ingestão real, calendário oficial validado e evidência empírica permanecem pendentes. Não usar BDI diário como tick.
+
+
+A estrutura de calendário também distingue sessões regulares e especiais. Sessões especiais exigem identificador da grade horária e referência documental específica; os limites efetivos continuam dependentes de evidência oficial e não são inferidos pelo código.
