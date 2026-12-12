@@ -181,3 +181,9 @@ def test_official_win_schedule_config_loads_and_resolves_expected_periods():
     assert current.fact("PRE_OPEN_START").value == "08:55"
     assert current.fact("ELECTRONIC_CALL_END").status is FactStatus.NOT_SPECIFIED
     assert current.fact("EXTENDED_TRADING_D0_START").status is FactStatus.NOT_SCHEDULED
+
+    february = registry.resolve("FUT WIN", date(2026, 8, 1))
+    assert february.fact("SETTLEMENT_PRICE_WINDOW").status is FactStatus.NOT_SPECIFIED
+
+    november_2025 = registry.resolve("FUT WIN", date(2025, 12, 1))
+    assert november_2025.fact("SETTLEMENT_PRICE_WINDOW").value == "18:00-18:15"
