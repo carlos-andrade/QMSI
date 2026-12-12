@@ -894,3 +894,24 @@ A saída mantém quantidades em \`Decimal\`. A janela não mistura sessões, seg
 **Limites:** Canal V não calcula volume financeiro, não identifica participantes, não classifica absorção/exaustão e não gera score ou previsão. Quantidade de contratos não será convertida em notional sem confirmação documental das unidades e do multiplicador aplicável. O Canal F decompõe quantidade por agressor; o Canal V caracteriza atividade e distribuição de tamanho. Essas saídas compartilham a mesma quantidade-base e não devem ser tratadas como evidências independentes sem análise de redundância.
 
 A implementação e seus testes são provisórios, baseados em fixtures sintéticas. Não existe validação empírica em feed real do WIN.
+
+
+---
+
+## Aditivo de engenharia — Canal L (Location), 2026-12-12
+
+O Canal L possui implementação operacional provisória em `src/qmsi/channels/channel_l.py`. A função `calculate_scoped_location_features` calcula VWAP cumulativa por sessão a partir de negócios contínuos válidos, além da distância absoluta e relativa do último preço à VWAP.
+
+[
+VWAP_t=\frac{\sum_{i=1}^{n}p_iq_i}{\sum_{i=1}^{n}q_i}
+\qquad
+D_t=P_t-VWAP_t
+\qquad
+d_t=\frac{P_t-VWAP_t}{VWAP_t}
+]
+
+O acumulador reinicia por sessão e contrato, atravessa segmentos contínuos da mesma sessão sem reiniciar e exclui eventos de leilão. O evento mais recente precisa ser contínuo. A entrada não pode misturar sessão, calendário, símbolo, contrato ou fonte. Correções e cancelamentos são rejeitados até reconciliação.
+
+A interface exige `session_stream_complete=True`, declaração do chamador de que a trilha fornecida é completa desde a abertura até o último negócio. O módulo não consegue provar a completude; isso depende da aquisição, proveniência e reconciliação.
+
+A V1 não calcula inclinação ou evolução temporal da VWAP. Essa extensão exige janela temporal explícita e sincronização causal. Não calcula volume financeiro, não usa TWAP e não produz score, amplitude, classificação de estado ou probabilidade futura. Os testes são sintéticos; não há validação empírica em feed real do WIN.
