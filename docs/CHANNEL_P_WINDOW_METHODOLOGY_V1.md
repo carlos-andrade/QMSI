@@ -121,10 +121,22 @@ Erros de ordenação, ausência de escopo ou outros defeitos estruturais são pr
 
 **Limite atual:** a função compara um único instante por chamada. Ainda não calcula cobertura agregada por sessão/dataset, distribuição intradiária ou inferência estatística. Isso exige um avaliador longitudinal eficiente e dados reais.
 
-## 10. Evidência de engenharia
+## 10. Avaliação descritiva por sessão
 
-GitHub Actions run `49038659448`, commit `dc26f60adea6198c8fb8f693af5ab27f9b9aecaa`: **75 testes aprovados em 0,47 s**. Os testes usam eventos sintéticos e verificam a implementação; não validam a qualidade de dados reais WIN nem a utilidade preditiva das features.
+A função `evaluate_session_windows`, em `src/qmsi/channels/window_evaluation.py`, recebe uma sequência de comparações já produzidas e exige que todas pertençam ao mesmo símbolo, contrato, sessão e versão do calendário. Os instantes de decisão devem ser estritamente crescentes.
 
-## 11. Próxima implementação
+Para cada variante, o resumo apresenta:
+- quantidade de instantes de decisão fornecidos;
+- quantidade de janelas disponíveis e cobertura relativa a esses instantes;
+- contagem de motivos de indisponibilidade;
+- distribuições de quantidade de eventos, duração observada, eficiência assinada/direcional, retorno logarítmico, variação realizada e mudanças nulas, com média, mediana e desvio-padrão populacional.
 
-Criar um avaliador longitudinal por sessão, incremental e eficiente, que percorra cada evento uma única vez, gere comparações nos instantes elegíveis e agregue cobertura, razões de indisponibilidade, duração efetiva e distribuições de features. Antes disso, especificar política de amostragem dos instantes de decisão e controlar a dependência entre janelas sobrepostas. Não selecionar N, Δ ou mínimo de eventos com base no melhor resultado retrospectivo.
+O avaliador não inventa instantes ausentes, não escolhe cadência, não calcula p-valores e não trata observações sobrepostas como independentes. A cobertura é relativa exclusivamente aos instantes de decisão fornecidos pelo chamador; não deve ser interpretada como cobertura integral do pregão sem um fluxo completo e uma política de amostragem declarada.
+
+## 11. Evidência de engenharia
+
+GitHub Actions run `49038855509`, commit `afa899b81ef96489e19a40ec7c4e0e3f072b14eb`: **78 testes aprovados em 0,35 s**. Os testes usam eventos sintéticos e verificam a implementação; não validam a qualidade de dados reais WIN nem a utilidade preditiva das features.
+
+## 12. Próxima etapa
+
+Obter e validar uma fonte autorizada de negócios WIN, além do calendário oficial B3 e da semântica de sequência/correções. Só então executar o avaliador sobre sessões reais, com parâmetros N, Δ e mínimo de eventos pré-registrados. Não selecionar parâmetros por melhor resultado retrospectivo.
