@@ -135,7 +135,7 @@ O avaliador não inventa instantes ausentes, não escolhe cadência, não calcul
 
 ## 11. Evidência de engenharia
 
-GitHub Actions run `49038855509`, commit `afa899b81ef96489e19a40ec7c4e0e3f072b14eb`: **78 testes aprovados em 0,35 s**. Os testes usam eventos sintéticos e verificam a implementação; não validam a qualidade de dados reais WIN nem a utilidade preditiva das features.
+GitHub Actions run `49038931943`, commit `2d4719ab7f45047a3caeab76443c44be8927beee`: **79 testes aprovados em 0,58 s**. Inclui verificação das distribuições agregadas de quantidade de eventos e duração efetiva. Os testes usam eventos sintéticos e verificam a implementação; não validam a qualidade de dados reais WIN nem a utilidade preditiva das features.
 
 ## 12. Próxima etapa
 
