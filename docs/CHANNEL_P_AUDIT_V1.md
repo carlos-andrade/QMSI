@@ -62,7 +62,7 @@ Esses testes verificam propriedades algébricas da implementação, não desempe
 - Execução GitHub Actions `49036253000`, commit `cff3c0dd8906cbf71e1e36240dd2a281b81de9e2`: **45 testes aprovados em 0,33 s**.
 - Execução GitHub Actions `49037564957`, commit `ba32e92f1c7a6d0adaa1a12bfb7bc8307c8c5556`: **58 testes aprovados em 0,49 s**. Inclui os novos testes de escopo de sessão, ordenação ambígua e invariantes matemáticos de P.
 - Ambas as execuções instalaram o pacote e executaram `python -m pytest -q` com sucesso.
-- A execução do commit `06c90161359701a361a171e3e4cbc41be7bad99e`, que exporta a nova API no pacote `qmsi.channels`, estava em andamento no momento desta atualização documental; seu resultado deve ser verificado separadamente.
+- Execução GitHub Actions `49037591766`, commit `06c90161359701a361a171e3e4cbc41be7bad99e`, que exporta a API estrita no pacote `qmsi.channels`: **58 testes aprovados em 0,40 s**.
 
 ## 4. Pendências remanescentes
 
