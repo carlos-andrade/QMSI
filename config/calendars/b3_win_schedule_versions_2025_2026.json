@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "exchange": "B3",
   "instrument": "FUT WIN",
   "timezone_name": "America/Sao_Paulo",
@@ -121,7 +121,10 @@
           "meaning": "Janela de apuração do preço de ajuste",
           "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Nota (4); não representa por si só uma pausa de negociação."
         }
-      ]
+      ],
+      "recorded_from": "2025-10-23",
+      "recorded_until": "2026-02-24",
+      "supersedes_schedule_ids": []
     },
     {
       "schedule_id": "B3-OC-005-2026-PRE-FUT-WIN",
@@ -239,6 +242,11 @@
           "meaning": "Janela de apuração do preço de ajuste",
           "source_note": "A nota (4) desta circular trata de correções de negócios de after-market; não documenta janela de apuração de ajuste para FUT WIN."
         }
+      ],
+      "recorded_from": "2026-02-24",
+      "recorded_until": "2026-10-13",
+      "supersedes_schedule_ids": [
+        "B3-OC-043-2025-VNC-FUT-WIN"
       ]
     },
     {
@@ -357,7 +365,16 @@
           "meaning": "Janela de apuração do preço de ajuste",
           "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Nota (4); não representa por si só uma pausa de negociação."
         }
+      ],
+      "recorded_from": "2026-10-13",
+      "recorded_until": null,
+      "supersedes_schedule_ids": [
+        "B3-OC-005-2026-PRE-FUT-WIN"
       ]
     }
-  ]
+  ],
+  "temporal_semantics": {
+    "valid_time": "inclusive calendar dates",
+    "transaction_time": "[recorded_from, recorded_until), exclusive end; recorded_from defaults to publication date only when not explicitly supplied"
+  }
 }
