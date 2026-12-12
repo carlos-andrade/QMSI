@@ -48,11 +48,11 @@ A variação realizada implementada é a soma dos retornos logarítmicos quadrá
 ## 3. Estado dos testes e CI
 
 - Os testes sintéticos de P estão versionados.
-- A revisão estática não substitui execução.
-- O workflow `.github/workflows/tests.yml` foi adicionado para executar `python -m pytest -q` em push, pull request ou disparo manual.
-- Na consulta ao GitHub Actions realizada nesta auditoria, o workflow estava ativo, mas não havia execuções registradas.
-- A tentativa de clonar o repositório no ambiente de execução falhou por indisponibilidade de resolução de DNS para `github.com`.
-- Não declarar a suíte completa aprovada até existir log verificável de execução.
+- O workflow `.github/workflows/tests.yml` executa `python -m pytest -q` em push, pull request ou disparo manual.
+- Execução GitHub Actions `49036253000`, commit `cff3c0dd8906cbf71e1e36240dd2a281b81de9e2`: **45 testes aprovados em 0,33 s**. O log confirma instalação do pacote e execução integral da suíte naquele commit.
+- Essa execução valida o código presente no commit testado; ela não valida alterações posteriores por retroatividade.
+- A tentativa de clonar o repositório no ambiente de execução desta sessão falhou por indisponibilidade de resolução de DNS para `github.com`.
+- A execução posterior disparada pelo commit desta auditoria ainda deve ser consultada separadamente.
 
 ## 4. Critérios de aceite para P V1.1
 
