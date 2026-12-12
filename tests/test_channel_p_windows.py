@@ -180,7 +180,7 @@ def test_paired_comparison_uses_same_decision_event_but_distinct_windows():
     ])
     result = compare_price_windows(
         items,
-        trade_count=3,
+        trade_count=2,
         clock_duration=timedelta(seconds=10),
         min_clock_events=2,
     )
@@ -194,7 +194,7 @@ def test_paired_comparison_uses_same_decision_event_but_distinct_windows():
     assert result.trade_count.selection.start_timestamp != (
         result.clock_time.selection.start_timestamp
     )
-    assert result.trade_count.selection.event_count == 3
+    assert result.trade_count.selection.event_count == 2
     assert result.clock_time.selection.event_count == 3
 
 
