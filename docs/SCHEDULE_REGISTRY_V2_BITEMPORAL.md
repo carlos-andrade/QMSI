@@ -59,9 +59,9 @@ A invariável de unicidade é bidimensional: para o mesmo instrumento, duas vers
 - 005/2026-PRE;
 - 050/2026-VNC.
 
-As três versões incluem publicação, registro, vigência e relação de substituição. As datas de conhecimento cadastradas usam a data de publicação como ponto inicial porque não existe histórico separado de ingestão do QMSI para esses documentos. Isso é uma convenção explícita de bootstrap, não uma afirmação de que o sistema os ingeriu naquele mesmo dia.
+As sete versões agora incluem as circulares 014/2025-PRE, 040/2025-PRE, 017/2025-VNC, 040/2025-VNC, 043/2025-VNC, 005/2026-PRE e 050/2026-VNC, com publicação, registro, vigência e relação de substituição. As datas de conhecimento cadastradas usam a data de publicação como ponto inicial porque não existe histórico separado de ingestão do QMSI para esses documentos. Isso é uma convenção explícita de bootstrap, não uma afirmação de que o sistema os ingeriu naquele mesmo dia. As três primeiras publicações têm vigência retroativa declarada desde 10/03/2025 e intervalos de conhecimento sucessivos.
 
-O registro permite reconstruir quando cada circular passou a ser publicamente conhecida e qual vigência foi publicada. Ainda não inclui as circulares 014/2025-PRE, 040/2025-PRE, 017/2025-VNC e 040/2025-VNC: a inclusão depende da auditoria de seus intervalos e relações de substituição, inclusive a declaração de vigência desde 10/03/2025.
+O registro permite reconstruir quando cada circular passou a ser publicamente conhecida e qual vigência foi publicada. A grade válida desde 10/03/2025 tem encerramento do contrato vincendo às 17:00 e janela de ajuste 17:00–17:15; a grade a partir de 03/11/2025 altera esses fatos para 18:00 e 18:00–18:15, respectivamente. A data final 02/11/2025 da grade anterior é derivada da vigência da nova grade a partir de 03/11/2025.
 
 ## 6. Testes
 
