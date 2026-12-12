@@ -163,3 +163,78 @@ def test_price_windows_reject_corrections_and_cancellations():
     items = scoped([event(0, 100), cancelled])
     with pytest.raises(ValueError, match="executed TRADE events only"):
         select_trade_count_window(items, window_size=2)
+
+
+from datetime import timedelta
+
+from qmsi.channels.window_comparison import compare_price_windows
+
+
+def test_paired_comparison_uses_same_decision_event_but_distinct_windows():
+    items = scoped([
+        event(0, 100),
+        event(2, 101),
+        event(11, 102),
+        event(12, 103),
+        event(20, 104),
+    ])
+    result = compare_price_windows(
+        items,
+        trade_count=3,
+        clock_duration=timedelta(seconds=10),
+        min_clock_events=2,
+    )
+
+    assert result.decision_timestamp == items[-1].event.event_timestamp
+    assert result.session_id == "S1"
+    assert result.trade_count.available
+    assert result.clock_time.available
+    assert result.trade_count.features.end_timestamp == result.decision_timestamp
+    assert result.clock_time.features.end_timestamp == result.decision_timestamp
+    assert result.trade_count.selection.start_timestamp != (
+        result.clock_time.selection.start_timestamp
+    )
+    assert result.trade_count.selection.event_count == 3
+    assert result.clock_time.selection.event_count == 3
+
+
+def test_paired_comparison_records_unavailable_variant_without_shortening():
+    items = scoped([
+        event(0, 100),
+        event(2, 101),
+        event(20, 102),
+    ])
+    result = compare_price_windows(
+        items,
+        trade_count=3,
+        clock_duration=timedelta(seconds=10),
+        min_clock_events=3,
+    )
+
+    assert result.trade_count.available
+    assert not result.clock_time.available
+    assert result.clock_time.selection is None
+    assert result.clock_time.features is None
+    assert "fewer than min_events" in result.clock_time.unavailable_reason
+
+
+def test_paired_comparison_rejects_unscoped_latest_event():
+    unscoped_items = scoped([event(0, 100), event(2, 101)])
+    outside_calendar = event(40_000, 102)
+    mixed = unscoped_items + scoped(
+        [outside_calendar],
+        open_time=OPEN + timedelta(days=1),
+        close_time=CLOSE + timedelta(days=1),
+        session="S2",
+    )
+    # The latest event is assigned to a different session; the comparison
+    # is allowed to evaluate only that latest session, never combine them.
+    result = compare_price_windows(
+        mixed,
+        trade_count=2,
+        clock_duration=timedelta(seconds=1),
+        min_clock_events=2,
+    )
+    assert result.session_id == "S2"
+    assert not result.trade_count.available
+    assert not result.clock_time.available
