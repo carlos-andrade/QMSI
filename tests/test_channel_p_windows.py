@@ -321,3 +321,39 @@ def test_session_evaluation_rejects_mixed_sessions():
     )
     with pytest.raises(ValueError, match="cannot mix sessions"):
         evaluate_session_windows((row1, row2))
+
+
+
+def test_session_evaluation_summarizes_available_feature_distributions():
+    items = scoped([
+        event(0, 100),
+        event(2, 101),
+        event(11, 102),
+        event(12, 103),
+        event(20, 104),
+        event(21, 105),
+        event(30, 106),
+    ])
+    comparisons = [
+        compare_price_windows(
+            items[:index],
+            trade_count=2,
+            clock_duration=timedelta(seconds=10),
+            min_clock_events=2,
+        )
+        for index in (5, 6, 7)
+    ]
+    summary = evaluate_session_windows(comparisons)
+    clock_count = next(
+        item for item in summary.clock_time.distributions
+        if item.field == "event_count"
+    )
+    clock_duration = next(
+        item for item in summary.clock_time.distributions
+        if item.field == "observed_duration_seconds"
+    )
+
+    assert summary.clock_time.coverage == 1.0
+    assert clock_count.count == 3
+    assert clock_count.mean == pytest.approx(8 / 3)
+    assert clock_duration.mean == pytest.approx(9.0)
