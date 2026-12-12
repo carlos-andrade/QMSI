@@ -1,4 +1,5 @@
 from datetime import date, datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 import json
 
 import pytest
@@ -152,3 +153,30 @@ def test_calendar_sessions_must_not_overlap():
             "B3", "America/Sao_Paulo", "v1", "test", "fixture",
             (first, second)
         )
+
+
+
+def test_classification_is_invariant_to_equivalent_timezone_representation():
+    calendar = make_calendar()
+    utc_instant = dt(13)
+    sao_paulo_instant = utc_instant.astimezone(ZoneInfo("America/Sao_Paulo"))
+    assert calendar.classify(utc_instant) == calendar.classify(sao_paulo_instant)
+
+
+def test_local_exchange_wall_clock_maps_to_expected_utc_instant():
+    calendar = make_calendar()
+    local_open = datetime(
+        2026, 12, 10, 10, 0,
+        tzinfo=ZoneInfo("America/Sao_Paulo"),
+    )
+    match = calendar.classify(local_open)
+    assert match.status is CalendarStatus.CONTINUOUS
+    assert match.segment_id == "CONT-1"
+
+
+def test_timezone_name_is_metadata_for_exchange_local_interpretation():
+    calendar = make_calendar()
+    instant = dt(13)
+    local = instant.astimezone(ZoneInfo(calendar.timezone_name))
+    assert local.date() == date(2026, 12, 10)
+    assert calendar.classify(local).status is CalendarStatus.CONTINUOUS
