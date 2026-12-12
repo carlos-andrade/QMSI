@@ -842,6 +842,6 @@ Foram criados testes sintéticos em tests/test_tick_contract.py. Não existe ain
 
 ### 22.6 Estado de validação
 
-Na verificação local isolada, 19 testes passaram: 12 testes do novo contrato tick e 7 testes existentes de contrato OHLCV/sessão reproduzidos a partir do snapshot consultado. Essa execução não foi uma execução de GitHub Actions nem substitui uma execução direta da suíte no checkout do repositório. O resultado deve ser tratado como verificação local isolada.
+Na verificação local isolada, 20 testes passaram: 13 testes do novo contrato tick e 7 testes existentes de contrato OHLCV/sessão reproduzidos a partir do snapshot consultado. Essa execução não foi uma execução de GitHub Actions nem substitui uma execução direta da suíte no checkout do repositório. O resultado deve ser tratado como verificação local isolada.
 
 **Gate mantido:** não treinar, calibrar ou declarar desempenho empírico da QMSI com a amostra BDI diária. A validação tick só começa após obtenção de arquivo B3 original, gratuito, autorizado, com negócios individuais e layout verificável.
