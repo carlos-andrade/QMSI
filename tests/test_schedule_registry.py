@@ -187,3 +187,22 @@ def test_official_win_schedule_config_loads_and_resolves_expected_periods():
 
     november_2025 = registry.resolve("FUT WIN", date(2025, 12, 1))
     assert november_2025.fact("SETTLEMENT_PRICE_WINDOW").value == "18:00-18:15"
+
+
+
+def test_schedule_rejects_unknown_iana_timezone():
+    version = make_version()
+    invalid = ScheduleVersion(
+        schedule_id="BAD-TZ",
+        exchange=version.exchange,
+        instrument=version.instrument,
+        timezone_name="Mars/Olympus",
+        effective_from=version.effective_from,
+        effective_until=version.effective_until,
+        published_on=version.published_on,
+        source_title=version.source_title,
+        source_reference=version.source_reference,
+        facts=version.facts,
+    )
+    with pytest.raises(ValueError, match="unknown IANA timezone"):
+        ScheduleRegistry((invalid,))
