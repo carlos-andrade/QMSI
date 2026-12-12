@@ -178,3 +178,73 @@ A implementação do adaptador real depende da identificação da fonte dos dado
 ## 13. Estado
 
 Especificação V1 criada. O adaptador de fornecedor permanece bloqueado até decisão sobre a fonte de dados. Próximo entregável: piloto de ingestão com arquivo real e manifesto reproduzível.
+
+
+## 14. Fonte histórica WIN — decisão de arquitetura (2026-12-12)
+
+### 14.1 Decisão registrada
+
+A fonte de referência do QMSI para dados do WIN será o acervo e a infraestrutura documental do repositório privado **[carlos-andrade/B3](https://github.com/carlos-andrade/B3)**.
+
+- Repositório de origem: https://github.com/carlos-andrade/B3
+- Branch de referência observada: `main`
+- Repositório consumidor: https://github.com/carlos-andrade/QMSI
+- Mercado inicial: futuro de Mini-Índice B3 (WIN)
+- Estratégia nesta fase: utilizar arquivos históricos existentes no ecossistema B3; não iniciar uma nova aquisição automática de dados para o QMSI.
+- O B3 é a fonte de organização, proveniência e localização dos dados. O QMSI mantém seu próprio contrato canônico, validações, manifests e datasets processados.
+
+### 14.2 Evidência inspecionada
+
+Na inspeção do README do repositório B3 em 2026-12-12, foram identificadas as seguintes estruturas e referências:
+
+- `dados/market_data/`;
+- `dados/cotahist/`;
+- `scripts/ingestao/`;
+- `governanca/`;
+- documentação intitulada **Arquitetura dual — COTAHIST diário e negócios intradiários**;
+- referência a rotinas e documentação de dados de pregão e negócio a negócio.
+
+O README do B3 descreve o repositório como infraestrutura de pesquisa, ingestão, normalização, certificação e disponibilização de dados de mercado, com separação entre RAW, normalizado e certificado, além de regras de proveniência e validação.
+
+**Limite da evidência:** a inspeção da raiz e do README confirma a existência dessas áreas e referências documentais, mas ainda não identifica um arquivo concreto de WIN, nem comprova sua granularidade, cobertura temporal, campos, licença, qualidade ou estado de certificação. Portanto, não declarar que o histórico intradiário WIN está pronto ou integralmente disponível sem inspecionar os artefatos específicos.
+
+### 14.3 Separação de responsabilidades
+
+1. **B3 — repositório de origem:** mantém os arquivos, pipelines, contratos, evidências e governança dos dados sob seu escopo.
+2. **QMSI — repositório consumidor:** não altera nem duplica automaticamente o acervo B3. Implementa adaptadores de leitura controlada, validação independente contra o contrato QMSI e manifesto de cada lote efetivamente consumido.
+3. **Dataset canônico QMSI:** só pode ser produzido depois da identificação do arquivo e da confirmação de seu formato, esquema, granularidade, timezone, instrumento/contrato e significado das unidades.
+
+A integração inicial deve ser de leitura. Não criar workflows que modifiquem o B3, não mover arquivos entre repositórios e não estabelecer dependência automática entre pipelines sem decisão técnica versionada.
+
+### 14.4 Regras específicas para o WIN
+
+- Identificar explicitamente contratos e vencimentos WIN; não tratar uma série contínua ajustada como contrato negociável.
+- Distinguir candles/barras, negócios individuais e dados agregados.
+- Distinguir volume de contratos, quantidade de negócios e volume financeiro.
+- Somente utilizar agressão compradora/vendedora quando a fonte documentar a classificação e sua metodologia.
+- Não derivar Cumulative Delta real de OHLCV simples. Qualquer proxy deverá ser nomeada como estimativa e validada separadamente.
+- Associar registros a calendário de pregão versionado e a `session_id` explícito.
+- Reiniciar VWAP, TWAP, volume acumulado, Delta e demais acumuladores intradiários na abertura de cada sessão, sem transportar estado do pregão anterior.
+- Preservar arquivo original e hash SHA-256; registrar caminho/referência, commit ou versão do B3 de onde o lote foi obtido.
+- Registrar licença, termos de uso e permissões de armazenamento/processamento antes de redistribuir ou espelhar dados no QMSI.
+
+### 14.5 Gate de entrada de dados
+
+O adaptador WIN permanece **PENDENTE DE INSPEÇÃO DO ACERVO** até que se conclua, no mínimo:
+
+1. inventário dos arquivos WIN em `dados/market_data/` e demais diretórios pertinentes do B3;
+2. identificação de um arquivo piloto real e seu caminho no repositório;
+3. leitura do layout e amostra de registros;
+4. determinação de granularidade e cobertura temporal;
+5. verificação de símbolo, vencimento, timestamp, timezone, OHLC, volume e demais campos disponíveis;
+6. verificação de proveniência, certificação, licença e restrições;
+7. mapeamento explícito para o contrato canônico QMSI;
+8. testes com fixture baseada em amostra real e manifesto reproduzível.
+
+Até o fechamento desses itens, não implementar um parser presumindo cabeçalhos, delimitadores, formato temporal ou semântica de campos.
+
+### 14.6 Próxima atividade técnica
+
+Inspecionar recursivamente o acervo B3, localizar os artefatos históricos relativos ao WIN e selecionar um arquivo piloto. Só então definir o adaptador de ingestão e seus testes.
+
+**Estado da decisão:** fonte institucional escolhida (B3); arquivo histórico WIN específico e formato ainda não confirmados.
