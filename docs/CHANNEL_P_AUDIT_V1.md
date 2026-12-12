@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-12  
 **Escopo:** revisão estática do contrato TickEvent, implementação P, testes e configuração de CI.  
-**Status:** P V1.4 com escopo de sessão, seleção causal TRADE_COUNT/CLOCK_TIME, comparação pareada, avaliação descritiva por sessão e 78 testes sintéticos aprovados.
+**Status:** P V1.5 com escopo de sessão, seleção causal TRADE_COUNT/CLOCK_TIME, comparação pareada, avaliação descritiva por sessão e 79 testes sintéticos aprovados.
 
 ## 1. Artefatos examinados
 
@@ -72,6 +72,7 @@ Esses testes verificam propriedades algébricas da implementação, não desempe
 - Execução GitHub Actions `49038352260`, commit `4de52d49d08ef640219e411e4717a9df36244549`: **71 testes aprovados em 0,62 s**.
 - Execução GitHub Actions `49038659448`, commit `dc26f60adea6198c8fb8f693af5ab27f9b9aecaa`: **75 testes aprovados em 0,47 s**, incluindo comparação pareada, indisponibilidade explícita e propagação de entradas inválidas.
 - Execução GitHub Actions `49038855509`, commit `afa899b81ef96489e19a40ec7c4e0e3f072b14eb`: **78 testes aprovados em 0,35 s**, incluindo agregação descritiva por sessão e rejeição de timestamps repetidos ou sessões misturadas.
+- Execução GitHub Actions `49038931943`, commit `2d4719ab7f45047a3caeab76443c44be8927beee`: **79 testes aprovados em 0,58 s**, incluindo verificação das distribuições agregadas.
 
 ## 4. Pendências remanescentes
 
@@ -85,4 +86,4 @@ Esses testes verificam propriedades algébricas da implementação, não desempe
 
 ## 5. Decisão
 
-P permanece como extrator descritivo em estado de protótipo. Não aprovar ainda a conversão de P em amplitude, nem usar suas features como evidência preditiva calibrada. A atribuição de sessão, a política estrita de empate e os seletores causais de janela foram implementados. A suíte ampliada passou com 78 testes no commit indicado. P continua sendo extrator descritivo; ainda faltam calendário B3 oficial, avaliação da qualidade de sequência na fonte, comparação empírica entre horizontes e validação com dados reais. Não aprovar ainda amplitudes nem alegações preditivas.
+P permanece como extrator descritivo em estado de protótipo. Não aprovar ainda a conversão de P em amplitude, nem usar suas features como evidência preditiva calibrada. A atribuição de sessão, a política estrita de empate e os seletores causais de janela foram implementados. A suíte ampliada passou com 79 testes no commit indicado. P continua sendo extrator descritivo; ainda faltam calendário B3 oficial, avaliação da qualidade de sequência na fonte, comparação empírica entre horizontes e validação com dados reais. Não aprovar ainda amplitudes nem alegações preditivas.
