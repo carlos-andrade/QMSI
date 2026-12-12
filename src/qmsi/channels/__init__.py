@@ -1,5 +1,10 @@
 """QMSI market-information channels."""
 
+from qmsi.channels.window_comparison import (
+    PriceWindowComparison,
+    WindowVariantResult,
+    compare_price_windows,
+)
 from qmsi.channels.windows import (
     WindowSelection,
     select_clock_time_window,
@@ -18,4 +23,7 @@ __all__ = [
     "WindowSelection",
     "select_clock_time_window",
     "select_trade_count_window",
+    "PriceWindowComparison",
+    "WindowVariantResult",
+    "compare_price_windows",
 ]
