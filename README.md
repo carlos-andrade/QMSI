@@ -22,7 +22,8 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Especificação Técnica QMSI V1](docs/QMSI_ESPECIFICACAO_TECNICA_V1.md)
 - [Auditoria da fonte B3 para QMSI](docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md)
 - [Data Engineering V1 — contrato e arquitetura](docs/DATA_ENGINEERING_V1.md)
-- [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)\n- [Registro versionado de grades de negociação V1](docs/SCHEDULE_REGISTRY_V1.md)
+- [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
+- [Registro versionado de grades de negociação V1](docs/SCHEDULE_REGISTRY_V1.md)
 - [Evidência documental do calendário B3 para WIN — 2026-12-12](docs/B3_CALENDAR_EVIDENCE_QMSI_2026-12-12.md)
 - [Manifesto de proveniência de dados V1](docs/DATA_MANIFEST_V1.md)
 - [Mathematical Foundations V1](docs/MATHEMATICAL_FOUNDATIONS.md)
@@ -34,7 +35,10 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/data_contract.py`: validação inicial do contrato OHLCV canônico.
 - `src/qmsi/data_manifest.py`: manifesto imutável de proveniência, serialização determinística e verificação SHA-256/tamanho do arquivo bruto.
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
-- `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas, exceções de dias sem sessão e metadados de proveniência por sessão; sem horários oficiais embutidos.\n- `src/qmsi/schedule_registry.py`: registro versionado de fatos de grade por instrumento e vigência, distinguindo valores documentados, derivados, fases não programadas e campos não especificados.\n- `config/calendars/b3_win_schedule_versions_2025_2026.json`: três grades oficiais FUT WIN com vigências e fontes documentadas.\n- `config/calendars/b3_win_2026_exceptions.json`: 14 datas sem sessão no segmento Listado, sessão especial incompleta de 18/02 e controles negativos de não fechamento.
+- `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas, exceções de dias sem sessão e metadados de proveniência por sessão; sem horários oficiais embutidos.
+- `src/qmsi/schedule_registry.py`: registro versionado de fatos de grade por instrumento e vigência, distinguindo valores documentados, derivados, fases não programadas e campos não especificados.
+- `config/calendars/b3_win_schedule_versions_2025_2026.json`: três grades oficiais FUT WIN com vigências e fontes documentadas.
+- `config/calendars/b3_win_2026_exceptions.json`: 14 datas sem sessão no segmento Listado, sessão especial incompleta de 18/02 e controles negativos de não fechamento.
 - `src/qmsi/session.py`: associação de eventos tick ao calendário tabular legado e ao novo calendário segmentado, preservando a classificação intradiária.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
@@ -76,4 +80,6 @@ A estrutura de calendário também distingue sessões regulares e especiais. Ses
 
 
 O registro de grades FUT WIN cobre as publicações B3 com vigência desde 03/11/2025. Ele não constitui calendário diário nem autoriza inferir o término do call eletrônico. Os campos explicitamente indicados por traço na tabela são diferenciados dos campos não especificados.
-\n\nAs exceções oficiais de 2026 foram estruturadas em artefato separado, com 14 datas sem sessão no segmento Listado e sessão especial de 18/02 registrada sem inventar horário de encerramento. O artefato ainda não gera calendário diário operacional.\n
+
+
+As exceções oficiais de 2026 foram estruturadas em artefato separado, com 14 datas sem sessão no segmento Listado e sessão especial de 18/02 registrada sem inventar horário de encerramento. O artefato ainda não gera calendário diário operacional.
