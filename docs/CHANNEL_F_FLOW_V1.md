@@ -1,6 +1,6 @@
 # QMSI — Canal F (Flow) V1
 
-**Status:** features descritivas implementadas para fluxo agressor explicitamente classificado pela fonte; sem estimativa de agressor, score, amplitude ou previsão.
+**Status:** proposta operacional provisória para o candidato de canal F = Flow; features descritivas implementadas para agressor explicitamente classificado pela fonte. A semântica definitiva dos cinco canais ainda depende de consolidação na especificação global. Sem estimativa de agressor, score, amplitude ou previsão.
 
 ## 1. Objetivo
 
