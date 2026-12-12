@@ -106,6 +106,25 @@ Não estão definidos nesta versão:
 
 Esses itens dependem de especificação prévia e, para validação empírica, de fonte de dados real autorizada. Os testes sintéticos atuais validam apenas o comportamento do código, não a qualidade de dados WIN nem a utilidade preditiva.
 
-## 8. Próxima implementação
+## 8. Implementação concluída: seleção de janelas
 
-Após aprovação desta metodologia, implementar seletores puros e testáveis para janelas TRADE_COUNT e CLOCK_TIME, mantendo a API atual de P compatível. Os seletores deverão devolver eventos elegíveis e metadados de janela, sem calcular scores, amplitudes ou previsões. A implementação deverá rejeitar mistura de sessão/contrato, aquecimento incompleto, ordenação ambígua e parâmetros inválidos.
+Os seletores `select_trade_count_window` e `select_clock_time_window` foram implementados em `src/qmsi/channels/windows.py`. Ambos devolvem os eventos elegíveis e metadados de exposição, sem calcular scores, amplitudes ou previsões. Janelas ainda não disponíveis lançam `WindowUnavailableError`; entradas estruturalmente inválidas continuam lançando erros de validação e não são convertidas em ausência normal de dados.
+
+## 9. Comparação pareada por instante de decisão
+
+A função `compare_price_windows`, em `src/qmsi/channels/window_comparison.py`, avalia as duas variantes no mesmo evento final. Para cada variante, retorna:
+- seleção e metadados da janela, quando disponível;
+- features descritivas do canal P calculadas sobre exatamente os eventos selecionados;
+- motivo explícito de indisponibilidade, quando o aquecimento ou o mínimo de eventos ainda não foi atingido.
+
+Erros de ordenação, ausência de escopo ou outros defeitos estruturais são propagados. O comparador não encurta janelas, não compara decisões em timestamps diferentes e não produz score ou previsão.
+
+**Limite atual:** a função compara um único instante por chamada. Ainda não calcula cobertura agregada por sessão/dataset, distribuição intradiária ou inferência estatística. Isso exige um avaliador longitudinal eficiente e dados reais.
+
+## 10. Evidência de engenharia
+
+GitHub Actions run `49038659448`, commit `dc26f60adea6198c8fb8f693af5ab27f9b9aecaa`: **75 testes aprovados em 0,47 s**. Os testes usam eventos sintéticos e verificam a implementação; não validam a qualidade de dados reais WIN nem a utilidade preditiva das features.
+
+## 11. Próxima implementação
+
+Criar um avaliador longitudinal por sessão, incremental e eficiente, que percorra cada evento uma única vez, gere comparações nos instantes elegíveis e agregue cobertura, razões de indisponibilidade, duração efetiva e distribuições de features. Antes disso, especificar política de amostragem dos instantes de decisão e controlar a dependência entre janelas sobrepostas. Não selecionar N, Δ ou mínimo de eventos com base no melhor resultado retrospectivo.
