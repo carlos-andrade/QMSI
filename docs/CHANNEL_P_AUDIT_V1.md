@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-12  
 **Escopo:** revisão estática do contrato TickEvent, implementação P, testes e configuração de CI.  
-**Status:** revisão documental concluída; execução integral da suíte não confirmada.
+**Status:** P V1.1 com escopo de sessão tipado e validação estrita implementados; 58 testes aprovados no commit de teste indicado abaixo.
 
 ## 1. Artefatos examinados
 
@@ -30,11 +30,11 @@
 
 ### 2.2 Riscos e lacunas que permanecem
 
-**A. Associação à sessão não é verificada pelo canal.**  
-O parâmetro `session_id` é uma string fornecida pelo chamador. A função não consegue provar que todos os eventos pertencem à sessão indicada. O módulo `session.py` possui atribuição de sessões para DataFrames, mas a interface P não recebe nem valida essa atribuição. Portanto, a separação de pregões depende atualmente de disciplina externa.
+**A. Associação à sessão — mitigada na interface estrita.**  
+Foi criada a estrutura imutável `SessionScopedTickEvent` e a função `scope_tick_events`, que atribuem sessão e versão do calendário a partir de intervalos explícitos [abertura, fechamento). Eventos fora do calendário permanecem sem atribuição. A nova função `calculate_scoped_price_features` rejeita eventos sem sessão, janelas com sessões diferentes e janelas com versões de calendário diferentes. A função antiga `calculate_price_features` permanece disponível por compatibilidade e ainda depende do chamador fornecer corretamente o escopo; para uso de produção, preferir a interface estrita.
 
-**B. Empates de timestamp sem sequência.**  
-A implementação contabiliza o empate, mas mantém a ordem recebida. Isso é transparente, porém a ordem intratimestamp pode afetar o caminho de preços, a eficiência e a variação realizada. Esses casos precisam ser quantificados e submetidos a política explícita antes da validação empírica.
+**B. Empates de timestamp — política estrita na interface nova.**  
+A interface estrita rejeita timestamps iguais quando não há sequência numérica nos dois eventos adjacentes, e exige sequência estritamente crescente quando ambos existem. Não ordena nem inventa sequência. A interface de compatibilidade continua apenas sinalizando empates sem sequência.
 
 **C. Janela em número de negócios.**  
 A duração cronológica da janela varia com a atividade. Comparações entre períodos podem misturar horizontes efetivos diferentes. Deve-se manter N-negócios como variante e comparar com janelas temporais, sem escolher a variante retrospectivamente pelo melhor resultado.
@@ -45,24 +45,33 @@ O contrato usa Decimal para preço, mas o cálculo de log-retornos converte raz�
 **E. Interpretação de RV.**  
 A variação realizada implementada é a soma dos retornos logarítmicos quadráticos na janela de negócios. Não é volatilidade anualizada, não é uma medida em tempo homogêneo e não deve ser comparada diretamente entre janelas com durações muito diferentes.
 
+### 2.3 Propriedades matemáticas testadas
+
+Foram adicionados testes sintéticos para:
+- limites de eficiência assinada e direcional;
+- desigualdade entre comprimento do caminho e deslocamento absoluto;
+- invariância das eficiências a escala positiva dos preços;
+- comportamento numérico em valores sintéticos da ordem de grandeza do WIN.
+
+Esses testes verificam propriedades algébricas da implementação, não desempenho preditivo.
+
 ## 3. Estado dos testes e CI
 
 - Os testes sintéticos de P estão versionados.
 - O workflow `.github/workflows/tests.yml` executa `python -m pytest -q` em push, pull request ou disparo manual.
-- Execução GitHub Actions `49036253000`, commit `cff3c0dd8906cbf71e1e36240dd2a281b81de9e2`: **45 testes aprovados em 0,33 s**. O log confirma instalação do pacote e execução integral da suíte naquele commit.
-- Essa execução valida o código presente no commit testado; ela não valida alterações posteriores por retroatividade.
-- A tentativa de clonar o repositório no ambiente de execução desta sessão falhou por indisponibilidade de resolução de DNS para `github.com`.
-- A execução posterior disparada pelo commit desta auditoria ainda deve ser consultada separadamente.
+- Execução GitHub Actions `49036253000`, commit `cff3c0dd8906cbf71e1e36240dd2a281b81de9e2`: **45 testes aprovados em 0,33 s**.
+- Execução GitHub Actions `49037564957`, commit `ba32e92f1c7a6d0adaa1a12bfb7bc8307c8c5556`: **58 testes aprovados em 0,49 s**. Inclui os novos testes de escopo de sessão, ordenação ambígua e invariantes matemáticos de P.
+- Ambas as execuções instalaram o pacote e executaram `python -m pytest -q` com sucesso.
+- A execução do commit `06c90161359701a361a171e3e4cbc41be7bad99e`, que exporta a nova API no pacote `qmsi.channels`, estava em andamento no momento desta atualização documental; seu resultado deve ser verificado separadamente.
 
-## 4. Critérios de aceite para P V1.1
+## 4. Pendências remanescentes
 
-1. Resolver a associação verificável de eventos à sessão sem misturar calendário com payload bruto de origem.
-2. Definir política para timestamps iguais e sequência ausente: rejeitar, quarentenar ou aceitar com marcação de qualidade; justificar com dados da fonte.
-3. Acrescentar testes de propriedades: `-1 <= signed_efficiency <= 1`, `0 <= directional_efficiency <= 1`, `path_length >= abs(net_displacement)` e invariância de escala dos preços para as eficiências.
-4. Testar comportamento numérico para limites compatíveis com o domínio de preço do instrumento.
-5. Executar toda a suíte em CI e arquivar evidência do resultado.
-6. Comparar janelas por negócios e por tempo com desenho cronológico previamente definido.
+1. Confirmar em CI o commit de exportação da API estrita.
+2. Validar o calendário oficial B3 a ser usado: fonte, fuso, feriados, sessões especiais, leilões e alterações históricas. O calendário sintético dos testes não é calendário oficial.
+3. Avaliar com dados reais a disponibilidade e confiabilidade do sequence_number da fonte. A política estrita pode descartar eventos quando a fonte não oferece ordenação intratimestamp.
+4. Comparar janelas por negócios e por tempo com desenho cronológico previamente definido.
+5. Fazer testes de robustez e análise de contribuição incremental antes de aprovar normalização e amplitudes.
 
 ## 5. Decisão
 
-P permanece como extrator descritivo em estado de protótipo. Não aprovar ainda a conversão de P em amplitude, nem usar suas features como evidência preditiva calibrada. O próximo incremento deve fechar as lacunas A e B, ampliar testes de propriedades e obter uma execução CI verificável. Somente depois iniciar normalização e análise de contribuição incremental.
+P permanece como extrator descritivo em estado de protótipo. Não aprovar ainda a conversão de P em amplitude, nem usar suas features como evidência preditiva calibrada. A atribuição de sessão e a política estrita de empate foram implementadas na nova interface. A suíte ampliada passou com 58 testes no commit indicado. P continua sendo extrator descritivo; ainda faltam calendário B3 oficial, avaliação da qualidade de sequência na fonte, comparação entre horizontes e validação empírica. Não aprovar ainda amplitudes nem alegações preditivas.
