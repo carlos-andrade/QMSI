@@ -129,7 +129,7 @@ A integração só poderá começar quando todos os seguintes itens estiverem sa
 - Preservar os módulos OHLCV existentes, sem declará-los tick-compatible.
 - Criar o contrato canônico tick independente de fornecedor, explicitamente sem adapter B3.
 - Criar testes unitários sintéticos para tipos, timestamps, valores decimais, agressor desconhecido e correções/cancelamentos.
-- Formalizar a camada de sessão para eventos individuais.
+- Associar eventos a sessões com assign_tick_sessions e calendário versionado; essa função genérica já foi implementada, mas ainda não foi exercitada com dados reais B3.
 - Não treinar nem calibrar probabilidades de mercado sem dados reais compatíveis com o alvo tick.
 - Reavaliar a integração somente quando a automação de descoberta do B3 identificar fonte que passe todos os gates ou quando surgir autorização/documentação nova.
 
