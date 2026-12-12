@@ -6,11 +6,12 @@ features, scores, amplitudes, or forecasts.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 import math
 from typing import Sequence
 
 from qmsi.session import SessionScopedTickEvent
+from qmsi.tick_contract import EventAction
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,8 +20,8 @@ class WindowSelection:
 
     window_type: str
     events: tuple[SessionScopedTickEvent, ...]
-    start_timestamp: object
-    end_timestamp: object
+    start_timestamp: datetime
+    end_timestamp: datetime
     event_count: int
     observed_duration_seconds: float
     requested_trade_count: int | None = None
@@ -40,6 +41,10 @@ def _validate_stream(
     previous = None
     for item in stream:
         current = item.event
+        if current.event_action is not EventAction.TRADE:
+            raise ValueError(
+                "price windows accept executed TRADE events only; corrections/cancellations require reconciliation"
+            )
         if previous is not None:
             prior = previous.event
             if current.event_timestamp < prior.event_timestamp:
