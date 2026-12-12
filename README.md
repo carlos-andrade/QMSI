@@ -8,7 +8,8 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 
 - Instrumento inicial: WIN — Mini-Índice B3.
 - Linguagem: Python.
-- Primeira granularidade de pesquisa: barras de 1 minuto.
+- Granularidade primária aprovada para a V1: negócios individuais (tick / trade-by-trade).
+- O código de dados atualmente existente valida barras OHLCV; ainda não implementa ingestão tick.
 - Arquitetura: independente de fornecedor e plataforma.
 - Integração com Profit/NTSL: somente após validação do motor em Python.
 - Fase atual: **FASE 1 — Data Engineering**.
@@ -16,6 +17,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 ## Documentação
 
 - [Registro consolidado da conversa e especificação QMSI V1](docs/REGISTRO_INTEGRAL_CONVERSA_QMSI_2026-12-11.md)
+- [Especificação Técnica QMSI V1](docs/QMSI_ESPECIFICACAO_TECNICA_V1.md)
 - [Data Engineering V1 — contrato e arquitetura](docs/DATA_ENGINEERING_V1.md)
 
 ## Estrutura inicial
@@ -46,4 +48,4 @@ pytest
 
 ## Estado
 
-A especificação e o esqueleto inicial da camada de dados foram registrados. O adaptador de ingestão real depende da confirmação da fonte dos dados intradiários WIN e dos respectivos direitos de uso.
+A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. A base B3 está em atualização; a extração e integração de arquivos WIN permanecem suspensas até conclusão dessa atualização e autorização para retomada. O código de dados atual é um protótipo orientado a barras OHLCV.
