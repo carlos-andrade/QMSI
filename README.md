@@ -23,6 +23,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Auditoria da fonte B3 para QMSI](docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md)
 - [Data Engineering V1 — contrato e arquitetura](docs/DATA_ENGINEERING_V1.md)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
+- [Evidência documental do calendário B3 para WIN — 2026-12-12](docs/B3_CALENDAR_EVIDENCE_QMSI_2026-12-12.md)
 - [Manifesto de proveniência de dados V1](docs/DATA_MANIFEST_V1.md)
 - [Mathematical Foundations V1](docs/MATHEMATICAL_FOUNDATIONS.md)
 - [Auditoria técnica do canal P V1](docs/CHANNEL_P_AUDIT_V1.md)
@@ -68,4 +69,4 @@ pytest
 
 ## Estado
 
-A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick, o escopo por calendário, os seletores de janela do canal P, o manifesto de proveniência e a integração do calendário segmentado foram implementados e testados com fixtures sintéticas. Janelas estritas do Canal P aceitam somente eventos contínuos e não atravessam leilões, pausas ou segmentos distintos. O canal P continua descritivo: não produz score, amplitude ou previsão. Adapter B3, ingestão real, calendário oficial validado e evidência empírica permanecem pendentes. Não usar BDI diário como tick.
+A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick, o escopo por calendário, os seletores de janela do canal P, o manifesto de proveniência e a integração do calendário segmentado foram implementados e testados com fixtures sintéticas. Foi documentada evidência oficial B3 para a grade FUT WIN vigente desde 03/11/2026; ainda faltam detalhes de fases do call, calendário de feriados, exceções e grades históricas para compor sessões oficiais completas. Janelas estritas do Canal P aceitam somente eventos contínuos e não atravessam leilões, pausas ou segmentos distintos. O canal P continua descritivo: não produz score, amplitude ou previsão. Adapter B3, ingestão real, calendário oficial validado e evidência empírica permanecem pendentes. Não usar BDI diário como tick.
