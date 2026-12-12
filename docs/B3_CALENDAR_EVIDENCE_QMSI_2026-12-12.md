@@ -218,3 +218,19 @@ Foi criado config/calendars/b3_win_schedule_versions_2025_2026.json, com três v
 - desde 03/11/2026 — Ofício 050/2026-VNC.
 
 O artefato contém fatos de grade e sua proveniência; **não é um calendário diário de sessões**. A resolução por data seleciona a publicação válida, mas não gera timestamps de sessão nem classifica o call como AUCTION. A construção de sessões continua condicionada à confirmação das demais fases, do calendário anual e das exceções por vencimento.
+
+
+## 14. Correção de interpretação entre circulares — janela de ajuste
+
+A numeração das notas de rodapé não é estável entre publicações e não pode ser transportada de uma circular para outra.
+
+- No Ofício 043/2025-VNC, a nota (4) vinculada à linha FUT WIN documenta a apuração do preço de ajuste das 18:00 às 18:15.
+- No Ofício 005/2026-PRE, a nota (4) tem outro texto: correções de negócios realizados no after-market poderão ser efetuadas até as 19h. Ela **não** documenta a janela de ajuste de 18:00–18:15 para FUT WIN.
+- No Ofício 050/2026-VNC, a publicação posterior volta a apresentar a janela de apuração de ajuste das 18:00 às 18:15 na nota aplicável ao WIN.
+
+Consequentemente, no registro versionado:
+- 043/2025-VNC: SETTLEMENT_PRICE_WINDOW = DOCUMENTED, 18:00-18:15;
+- 005/2026-PRE: SETTLEMENT_PRICE_WINDOW = NOT_SPECIFIED;
+- 050/2026-VNC: SETTLEMENT_PRICE_WINDOW = DOCUMENTED, 18:00-18:15.
+
+A versão de fevereiro de 2026 não recebe a janela por herança da grade anterior ou posterior. A correção está refletida no JSON e coberta por teste automatizado.
