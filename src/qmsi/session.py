@@ -70,3 +70,25 @@ def assign_sessions(
         result.loc[mask, "calendar_version"] = row.calendar_version
 
     return result
+
+
+def assign_tick_sessions(
+    events: pd.DataFrame,
+    calendar: pd.DataFrame,
+) -> pd.DataFrame:
+    """Assign trade events to versioned sessions using [open, close) intervals.
+
+    The canonical event timestamp is event_timestamp. The existing bar session
+    engine is reused without changing its behavior or the input event fields.
+    Events outside the calendar remain unassigned for explicit quarantine.
+    """
+    if "event_timestamp" not in events.columns:
+        raise ValueError("Tick events missing columns: ['event_timestamp']")
+    if "timestamp" in events.columns:
+        raise ValueError(
+            "Tick events must use event_timestamp; timestamp is reserved by the bar adapter"
+        )
+
+    renamed = events.rename(columns={"event_timestamp": "timestamp"})
+    assigned = assign_sessions(renamed, calendar)
+    return assigned.rename(columns={"timestamp": "event_timestamp"})
