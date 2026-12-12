@@ -17,6 +17,7 @@ from qmsi.channels.windows import (
     select_clock_time_window,
     select_trade_count_window,
 )
+from qmsi.channels.channel_f import FlowFeatures, calculate_scoped_flow_features
 from qmsi.channels.channel_p import (
     PriceFeatures,
     calculate_price_features,
@@ -24,6 +25,8 @@ from qmsi.channels.channel_p import (
 )
 
 __all__ = [
+    "FlowFeatures",
+    "calculate_scoped_flow_features",
     "PriceFeatures",
     "calculate_price_features",
     "calculate_scoped_price_features",
