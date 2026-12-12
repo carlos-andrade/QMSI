@@ -9,7 +9,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - Instrumento inicial: WIN — Mini-Índice B3.
 - Linguagem: Python.
 - Granularidade primária aprovada para a V1: negócios individuais (tick / trade-by-trade).
-- O contrato canônico de evento tick foi criado; ainda não existe adapter B3 nem ingestão real trade-by-trade.
+- O contrato canônico de evento tick e o manifesto de proveniência de lotes foram criados; ainda não existe adapter B3 nem ingestão real trade-by-trade.
 - A auditoria do B3 encontrou amostras diárias BDI por vencimento, mas nenhuma fonte gratuita/autorizada tick comprovada.
 - Arquitetura: independente de fornecedor e plataforma.
 - Integração com Profit/NTSL: somente após validação do motor em Python.
@@ -21,6 +21,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Especificação Técnica QMSI V1](docs/QMSI_ESPECIFICACAO_TECNICA_V1.md)
 - [Auditoria da fonte B3 para QMSI](docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md)
 - [Data Engineering V1 — contrato e arquitetura](docs/DATA_ENGINEERING_V1.md)
+- [Manifesto de proveniência de dados V1](docs/DATA_MANIFEST_V1.md)
 - [Mathematical Foundations V1](docs/MATHEMATICAL_FOUNDATIONS.md)
 - [Auditoria técnica do canal P V1](docs/CHANNEL_P_AUDIT_V1.md)
 - [Metodologia de janelas do canal P V1](docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md)
@@ -28,6 +29,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 ## Estrutura inicial
 
 - `src/qmsi/data_contract.py`: validação inicial do contrato OHLCV canônico.
+- `src/qmsi/data_manifest.py`: manifesto imutável de proveniência, serialização determinística e verificação SHA-256/tamanho do arquivo bruto.
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
 - `src/qmsi/session.py`: associação de eventos tick a calendário versionado, preservando limites de abertura/fechamento da sessão.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
@@ -36,7 +38,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
 - `src/qmsi/channels/window_evaluation.py`: agregação descritiva de cobertura e distribuições sobre instantes de decisão fornecidos pelo chamador.
 - `docs/CHANNEL_P_PRICE_V1.md`: metodologia, fórmulas, limites e testes do canal P.
-- `tests/`: testes do contrato, sessão e invariantes matemáticos.
+- `tests/`: testes do contrato, sessão, manifesto e invariantes matemáticos.
 - `docs/`: especificações e decisões auditáveis.
 
 ## Regras fundamentais
@@ -46,9 +48,10 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 3. Sessões são atribuídas por calendário versionado, nunca apenas pela data civil.
 4. Acumuladores intradiários são reiniciados por sessão e contrato.
 5. OHLCV não será apresentado como fluxo agressor real.
-6. Dados inválidos são rejeitados ou colocados em quarentena; não são corrigidos silenciosamente.
+6. Dados inválidos são rejeitados ou colocados em quarentena, com motivo.
 7. Nenhum modelo será avaliado sem baseline clássico, validação temporal e custos realistas.
 8. Amplitudes internas, scores e probabilidades futuras calibradas são objetos distintos.
+9. Um manifesto registra proveniência declarada e integridade do arquivo; não prova autorização, completude ou validade semântica.
 
 ## Instalação de desenvolvimento
 
@@ -61,4 +64,4 @@ pytest
 
 ## Estado
 
-A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick, o escopo por calendário e os seletores de janela do canal P foram implementados com fixtures sintéticas. O canal P continua descritivo: não produz score, amplitude ou previsão. Adapter B3, ingestão real, calendário oficial validado e evidência empírica permanecem pendentes. Não usar BDI diário como tick.
+A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick, o escopo por calendário, os seletores de janela do canal P e o contrato de manifesto foram implementados com fixtures sintéticas. O canal P continua descritivo: não produz score, amplitude ou previsão. Adapter B3, ingestão real, calendário oficial validado e evidência empírica permanecem pendentes. Não usar BDI diário como tick.
