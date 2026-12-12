@@ -52,7 +52,9 @@ Somente `CONTINUOUS` é marcado como elegível para features de preço que depen
 ## 4. Validações bloqueantes
 
 - timestamps devem ser timezone-aware e são normalizados para UTC;
-- timezone deve ser um identificador IANA válido;
+- `timezone_name` deve ser um identificador IANA válido e representa o fuso civil da bolsa para interpretar/consultar horários locais; ele não substitui nem altera o instante absoluto;
+- conversões entre UTC e o fuso da bolsa devem usar `zoneinfo`/IANA, nunca offset fixo; timestamps sem offset continuam inválidos;
+- a data de negociação (`session_date`) é campo explícito da fonte e não deve ser inferida apenas da data UTC;
 - abertura deve anteceder fechamento;
 - segmentos devem estar dentro dos limites da sessão;
 - segmentos devem estar ordenados, sem sobreposição e com IDs únicos por sessão;
@@ -90,7 +92,7 @@ A suíte usa calendários sintéticos e cobre classificação, limites semiabert
 ## 8. Próxima etapa
 
 Antes de usar este calendário com dados WIN:
-1. obter fonte B3 autorizada e documentada;
+1. obter fonte B3 autorizada e documentada; a evidência específica do FUT WIN publicada no Ofício Circular 050/2026-VNC está registrada em `docs/B3_CALENDAR_EVIDENCE_QMSI_2026-12-12.md`;
 2. confirmar a cobertura histórica e as alterações de horário;
 3. mapear os tipos de sessão e segmentos publicados;
 4. criar fixture baseada em documento real, preservando referência e hash;
@@ -109,3 +111,10 @@ A integração preserva a sessão como unidade diária de reinicialização, mas
 - eventos fora da sessão permanecem sem sessão atribuída e são rejeitados pelos seletores.
 
 A suíte de integração usa horários e eventos sintéticos. Ela comprova as regras de software, não a exatidão do calendário real nem a semântica operacional da B3.
+
+
+## 10. Evidência B3 localizada e limite de uso
+
+Foi localizado o Ofício Circular B3 050/2026-VNC, de 13/10/2026, com grade de derivativos vigente a partir de 03/11/2026. Para FUT WIN, o documento indica negociação normal de 09:00 a 18:25, início do call eletrônico às 18:25 e pré-abertura cinco minutos antes da negociação. A nota de vencimento encerra o contrato vincendo às 18:00; a apuração do ajuste é indicada entre 18:00 e 18:15.
+
+Esses fatos estão registrados com a fonte e suas ressalvas em `docs/B3_CALENDAR_EVIDENCE_QMSI_2026-12-12.md`. Eles ainda não formam um calendário diário completo. Em particular, não se deve inventar o fim do call eletrônico, tratar a apuração de ajuste como pausa, nem aplicar essa grade retroativamente. A geração de sessões oficiais aguarda a documentação complementar e o calendário de feriados/sessões especiais.
