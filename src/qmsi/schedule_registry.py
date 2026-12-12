@@ -9,6 +9,7 @@ from datetime import date, datetime
 from enum import StrEnum
 import json
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 class FactStatus(StrEnum):
@@ -65,6 +66,10 @@ class ScheduleVersion:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be a non-empty string")
+        try:
+            ZoneInfo(self.timezone_name)
+        except ZoneInfoNotFoundError as exc:
+            raise ValueError(f"unknown IANA timezone: {self.timezone_name}") from exc
         if not isinstance(self.effective_from, date) or isinstance(self.effective_from, datetime):
             raise TypeError("effective_from must be a date")
         if self.effective_until is not None and (
