@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 
+from qmsi.channels.channel_p import calculate_scoped_price_features
 from qmsi.channels.windows import (
     WindowUnavailableError,
     select_clock_time_window,
@@ -101,7 +102,7 @@ def test_clock_window_warmup_uses_continuous_segment_open_not_session_open():
     )
     with pytest.raises(WindowUnavailableError, match="segment warm-up"):
         select_clock_time_window(
-            scoped, duration=timedelta(minutes=10), min_events=2
+            scoped, duration=timedelta(minutes=11), min_events=2
         )
 
 
@@ -138,3 +139,12 @@ def test_outside_session_event_is_not_eligible_for_price_window():
     )
     with pytest.raises(ValueError, match="complete versioned session scope"):
         select_trade_count_window(scoped, window_size=2)
+
+
+def test_strict_price_features_reject_auction_events_even_if_called_directly():
+    scoped = scope_tick_events_with_calendar(
+        (event(30, 100, 1), event(31, 101, 2)),
+        make_calendar(),
+    )
+    with pytest.raises(ValueError, match="CONTINUOUS segment"):
+        calculate_scoped_price_features(scoped, window_size=2)
