@@ -65,13 +65,13 @@ def calculate_price_features(
         raise ValueError("not enough events for the requested window")
 
     window = tuple(events[-window_size:])
+    if any(not isinstance(event, TickEvent) for event in window):
+        raise TypeError("events must contain TickEvent instances")
     first = window[0]
     symbol, contract = first.symbol, first.contract
     ties_without_sequence = 0
     previous = None
     for event in window:
-        if not isinstance(event, TickEvent):
-            raise TypeError("events must contain TickEvent instances")
         if event.symbol != symbol or event.contract != contract:
             raise ValueError("a price window cannot mix symbols or contracts")
         if previous is not None:
