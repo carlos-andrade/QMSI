@@ -2,13 +2,14 @@
 
 **Data:** 2026-12-12  
 **Escopo:** revisão estática do contrato TickEvent, implementação P, testes e configuração de CI.  
-**Status:** P V1.2 com escopo de sessão, seleção causal de janelas TRADE_COUNT/CLOCK_TIME e testes sintéticos implementados; 71 testes aprovados.
+**Status:** P V1.3 com escopo de sessão, seleção causal TRADE_COUNT/CLOCK_TIME, comparação pareada por instante e 75 testes sintéticos aprovados.
 
 ## 1. Artefatos examinados
 
 - `src/qmsi/tick_contract.py`
 - `src/qmsi/channels/channel_p.py`
 - `src/qmsi/channels/windows.py`
+- `src/qmsi/channels/window_comparison.py`
 - `docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md`
 - `tests/test_channel_p_windows.py`
 - `tests/test_channel_p.py`
@@ -40,7 +41,7 @@ Foi criada a estrutura imutável `SessionScopedTickEvent` e a função `scope_ti
 A interface estrita rejeita timestamps iguais quando não há sequência numérica nos dois eventos adjacentes, e exige sequência estritamente crescente quando ambos existem. Não ordena nem inventa sequência. A interface de compatibilidade continua apenas sinalizando empates sem sequência.
 
 **C. Definição de janela — mitigada no código, validação empírica pendente.**  
-A metodologia formaliza duas variantes: últimos N negócios e janela móvel de tempo (t-Δ, t]. Os seletores `select_trade_count_window` e `select_clock_time_window` devolvem eventos e metadados de exposição, sem produzir features ou scores. A janela de relógio exige duração completa desde a abertura da sessão e mínimo de eventos. Ambas as variantes preservam fronteiras de sessão/contrato e não reduzem janelas incompletas. A comparação empírica ainda não foi realizada.
+A metodologia formaliza duas variantes: últimos N negócios e janela móvel de tempo (t-Δ, t]. Os seletores `select_trade_count_window` e `select_clock_time_window` devolvem eventos e metadados de exposição, sem produzir features ou scores. A janela de relógio exige duração completa desde a abertura da sessão e mínimo de eventos. Ambas as variantes preservam fronteiras de sessão/contrato e não reduzem janelas incompletas. A comparação pareada por instante foi implementada em `compare_price_windows`: ambas as variantes terminam no mesmo timestamp e devolvem features P ou motivo de indisponibilidade. Erros estruturais são propagados, não mascarados como aquecimento insuficiente. O comparador ainda não agrega uma sessão inteira nem calcula cobertura longitudinal. A comparação empírica ainda não foi realizada.
 
 **D. Precisão numérica.**  
 O contrato usa Decimal para preço, mas o cálculo de log-retornos converte razões para float. É adequado para a escala normal de preços do WIN, mas a faixa numérica e os casos extremos ainda não possuem testes específicos.
@@ -68,16 +69,18 @@ Esses testes verificam propriedades algébricas da implementação, não desempe
 - Execução GitHub Actions `49037591766`, commit `06c90161359701a361a171e3e4cbc41be7bad99e`: **58 testes aprovados em 0,40 s**.
 - Execução GitHub Actions `49038329082`, commit `eb88e0e39d51a5362f0840a6c1e69bd4068f7371`: **71 testes aprovados em 0,45 s**, incluindo seletores de janela e rejeição de correções/cancelamentos não reconciliados.
 - Execução GitHub Actions `49038352260`, commit `4de52d49d08ef640219e411e4717a9df36244549`: **71 testes aprovados em 0,62 s**.
+- Execução GitHub Actions `49038659448`, commit `dc26f60adea6198c8fb8f693af5ab27f9b9aecaa`: **75 testes aprovados em 0,47 s**, incluindo comparação pareada, indisponibilidade explícita e propagação de entradas inválidas.
 
 ## 4. Pendências remanescentes
 
 1. Validar o calendário oficial B3 a ser usado: fonte, fuso, feriados, sessões especiais, leilões e alterações históricas. O calendário sintético dos testes não é calendário oficial.
 2. Avaliar com dados reais a disponibilidade e confiabilidade do sequence_number da fonte. A política estrita pode descartar eventos quando a fonte não oferece ordenação intratimestamp.
-3. Comparar empiricamente janelas por negócios e por tempo, com parâmetros pré-registrados e desenho cronológico.
-4. Confirmar semântica de correções/cancelamentos na fonte e implementar reconciliação antes de incluí-los no fluxo.
-5. Fazer testes de robustez e análise de contribuição incremental antes de aprovar normalização e amplitudes.
-6. Obter dados WIN reais autorizados; nenhum teste sintético comprova qualidade ou utilidade empírica.
+3. Implementar avaliador longitudinal incremental para medir cobertura e distribuição das features por sessão.
+4. Comparar empiricamente janelas por negócios e por tempo, com parâmetros pré-registrados e desenho cronológico.
+5. Confirmar semântica de correções/cancelamentos na fonte e implementar reconciliação antes de incluí-los no fluxo.
+6. Fazer testes de robustez e análise de contribuição incremental antes de aprovar normalização e amplitudes.
+7. Obter dados WIN reais autorizados; nenhum teste sintético comprova qualidade ou utilidade empírica.
 
 ## 5. Decisão
 
-P permanece como extrator descritivo em estado de protótipo. Não aprovar ainda a conversão de P em amplitude, nem usar suas features como evidência preditiva calibrada. A atribuição de sessão, a política estrita de empate e os seletores causais de janela foram implementados. A suíte ampliada passou com 71 testes no commit indicado. P continua sendo extrator descritivo; ainda faltam calendário B3 oficial, avaliação da qualidade de sequência na fonte, comparação empírica entre horizontes e validação com dados reais. Não aprovar ainda amplitudes nem alegações preditivas.
+P permanece como extrator descritivo em estado de protótipo. Não aprovar ainda a conversão de P em amplitude, nem usar suas features como evidência preditiva calibrada. A atribuição de sessão, a política estrita de empate e os seletores causais de janela foram implementados. A suíte ampliada passou com 75 testes no commit indicado. P continua sendo extrator descritivo; ainda faltam calendário B3 oficial, avaliação da qualidade de sequência na fonte, comparação empírica entre horizontes e validação com dados reais. Não aprovar ainda amplitudes nem alegações preditivas.
