@@ -61,7 +61,7 @@ O arquivo config/calendars/b3_win_schedule_versions_2025_2026.json contém:
 
 A pré-abertura 08:55 é derivada da regra explícita de cinco minutos antes da abertura normal. A tabela FUT WIN registra traços para cancelamento de ofertas, negociação estendida D0 e after-hours D+1; esses campos estão representados como NOT_SCHEDULED. O fim do call não possui campo explícito e está como NOT_SPECIFIED.
 
-A exceção de vencimento às 18:00 e a janela de ajuste 18:00–18:15 estão registradas como fatos documentais separados. A janela de ajuste não é um segmento de pausa por inferência.
+A exceção de vencimento às 18:00 e a janela de ajuste são fatos separados. A janela de ajuste 18:00–18:15 é DOCUMENTED nas versões 043/2025-VNC e 050/2026-VNC, mas NOT_SPECIFIED na versão 005/2026-PRE: a nota (4) desta última trata de correções de negócios de after-market, não da janela de ajuste. A janela de ajuste não é um segmento de pausa por inferência.
 
 ## 5. Limites e proibições
 
