@@ -90,3 +90,60 @@ Antes de publicar um calendário WIN utilizável:
 - Página de produto Futuro de Ibovespa, usada apenas para registrar a divergência com a grade específica mais recente.
 
 Esta documentação registra evidência pública consultada. Não equivale a parecer jurídico, autorização de aquisição de dados ou confirmação de completude do calendário.
+
+
+## 8. Calendário de feriados e exceções operacionais de 2026
+
+Fontes complementares oficiais:
+- Ofício Circular 003/2026-VNC, de 08/01/2026, que publica o calendário de feriados de 2026 e a grade especial da Quarta-feira de Cinzas;
+- Ofício Circular 041/2026-VNC, de 30/06/2026, errata que retifica o tratamento de 03/07/2026 no quadro de suspensão do CSD2 e declara as demais informações do calendário inalteradas;
+- notícia institucional B3 de 09/01/2026, resumo do calendário anual.
+
+### Datas sem sessão de negociação para o segmento Listado em 2026
+
+O Ofício 003/2026-VNC lista como dias sem negociação:
+- 01/01 — Confraternização Universal;
+- 16/02 e 17/02 — Carnaval;
+- 03/04 — Sexta-feira Santa;
+- 21/04 — Tiradentes;
+- 01/05 — Dia do Trabalho;
+- 04/06 — Corpus Christi;
+- 07/09 — Independência do Brasil;
+- 12/10 — Nossa Senhora Aparecida;
+- 02/11 — Finados;
+- 20/11 — Dia Nacional de Zumbi e Consciência Negra;
+- 24/12 — Véspera de Natal;
+- 25/12 — Natal;
+- 31/12 — expediente interno bancário, sem sessão de negociação.
+
+O documento também registra que 09/07/2026 (Revolução Constitucionalista em São Paulo) teve funcionamento normal da B3. Não tratar feriado municipal de São Paulo como fechamento automático do mercado.
+
+A errata 041/2026-VNC corrige a data de Independence Day para 04/07/2026 e exclui 03/07/2026 da relação de suspensão do CSD2. A própria errata declara que as demais informações do calendário permanecem inalteradas. A data 03/07, portanto, não deve ser marcada como dia sem sessão WIN com base no feriado norte-americano.
+
+### Sessão especial — Quarta-feira de Cinzas, 18/02/2026
+
+O Anexo 2 do Ofício 003/2026-VNC define para derivativos financeiros e de commodities:
+- pré-abertura/call de abertura: 12:55–13:00;
+- início da sessão de negociação: 13:00;
+- horários de call de encerramento e demais períodos permanecem conforme a grade então vigente.
+
+Para o WIN, o trecho consultado não fornece um encerramento específico diferente; não inventar um. A data deve ser representada como sessão especial com início documentado às 13:00 e demais limites herdados da grade válida em 18/02/2026, após confirmação documental dessa grade histórica.
+
+## 9. Consequência para o modelo de calendário
+
+O calendário precisa distinguir pelo menos:
+- dia normal com sessão;
+- dia sem sessão para o segmento Listado;
+- sessão especial com horário de abertura alterado;
+- exceção de funcionamento local que não fecha a B3;
+- alteração posterior por errata.
+
+Uma data sem sessão não deve ser representada por sessão fictícia com zero duração. Deve existir como exceção de calendário com motivo, fonte, vigência e escopo de mercado/segmento. Uma sessão especial deve referenciar a grade horária vigente e sobrescrever somente os campos explicitamente alterados.
+
+## 10. Referências oficiais adicionais
+
+- Ofício Circular 003/2026-VNC, 08/01/2026: https://www.b3.com.br/data/files/FC/55/3B/12/7FE9B9109B5E99B9AC094EA8/OC%20003-2026-VNC%20ERRATA_CALENDARIO%20DE%20FERIADOS%20EM%202026%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2018022026%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf
+- Ofício Circular 041/2026-VNC, 30/06/2026: https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf
+- Notícia institucional B3, 09/01/2026: https://www.b3.com.br/pt_br/noticias/calendario-de-negociacao-da-b3-confira-o-funcionamento-da-bolsa-em-2026.htm
+
+As datas acima são fatos do calendário de 2026, não regras recorrentes para outros anos. O calendário deve ser renovado e versionado com as publicações oficiais de cada ano.
