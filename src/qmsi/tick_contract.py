@@ -103,6 +103,13 @@ class TickEvent:
             if self.sequence_number < 0:
                 raise ValueError("sequence_number must be non-negative")
 
+        _require_optional_nonempty_string(self.trade_id, "trade_id")
+        _require_optional_nonempty_string(self.aggressor_method, "aggressor_method")
+        _require_optional_nonempty_string(self.reference_trade_id, "reference_trade_id")
+        _require_optional_nonempty_string(
+            self.raw_payload_reference, "raw_payload_reference"
+        )
+
         if not isinstance(self.aggressor_side, AggressorSide):
             raise TypeError("aggressor_side must be an AggressorSide value")
         if self.aggressor_side in (AggressorSide.BUY, AggressorSide.SELL):
@@ -119,9 +126,3 @@ class TickEvent:
                     "reference_trade_id is required for CORRECTION and CANCEL events"
                 )
 
-        _require_optional_nonempty_string(self.trade_id, "trade_id")
-        _require_optional_nonempty_string(self.aggressor_method, "aggressor_method")
-        _require_optional_nonempty_string(self.reference_trade_id, "reference_trade_id")
-        _require_optional_nonempty_string(
-            self.raw_payload_reference, "raw_payload_reference"
-        )
