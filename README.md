@@ -22,6 +22,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Auditoria da fonte B3 para QMSI](docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md)
 - [Data Engineering V1 — contrato e arquitetura](docs/DATA_ENGINEERING_V1.md)
 - [Mathematical Foundations V1](docs/MATHEMATICAL_FOUNDATIONS.md)
+- [Auditoria técnica do canal P V1](docs/CHANNEL_P_AUDIT_V1.md)
 
 ## Estrutura inicial
 
