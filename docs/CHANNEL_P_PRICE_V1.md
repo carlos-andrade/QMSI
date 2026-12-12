@@ -45,7 +45,7 @@ O contrato TickEvent já exige preço e quantidade positivos e timestamp com tim
 
 ## 6. Testes
 
-A suíte inclui tests/test_channel_p.py, tests/test_scoped_channel_p.py, tests/test_channel_p_properties.py e tests/test_channel_p_windows.py. Os seletores de janela possuem testes sintéticos para fronteiras temporais, aquecimento, limites de sessão, ordenação e eventos de correção/cancelamento. A execução GitHub Actions 49038659448, commit dc26f60adea6198c8fb8f693af5ab27f9b9aecaa, aprovou 75 testes em 0,47 s. Inclui comparação pareada, registro de janelas indisponíveis e propagação de entradas estruturalmente inválidas.
+A suíte inclui tests/test_channel_p.py, tests/test_scoped_channel_p.py, tests/test_channel_p_properties.py e tests/test_channel_p_windows.py. Os seletores de janela possuem testes sintéticos para fronteiras temporais, aquecimento, limites de sessão, ordenação e eventos de correção/cancelamento. A execução GitHub Actions 49038931943, commit 2d4719ab7f45047a3caeab76443c44be8927beee, aprovou 79 testes em 0,58 s. Inclui comparação pareada, registro de janelas indisponíveis, avaliação descritiva por sessão e verificação de distribuições de features.
 
 Os testes usam eventos sintéticos e verificam a implementação. Não demonstram que P acrescenta poder preditivo ou rentabilidade no WIN.
 
