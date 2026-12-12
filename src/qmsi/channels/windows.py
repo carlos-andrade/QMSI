@@ -11,6 +11,7 @@ import math
 from typing import Sequence
 
 from qmsi.session import SessionScopedTickEvent
+from qmsi.market_calendar import CalendarStatus
 from qmsi.tick_contract import EventAction
 
 
@@ -78,9 +79,14 @@ def _trailing_scope(
     ):
         raise ValueError("latest event has no complete versioned session scope")
 
+    if latest.segment_status is not None and latest.segment_status is not CalendarStatus.CONTINUOUS:
+        raise ValueError("latest event is not in a CONTINUOUS trading segment")
+
     identity = (
         latest.session_id,
         latest.calendar_version,
+        latest.segment_id,
+        latest.segment_status,
         latest.event.symbol,
         latest.event.contract,
     )
@@ -89,6 +95,8 @@ def _trailing_scope(
         item_identity = (
             item.session_id,
             item.calendar_version,
+            item.segment_id,
+            item.segment_status,
             item.event.symbol,
             item.event.contract,
         )
@@ -97,8 +105,10 @@ def _trailing_scope(
         if (
             item.session_open_timestamp != latest.session_open_timestamp
             or item.session_close_timestamp != latest.session_close_timestamp
+            or item.segment_open_timestamp != latest.segment_open_timestamp
+            or item.segment_close_timestamp != latest.segment_close_timestamp
         ):
-            raise ValueError("inconsistent calendar boundaries within one session")
+            raise ValueError("inconsistent calendar boundaries within one session/segment")
         selected.append(item)
     selected.reverse()
     return tuple(selected)
@@ -157,10 +167,12 @@ def select_clock_time_window(
     latest = scoped[-1]
     end = latest.event.event_timestamp
     cutoff = end - duration
-    if cutoff < latest.session_open_timestamp:
-        raise WindowUnavailableError("incomplete clock-time window; session warm-up required")
-    if end > latest.session_close_timestamp:
-        raise ValueError("latest event exceeds its calendar session close")
+    window_open = latest.segment_open_timestamp or latest.session_open_timestamp
+    window_close = latest.segment_close_timestamp or latest.session_close_timestamp
+    if cutoff < window_open:
+        raise WindowUnavailableError("incomplete clock-time window; segment warm-up required")
+    if end > window_close:
+        raise ValueError("latest event exceeds its calendar segment close")
 
     selected = tuple(
         item for item in scoped
