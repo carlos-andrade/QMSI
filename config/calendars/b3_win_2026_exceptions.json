@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "market": "FUT WIN",
+  "exchange": "B3",
+  "timezone_name": "America/Sao_Paulo",
+  "calendar_year": 2026,
+  "source_policy": "Somente datas de ausência de negociação explicitamente aplicáveis ao segmento Listado; horários especiais incompletos permanecem como fatos, não como sessões executáveis.",
+  "non_trading_days": [
+    {"session_date": "2026-01-01", "reason": "Confraternização Universal — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-02-16", "reason": "Carnaval — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-02-17", "reason": "Carnaval — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-04-03", "reason": "Sexta-feira Santa — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-04-21", "reason": "Tiradentes — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-05-01", "reason": "Dia do Trabalho — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-06-04", "reason": "Corpus Christi — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-09-07", "reason": "Independência do Brasil — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-10-12", "reason": "Nossa Senhora Aparecida — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-11-02", "reason": "Finados — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-11-20", "reason": "Dia Nacional de Zumbi e da Consciência Negra — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-12-24", "reason": "Véspera de Natal — sem sessão de negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-12-25", "reason": "Natal — sem negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"},
+    {"session_date": "2026-12-31", "reason": "Expediente interno — sem sessão de negociação no segmento Listado.", "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"}
+  ],
+  "special_sessions": [
+    {
+      "session_date": "2026-02-18",
+      "session_kind": "SPECIAL",
+      "schedule_id": "B3-OC-003-2026-VNC-ASH-WEDNESDAY-DERIVATIVES",
+      "source_reference": "https://www.b3.com.br/data/files/FC/55/3B/12/7FE9B9109B5E99B9AC094EA8/OC%20003-2026-VNC%20ERRATA_CALENDARIO%20DE%20FERIADOS%20EM%202026%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2018022026%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf",
+      "facts": [
+        {"key": "PRE_OPEN_START", "status": "DOCUMENTED", "value": "12:55", "meaning": "Início da pré-abertura/call de abertura de derivativos financeiros e de commodities."},
+        {"key": "REGULAR_TRADING_OPEN", "status": "DOCUMENTED", "value": "13:00", "meaning": "Início da sessão de negociação de derivativos financeiros e de commodities."},
+        {"key": "REGULAR_TRADING_CLOSE", "status": "NOT_SPECIFIED", "value": null, "meaning": "Encerramento específico do FUT WIN não informado neste trecho da publicação."},
+        {"key": "ELECTRONIC_CALL_END", "status": "NOT_SPECIFIED", "value": null, "meaning": "A publicação remete os horários de encerramento à grade vigente, sem reproduzi-los."}
+      ],
+      "operational_status": "FACTS_ONLY_NOT_EXECUTABLE",
+      "reason": "Não materializar CalendarSession até confirmar a grade de encerramento aplicável ao FUT WIN em 18/02/2026."
+    }
+  ],
+  "explicit_non_closures": [
+    {
+      "date": "2026-07-09",
+      "reason": "Feriado municipal de São Paulo; a B3 informa funcionamento normal dos mercados listados.",
+      "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"
+    },
+    {
+      "date": "2026-07-03",
+      "reason": "A errata 041/2026-VNC exclui a data da suspensão do CSD2; os demais quadros permanecem inalterados. Não é feriado de negociação do FUT WIN.",
+      "source_reference": "https://www.b3.com.br/data/files/20/57/01/AA/06A1F910ADC36BE9AC094EA8/OC%20041-2026-VNC%20ERRATA%20-%20CALENDARIO%20DE%20FERIADOS%20EM%202026_PT.pdf"
+    }
+  ]
+}
