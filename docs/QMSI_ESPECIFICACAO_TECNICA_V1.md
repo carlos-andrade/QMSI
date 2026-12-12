@@ -845,3 +845,29 @@ Foram criados testes sintéticos em tests/test_tick_contract.py e assign_tick_se
 Na verificação local isolada, 21 testes passaram: 13 testes do contrato tick, 1 teste novo de sessão tick e 7 testes existentes de contrato OHLCV/sessão reproduzidos a partir do snapshot consultado. Essa execução não foi uma execução de GitHub Actions nem substitui uma execução direta da suíte no checkout do repositório. O resultado deve ser tratado como verificação local isolada.
 
 **Gate mantido:** não treinar, calibrar ou declarar desempenho empírico da QMSI com a amostra BDI diária. A validação tick só começa após obtenção de arquivo B3 original, gratuito, autorizado, com negócios individuais e layout verificável.
+
+
+---
+
+## ADITIVO — IMPLEMENTAÇÃO INICIAL DO CANAL P (PRICE)
+
+**Data:** 2026-12-12  
+**Estado:** features descritivas implementadas; score, normalização e amplitudes pendentes.
+
+Foi criado `src/qmsi/channels/channel_p.py`, com a função `calculate_price_features` e o tipo imutável `PriceFeatures`. A função opera sobre os últimos N negócios, incluindo o evento corrente, dentro de um único símbolo, contrato e sessão explicitamente informada pelo chamador.
+
+Features implementadas:
+- deslocamento líquido (D=p_N-p_1);
+- caminho absoluto (L=\sum_{i=2}^{N}|p_i-p_{i-1}|);
+- eficiência assinada (E_s=D/L), se (L>0);
+- eficiência direcional (E_d=|E_s|);
+- retorno logarítmico (R=\ln(p_N/p_1));
+- variação realizada em tempo de eventos (RV=\sum_{i=2}^{N}[\ln(p_i/p_{i-1})]^2);
+- contagem de variações de preço nulas;
+- contagem de empates de timestamp sem sequence_number disponível.
+
+A função não ordena eventos, não mistura contratos, não usa dados posteriores ao último evento e não produz score direcional ou probabilidade futura. Quando o caminho é zero, as eficiências são zero e o campo path_length preserva a distinção entre ausência de movimento e trajetória com movimento líquido nulo.
+
+Documentação específica: `docs/CHANNEL_P_PRICE_V1.md`. Testes sintéticos: `tests/test_channel_p.py`.
+
+**Limitação:** a gravação dos arquivos no GitHub foi confirmada; a execução da suíte no ambiente do repositório não foi realizada nesta etapa. Não declarar os testes aprovados até executar pytest no checkout. O canal ainda não foi avaliado com dados reais do WIN.
