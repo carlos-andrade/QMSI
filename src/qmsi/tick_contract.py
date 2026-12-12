@@ -42,6 +42,15 @@ def _require_positive_decimal(value: Decimal, field_name: str) -> None:
         raise ValueError(f"{field_name} must be finite and greater than zero")
 
 
+def _require_optional_nonempty_string(value: str | None, field_name: str) -> None:
+    if value is None:
+        return
+    if not isinstance(value, str):
+        raise TypeError(f"{field_name} must be a string when supplied")
+    if not value.strip():
+        raise ValueError(f"{field_name} must be non-empty when supplied")
+
+
 @dataclass(frozen=True, slots=True)
 class TickEvent:
     """One canonical executed-trade event.
@@ -110,17 +119,9 @@ class TickEvent:
                     "reference_trade_id is required for CORRECTION and CANCEL events"
                 )
 
-        if self.trade_id is not None and not self.trade_id.strip():
-            raise ValueError("trade_id must be non-empty when supplied")
-        if self.aggressor_method is not None and not self.aggressor_method.strip():
-            raise ValueError("aggressor_method must be non-empty when supplied")
-        if (
-            self.reference_trade_id is not None
-            and not self.reference_trade_id.strip()
-        ):
-            raise ValueError("reference_trade_id must be non-empty when supplied")
-        if (
-            self.raw_payload_reference is not None
-            and not self.raw_payload_reference.strip()
-        ):
-            raise ValueError("raw_payload_reference must be non-empty when supplied")
+        _require_optional_nonempty_string(self.trade_id, "trade_id")
+        _require_optional_nonempty_string(self.aggressor_method, "aggressor_method")
+        _require_optional_nonempty_string(self.reference_trade_id, "reference_trade_id")
+        _require_optional_nonempty_string(
+            self.raw_payload_reference, "raw_payload_reference"
+        )
