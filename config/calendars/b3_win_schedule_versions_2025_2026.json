@@ -234,10 +234,10 @@
         },
         {
           "key": "SETTLEMENT_PRICE_WINDOW",
-          "status": "DOCUMENTED",
-          "value": "18:00-18:15",
+          "status": "NOT_SPECIFIED",
+          "value": null,
           "meaning": "Janela de apuração do preço de ajuste",
-          "source_note": "Tabela FUT WIN; nota (1), nota (2), nota (4). Nota (4); não representa por si só uma pausa de negociação."
+          "source_note": "A nota (4) desta circular trata de correções de negócios de after-market; não documenta janela de apuração de ajuste para FUT WIN."
         }
       ]
     },
