@@ -4,7 +4,7 @@
 
 ## 1. Objetivo
 
-Extrair evidências exclusivamente do caminho de preços dos negócios individuais, sem utilizar volume agressor, VWAP, volatilidade externa ou informação futura. A unidade da janela é quantidade de negócios, não tempo de relógio.
+Extrair evidências exclusivamente do caminho de preços dos negócios individuais, sem utilizar volume agressor, VWAP, volatilidade externa ou informação futura. O cálculo de features permanece compatível com janelas em quantidade de negócios. A seleção de janelas agora oferece variantes explícitas por quantidade de negócios e por tempo de relógio; a metodologia comparativa está em `docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md`.
 
 ## 2. Entradas e escopo
 
@@ -34,6 +34,8 @@ Se L=0, D=0 e as eficiências são reportadas como zero, mas path_length permane
 4. Negócios repetidos no mesmo preço são preservados. Não são deduplicados.
 5. O canal P não identifica agressor, absorção, liquidez disponível ou preço executável.
 6. A janela em N negócios não tem duração constante; qualquer comparação deverá considerar a duração efetiva e o horário da sessão.
+7. A janela por tempo usa o intervalo (t-Δ, t], exige janela completa desde a abertura da sessão e quantidade mínima de negócios configurada.
+8. Os seletores rejeitam eventos CORRECTION/CANCEL até existir reconciliação explícita desses eventos.
 7. Não há normalização estatística, score direcional, peso de canal ou conversão em amplitude complexa nesta entrega.
 
 ## 5. Ausências e qualidade
@@ -42,10 +44,14 @@ O contrato TickEvent já exige preço e quantidade positivos e timestamp com tim
 
 ## 6. Testes
 
-A suíte inclui tests/test_channel_p.py, tests/test_scoped_channel_p.py e tests/test_channel_p_properties.py. A execução GitHub Actions 49037564957 aprovou 58 testes em 0,49 s no commit ba32e92f1c7a6d0adaa1a12bfb7bc8307c8c5556. A exportação pública da nova interface ocorreu no commit seguinte e sua CI deve ser verificada separadamente.
+A suíte inclui tests/test_channel_p.py, tests/test_scoped_channel_p.py, tests/test_channel_p_properties.py e tests/test_channel_p_windows.py. Os seletores de janela possuem testes sintéticos para fronteiras temporais, aquecimento, limites de sessão, ordenação e eventos de correção/cancelamento. O resultado de CI da implementação ampliada será registrado após a conclusão do workflow correspondente.
 
 Os testes usam eventos sintéticos e verificam a implementação. Não demonstram que P acrescenta poder preditivo ou rentabilidade no WIN.
 
-## 7. Próximas decisões metodológicas
+## 7. Janelas e seleção temporal
+
+A seleção de janelas foi separada do cálculo de features. `select_trade_count_window` seleciona os últimos N negócios da sessão/contrato corrente. `select_clock_time_window` seleciona eventos em (t-Δ, t], exigindo que a janela completa caiba na sessão e que haja pelo menos `min_events`. Ambos retornam metadados de exposição e não calculam scores. O tempo de atividade permanece não implementado.
+
+## 8. Próximas decisões metodológicas
 
 Antes de converter as features em evidência normalizada para amplitudes, definir e testar: (a) escalas robustas condicionadas por horário/sessão; (b) janela fixa em negócios versus janelas de relógio como variantes; (c) tratamento de microestrutura e mudanças mínimas de preço; (d) redundância entre R, D, E_d e o futuro canal R (Risk); e (e) contribuição incremental contra baseline clássico sem interferência.
