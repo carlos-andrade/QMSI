@@ -147,3 +147,10 @@ Uma sessão `SPECIAL` exige `schedule_id` e `source_reference` não vazios. A va
 Para sessões regulares, esses campos continuam opcionais por compatibilidade com fixtures e calendários anteriores. **Qualquer artefato oficial de produção deverá preenchê-los**, mesmo quando a fonte específica da sessão herdar a grade global do calendário. `source_reference` pode então apontar para a publicação da grade aplicável.
 
 A serialização JSON inclui os três campos. A desserialização de payloads antigos sem eles assume `REGULAR`, mantendo compatibilidade. A sessão especial da Quarta-feira de Cinzas de 18/02/2026 pode ser identificada como `SPECIAL` e referenciar o Ofício 003/2026-VNC, mas não deve ser materializada como calendário operacional até a grade completa vigente naquela data estar confirmada.
+
+
+## 13. Separação entre grade e calendário
+
+O módulo src/qmsi/schedule_registry.py e o artefato config/calendars/b3_win_schedule_versions_2025_2026.json mantêm grades publicadas por instrumento e vigência. A grade não é uma sessão diária: ela contém fatos documentais, fatos derivados e estados de ausência explicitamente diferenciados.
+
+A geração de CalendarSession permanece bloqueada quando faltarem fronteiras de segmentos, calendário de negociação ou regras de exceção. O registro de grade não autoriza converter o início do call em um segmento AUCTION sem limite final documentado.
