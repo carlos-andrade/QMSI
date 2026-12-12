@@ -298,3 +298,43 @@ Em caso de divergência:
 3. código existente descreve somente o que está efetivamente implementado e testado.
 
 A decisão tick não declara concluída a FASE 1. Permanecem pendentes o arquivo real, layout, proveniência, direitos de uso, contrato tick, calendário aplicável, testes e manifesto de um lote piloto.
+
+
+---
+
+## 16. Aditivo — auditoria B3 e contrato canônico tick (2026-12-12)
+
+### 16.1 Resultado da auditoria
+
+A auditoria direta do repositório B3 está documentada em docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md.
+
+Resultado: o acervo B3 auditado contém amostras BDI diárias por vencimento, mas não foi identificada uma fonte gratuita e autorizada de negócios individuais WIN. A amostra de 25/11/2026 possui uma observação diária para WINZ26, e o manifesto a classifica como amostra derivada do texto indexado do PDF, ainda não totalmente reconciliada. As amostras de 2020–2022 examinadas são agregadas; amostras detalhadas por vencimento foram confirmadas a partir de 15/12/2023.
+
+BDI, BVBG.086.01 e BVBG.187.01, conforme as amostras/documentação consultadas, não fornecem sequência trade-by-trade, timestamp por execução e agressor por negócio. Não usar esses arquivos como tick data.
+
+### 16.2 Política e bloqueios
+
+A aquisição atual mantém custo zero e origem B3 exclusiva, conforme a documentação vigente do dossiê WIN. UP2DATA contratado, Nelogica Data Solution, UMDF e distribuidores pagos estão excluídos. A documentação sobre Nelogica como fonte tick é apenas descoberta técnica e não altera essa política.
+
+Pesquisa por Pregão e BDI PDF/Acervo não podem ser automatizados sob os avisos atuais. BDI Table API e COTAHIST Daily permanecem REVIEW_REQUIRED. A Issue #97 está aberta. A automação de descoberta WINFUT não é um coletor de dados.
+
+### 16.3 Contrato canônico implementado
+
+Foi criado src/qmsi/tick_contract.py, independente de fornecedor e sem adapter B3. O modelo TickEvent valida:
+- event_timestamp e receive_timestamp timezone-aware, normalizados para UTC;
+- preço e quantidade como Decimal finito e positivo;
+- símbolo, contrato e source_id não vazios;
+- sequence_number inteiro não negativo quando fornecido;
+- agressor UNKNOWN por padrão;
+- agressor BUY/SELL exige aggressor_method;
+- CORRECTION/CANCEL exige referência ao negócio original.
+
+O modelo não atribui session_id: a sessão será associada em etapa separada por calendário versionado. A deduplicação não é executada pelo contrato genérico, pois depende das garantias de identidade e sequência da fonte real.
+
+### 16.4 Testes e limites
+
+Foi criado tests/test_tick_contract.py com testes sintéticos. Uma execução local isolada dos 12 novos testes e dos 7 testes existentes reproduzidos a partir do snapshot consultado resultou em 19 passed. Não foi execução de CI/GitHub Actions nem prova de compatibilidade com um fornecedor real.
+
+Permanecem pendentes: adapter B3, parser, ingestão real, manifesto de lote tick, integração com calendário, testes de integração com arquivo real e validação empírica.
+
+**Regra:** contrato canônico criado não significa fonte tick disponível; testes sintéticos aprovados não significam dados de mercado validados.
