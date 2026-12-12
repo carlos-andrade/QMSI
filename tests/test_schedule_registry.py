@@ -78,7 +78,7 @@ def test_registry_resolves_inclusive_validity_boundaries():
 def test_registry_rejects_overlapping_validity_intervals():
     first = make_version()
     second = make_version("S2", date(2026, 3, 8), None)
-    with pytest.raises(ValueError, match="must not overlap"):
+    with pytest.raises(ValueError, match="overlap in both valid time and transaction time"):
         ScheduleRegistry((first, second))
 
 
