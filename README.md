@@ -10,7 +10,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - Linguagem: Python.
 - Granularidade primária aprovada para a V1: negócios individuais (tick / trade-by-trade).
 - O contrato canônico de evento tick e o manifesto de proveniência de lotes foram criados; ainda não existe adapter B3 nem ingestão real trade-by-trade.
-- O contrato de calendário segmentado foi implementado, mas ainda não está integrado à atribuição de sessões e não contém horários oficiais da B3.
+- O contrato de calendário segmentado está integrado ao escopo dos eventos e às janelas contínuas do Canal P; não contém horários oficiais da B3.
 - A auditoria do B3 encontrou amostras diárias BDI por vencimento, mas nenhuma fonte gratuita/autorizada tick comprovada.
 - Arquitetura: independente de fornecedor e plataforma.
 - Integração com Profit/NTSL: somente após validação do motor em Python.
@@ -34,7 +34,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/data_manifest.py`: manifesto imutável de proveniência, serialização determinística e verificação SHA-256/tamanho do arquivo bruto.
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
 - `src/qmsi/market_calendar.py`: calendário versionado com sessões e segmentos contínuos, leilões, pausas e períodos especiais; sem horários oficiais embutidos.
-- `src/qmsi/session.py`: associação de eventos tick ao calendário tabular existente; integração com o novo contrato segmentado pendente.
+- `src/qmsi/session.py`: associação de eventos tick ao calendário tabular legado e ao novo calendário segmentado, preservando a classificação intradiária.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
@@ -68,4 +68,4 @@ pytest
 
 ## Estado
 
-A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick, o escopo por calendário, os seletores de janela do canal P, o manifesto de proveniência e o contrato de calendário segmentado foram implementados com fixtures sintéticas. O calendário segmentado ainda não está ligado ao pipeline de eventos. O canal P continua descritivo: não produz score, amplitude ou previsão. Adapter B3, ingestão real, calendário oficial validado e evidência empírica permanecem pendentes. Não usar BDI diário como tick.
+A especificação técnica V1 está consolidada para espaço matemático 2D, dados tick e finalidade analítica/probabilística. O contrato canônico tick, o escopo por calendário, os seletores de janela do canal P, o manifesto de proveniência e a integração do calendário segmentado foram implementados e testados com fixtures sintéticas. Janelas estritas do Canal P aceitam somente eventos contínuos e não atravessam leilões, pausas ou segmentos distintos. O canal P continua descritivo: não produz score, amplitude ou previsão. Adapter B3, ingestão real, calendário oficial validado e evidência empírica permanecem pendentes. Não usar BDI diário como tick.
