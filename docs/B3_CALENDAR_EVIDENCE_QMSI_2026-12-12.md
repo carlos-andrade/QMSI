@@ -271,3 +271,40 @@ Esses registros não são exceções de sessão. São controles negativos para e
 ### Limite de integração
 
 O JSON é um artefato documental validado por testes, não um gerador de calendário diário. Ele ainda precisa de um carregador formal e de integração com `TradingCalendar`. Não criar sessões regulares para todos os dias úteis por inferência de calendário civil. A ausência de uma data no arquivo não prova que houve negociação: significa apenas que não há exceção de fechamento registrada neste artefato.
+
+
+## 16. Auditoria complementar da cronologia de grades de 2025
+
+Foram localizados documentos oficiais adicionais que demonstram por que a linha temporal de fontes precisa ser tratada com mais rigor do que uma única data de vigência:
+
+| Documento | Publicação | Declaração relevante |
+|---|---|---|
+| 014/2025-PRE | 18/02/2025 | Grade de derivativos a partir de 10/03/2025; posteriormente revogado pelo 040/2025-PRE. |
+| 040/2025-PRE | 25/03/2025 | Anexo I declara grade em vigor desde 10/03/2025; revoga e substitui o 014/2025-PRE. |
+| 017/2025-VNC | 26/06/2025 | Anexo I declara grade em vigor desde 10/03/2025; substitui o 040/2025-PRE. |
+| 040/2025-VNC | 14/10/2025 | Nova grade de derivativos válida a partir de 03/11/2025; revoga 040/2025-PRE e 017/2025-VNC. |
+| 043/2025-VNC | 23/10/2025 | Errata que substitui 040/2025-VNC; vigência da nova grade a partir de 03/11/2025. |
+
+Para FUT WIN, os documentos 040/2025-PRE, 017/2025-VNC e 040/2025-VNC apresentam negociação normal de 09:00 a 18:25 e início do call às 18:25. A grade 043/2025-VNC já consta no registro QMSI para 03/11/2025 em diante.
+
+Fontes oficiais:
+- 014/2025-PRE: https://www.b3.com.br/data/files/63/C3/B3/53/16A1591029BEEC39AC094EA8/OC%20014-2025%20PRE%20Novos%20Horarios%20de%20Negociacao%202025%20vf%20%28PT%29.pdf
+- 040/2025-PRE: https://www.b3.com.br/data/files/5B/92/A2/7A/2EDC5910D27A8C59AC094EA8/OC%20040-2025%20PRE%20Alteracao%20Janela%20de%20Aprecamento%20S_P%20%28PT%29.pdf
+- 017/2025-VNC: https://www.b3.com.br/data/files/23/F0/6B/B8/E7EA7910C2881879AC094EA8/OC%20017-2025-VNC%20Novos%20Hor%C3%A1rios%20de%20Negocia%C3%A7%C3%A3o_PT.pdf
+- 040/2025-VNC: https://www.b3.com.br/data/files/A5/90/2C/43/244E9910F5D34899AC094EA8/OC%20040-2025-VNC%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf
+- 043/2025-VNC: https://www.b3.com.br/data/files/36/22/17/A0/0131A910F51990A9AC094EA8/OC%20043-2025-VNC%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf
+
+### Bloqueio de modelagem identificado
+
+O registro atual usa uma única dimensão temporal (vigência) e impõe `published_on <= effective_from`. Essa regra não representa corretamente publicações posteriores que declaram uma grade "em vigor desde" uma data anterior. O 040/2025-PRE é o caso concreto: publicado em 25/03, mas seu Anexo I declara a grade em vigor desde 10/03.
+
+Não cadastrar o 040/2025-PRE ou o 017/2025-VNC como versões com início 10/03 até corrigir o modelo temporal. Também não deslocar artificialmente o início para a data de publicação: isso confundiria vigência de mercado com disponibilidade documental.
+
+### Correção de arquitetura necessária
+
+A próxima revisão do registro deve separar:
+- **valid time:** período em que a grade se aplica ao mercado;
+- **transaction/knowledge time:** quando a publicação passou a ser conhecida e registrada pelo sistema;
+- **source supersession:** relação explícita entre publicação substituída e publicação substituta.
+
+A resolução deve permitir reproduzir tanto a grade efetiva para uma data de negociação quanto o conjunto de documentos conhecido em uma data de corte. Isso evita perda de proveniência e ambiguidade em auditorias históricas. Até a implementação e os testes dessa semântica bitemporal, a cobertura estruturada de FUT WIN anterior a 03/11/2025 permanece bloqueada.
