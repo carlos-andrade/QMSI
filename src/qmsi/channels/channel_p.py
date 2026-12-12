@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import Sequence
 
 from qmsi.tick_contract import TickEvent
+from qmsi.session import SessionScopedTickEvent
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,4 +130,51 @@ def calculate_price_features(
         realized_variation=realized_variation,
         zero_change_count=zero_change_count,
         timestamp_ties_without_sequence=ties_without_sequence,
+    )
+
+
+
+def calculate_scoped_price_features(
+    events: Sequence[SessionScopedTickEvent],
+    *,
+    window_size: int,
+) -> PriceFeatures:
+    """Calculate P only from events with verified, versioned calendar scope.
+
+    This strict entry point rejects out-of-session events, mixed sessions or
+    calendar versions, and ambiguous equal-timestamp ordering. When timestamps
+    tie, both adjacent sequence numbers must exist and strictly increase.
+    It does not sort, infer, or fabricate sequence numbers.
+    """
+    if len(events) < window_size:
+        raise ValueError("not enough scoped events for the requested window")
+    window = tuple(events[-window_size:])
+    if any(not isinstance(item, SessionScopedTickEvent) for item in window):
+        raise TypeError("events must contain SessionScopedTickEvent instances")
+    if any(item.session_id is None or item.calendar_version is None for item in window):
+        raise ValueError("unassigned tick event; quarantine before calculating P")
+
+    session_ids = {item.session_id for item in window}
+    calendar_versions = {item.calendar_version for item in window}
+    if len(session_ids) != 1:
+        raise ValueError("a price window cannot mix calendar sessions")
+    if len(calendar_versions) != 1:
+        raise ValueError("a price window cannot mix calendar versions")
+
+    raw_events = tuple(item.event for item in window)
+    for previous, current in zip(raw_events, raw_events[1:]):
+        if current.event_timestamp == previous.event_timestamp:
+            if previous.sequence_number is None or current.sequence_number is None:
+                raise ValueError(
+                    "ambiguous equal-timestamp ordering: both sequence numbers are required"
+                )
+            if current.sequence_number <= previous.sequence_number:
+                raise ValueError(
+                    "sequence_number must increase for equal timestamps"
+                )
+
+    return calculate_price_features(
+        raw_events,
+        session_id=next(iter(session_ids)),
+        window_size=window_size,
     )
