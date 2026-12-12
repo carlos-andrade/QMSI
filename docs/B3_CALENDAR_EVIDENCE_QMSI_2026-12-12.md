@@ -147,3 +147,51 @@ Uma data sem sessão não deve ser representada por sessão fictícia com zero d
 - Notícia institucional B3, 09/01/2026: https://www.b3.com.br/pt_br/noticias/calendario-de-negociacao-da-b3-confira-o-funcionamento-da-bolsa-em-2026.htm
 
 As datas acima são fatos do calendário de 2026, não regras recorrentes para outros anos. O calendário deve ser renovado e versionado com as publicações oficiais de cada ano.
+
+
+## 11. Reconstrução documental da grade WIN — 03/11/2025 a 02/11/2026
+
+A pesquisa das grades anteriores localizou duas publicações adicionais que permitem fechar parte da linha temporal, sem extrapolar para datas anteriores a 03/11/2025.
+
+### Grade publicada em 23/10/2025 — Ofício 043/2025-VNC
+
+- Vigência da grade de derivativos: a partir de 03/11/2025.
+- FUT WIN: negociação normal das 09:00 às 18:25.
+- Call eletrônico: início às 18:25.
+- Pré-abertura: cinco minutos antes do início da negociação, portanto 08:55.
+- O Ofício 043/2025-VNC é uma errata do Ofício 040/2025-VNC e declara revogar/substituir o Ofício 040/2025-VNC.
+
+Fonte oficial:
+https://www.b3.com.br/data/files/36/22/17/A0/0131A910F51990A9AC094EA8/OC%20043-2025-VNC%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf
+
+### Grade publicada em 24/02/2026 — Ofício 005/2026-PRE
+
+- Vigência da grade de derivativos: a partir de 09/03/2026.
+- O documento revoga e substitui integralmente o Ofício 043/2025-VNC a partir de 09/03/2026.
+- FUT WIN: negociação normal das 09:00 às 18:25.
+- Call eletrônico: início às 18:25.
+- Pré-abertura: cinco minutos antes do início da negociação, portanto 08:55.
+
+Fonte oficial:
+https://www.b3.com.br/data/files/E3/B2/C2/12/BC09C910F37907C9AC094EA8/OC%20005-2026%20PRE%20NOVOS%20HORARIOS%20DE%20NEGOCIACAO_PT.pdf
+
+### Linha temporal consolidada
+
+| Período de vigência | Documento aplicável | FUT WIN — negociação normal | Call eletrônico |
+|---|---|---|---|
+| A partir de 03/11/2025 até 08/03/2026 | 043/2025-VNC | 09:00–18:25 | início 18:25 |
+| 09/03/2026 até 02/11/2026 | 005/2026-PRE | 09:00–18:25 | início 18:25 |
+| A partir de 03/11/2026 | 050/2026-VNC | 09:00–18:25 | início 18:25 |
+
+A tabela consolida somente os campos explicitamente publicados para FUT WIN. A continuidade dos mesmos horários entre versões **não** significa que o documento anterior continue juridicamente vigente: cada intervalo deve apontar para o documento que efetivamente o rege. O Ofício 050/2026-VNC substitui integralmente o Ofício 005/2026-PRE a partir de 03/11/2026.
+
+### Limite que permanece bloqueante
+
+As três grades consultadas identificam o início do call eletrônico às 18:25, mas não fornecem, nos trechos específicos do FUT WIN aqui examinados, o término completo da fase nem todos os limites de cancelamento de ofertas. Portanto:
+- não criar segmento AUCTION com duração presumida;
+- não tratar 18:25 como fim do pregão completo;
+- não estender a sessão até 19:00 apenas porque correções de operações são permitidas até esse horário;
+- não converter a janela de ajuste 18:00–18:15 em pausa de negociação;
+- manter eventos fora da negociação contínua sem classificação operacional até obter fonte que defina a fase e seus limites.
+
+O Ofício 043/2025-VNC também não basta para reconstruir o período anterior a 03/11/2025. Essa cobertura histórica continua pendente de fontes anteriores.
