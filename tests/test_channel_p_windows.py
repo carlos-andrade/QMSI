@@ -218,7 +218,7 @@ def test_paired_comparison_records_unavailable_variant_without_shortening():
     assert "fewer than min_events" in result.clock_time.unavailable_reason
 
 
-def test_paired_comparison_rejects_unscoped_latest_event():
+def test_paired_comparison_does_not_borrow_events_from_previous_session():
     unscoped_items = scoped([event(0, 100), event(2, 101)])
     outside_calendar = event(40_000, 102)
     latest_time = outside_calendar.event_timestamp
