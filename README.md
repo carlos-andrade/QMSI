@@ -34,7 +34,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/data_contract.py`: validação inicial do contrato OHLCV canônico.
 - `src/qmsi/data_manifest.py`: manifesto imutável de proveniência, serialização determinística e verificação SHA-256/tamanho do arquivo bruto.
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick; não é um adapter de fornecedor.
-- `src/qmsi/market_calendar.py`: calendário versionado com sessões e segmentos contínuos, leilões, pausas e períodos especiais; sem horários oficiais embutidos.
+- `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas e exceções explícitas de dias sem sessão; sem horários oficiais embutidos.
 - `src/qmsi/session.py`: associação de eventos tick ao calendário tabular legado e ao novo calendário segmentado, preservando a classificação intradiária.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
 - `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
