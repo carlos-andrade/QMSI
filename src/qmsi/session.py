@@ -12,6 +12,7 @@ from typing import Sequence
 import pandas as pd
 
 from qmsi.tick_contract import TickEvent
+from qmsi.market_calendar import CalendarStatus, TradingCalendar
 
 
 CALENDAR_COLUMNS = (
@@ -35,6 +36,10 @@ class SessionScopedTickEvent:
     calendar_version: str | None
     session_open_timestamp: datetime | None = None
     session_close_timestamp: datetime | None = None
+    segment_id: str | None = None
+    segment_status: CalendarStatus | None = None
+    segment_open_timestamp: datetime | None = None
+    segment_close_timestamp: datetime | None = None
 
 
 def _validated_calendar(calendar: pd.DataFrame) -> pd.DataFrame:
@@ -146,3 +151,43 @@ def assign_tick_sessions(
     renamed = events.rename(columns={"event_timestamp": "timestamp"})
     assigned = assign_sessions(renamed, calendar)
     return assigned.rename(columns={"timestamp": "event_timestamp"})
+
+
+def scope_tick_events_with_calendar(
+    events: Sequence[TickEvent],
+    calendar: TradingCalendar,
+) -> tuple[SessionScopedTickEvent, ...]:
+    """Attach session and intraday-segment classification from TradingCalendar.
+
+    Source events are preserved in input order. Only CONTINUOUS events receive
+    segment boundaries usable by continuous-trading windows. Auctions, breaks,
+    OTHER and unclassified instants remain explicitly tagged.
+    """
+    if not isinstance(calendar, TradingCalendar):
+        raise TypeError("calendar must be a TradingCalendar")
+    scoped: list[SessionScopedTickEvent] = []
+    for event in events:
+        if not isinstance(event, TickEvent):
+            raise TypeError("events must contain TickEvent instances")
+        match = calendar.classify(event.event_timestamp)
+        session = next(
+            (item for item in calendar.sessions if item.session_id == match.session_id),
+            None,
+        )
+        segment = None
+        if session is not None and match.segment_id is not None:
+            segment = next(
+                item for item in session.segments if item.segment_id == match.segment_id
+            )
+        scoped.append(SessionScopedTickEvent(
+            event=event,
+            session_id=match.session_id,
+            calendar_version=match.calendar_version,
+            session_open_timestamp=session.open_timestamp if session else None,
+            session_close_timestamp=session.close_timestamp if session else None,
+            segment_id=match.segment_id,
+            segment_status=match.status,
+            segment_open_timestamp=segment.start_timestamp if segment else None,
+            segment_close_timestamp=segment.end_timestamp if segment else None,
+        ))
+    return tuple(scoped)
