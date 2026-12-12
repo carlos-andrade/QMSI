@@ -1,5 +1,11 @@
 """QMSI market-information channels."""
 
+from qmsi.channels.window_evaluation import (
+    FeatureDistribution,
+    SessionWindowEvaluation,
+    WindowVariantSummary,
+    evaluate_session_windows,
+)
 from qmsi.channels.window_comparison import (
     PriceWindowComparison,
     WindowVariantResult,
@@ -28,4 +34,8 @@ __all__ = [
     "PriceWindowComparison",
     "WindowVariantResult",
     "compare_price_windows",
+    "FeatureDistribution",
+    "SessionWindowEvaluation",
+    "WindowVariantSummary",
+    "evaluate_session_windows",
 ]
