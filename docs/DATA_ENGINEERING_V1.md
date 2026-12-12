@@ -329,11 +329,11 @@ Foi criado src/qmsi/tick_contract.py, independente de fornecedor e sem adapter B
 - agressor BUY/SELL exige aggressor_method;
 - CORRECTION/CANCEL exige referência ao negócio original.
 
-O modelo não atribui session_id: a sessão será associada em etapa separada por calendário versionado. A deduplicação não é executada pelo contrato genérico, pois depende das garantias de identidade e sequência da fonte real.
+O modelo não atribui session_id no evento bruto. A função assign_tick_sessions em src/qmsi/session.py associa event_timestamp a calendários versionados usando intervalos [open, close), preservando eventos fora da sessão como não atribuídos. A deduplicação não é executada pelo contrato genérico, pois depende das garantias de identidade e sequência da fonte real.
 
 ### 16.4 Testes e limites
 
-Foi criado tests/test_tick_contract.py com testes sintéticos. Uma execução local isolada dos 13 novos testes e dos 7 testes existentes reproduzidos a partir do snapshot consultado resultou em 20 passed. Não foi execução de CI/GitHub Actions nem prova de compatibilidade com um fornecedor real.
+Foi criado tests/test_tick_contract.py com testes sintéticos. Uma execução local isolada dos 13 testes do contrato tick, 1 teste de sessão tick e 7 testes existentes reproduzidos a partir do snapshot consultado resultou em 21 passed. Não foi execução de CI/GitHub Actions nem prova de compatibilidade com um fornecedor real.
 
 Permanecem pendentes: adapter B3, parser, ingestão real, manifesto de lote tick, integração com calendário, testes de integração com arquivo real e validação empírica.
 
