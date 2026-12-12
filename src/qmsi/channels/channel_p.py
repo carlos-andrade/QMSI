@@ -13,6 +13,7 @@ from typing import Sequence
 
 from qmsi.tick_contract import TickEvent
 from qmsi.session import SessionScopedTickEvent
+from qmsi.market_calendar import CalendarStatus
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,6 +154,17 @@ def calculate_scoped_price_features(
         raise TypeError("events must contain SessionScopedTickEvent instances")
     if any(item.session_id is None or item.calendar_version is None for item in window):
         raise ValueError("unassigned tick event; quarantine before calculating P")
+    if any(
+        item.segment_status is not None
+        and item.segment_status is not CalendarStatus.CONTINUOUS
+        for item in window
+    ):
+        raise ValueError("price channel P accepts CONTINUOUS segment events only")
+
+    segment_ids = {item.segment_id for item in window}
+    segment_statuses = {item.segment_status for item in window}
+    if len(segment_ids) != 1 or len(segment_statuses) != 1:
+        raise ValueError("a price window cannot mix intraday calendar segments")
 
     session_ids = {item.session_id for item in window}
     calendar_versions = {item.calendar_version for item in window}
