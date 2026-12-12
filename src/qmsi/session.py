@@ -33,6 +33,8 @@ class SessionScopedTickEvent:
     event: TickEvent
     session_id: str | None
     calendar_version: str | None
+    session_open_timestamp: datetime | None = None
+    session_close_timestamp: datetime | None = None
 
 
 def _validated_calendar(calendar: pd.DataFrame) -> pd.DataFrame:
@@ -80,7 +82,7 @@ def scope_tick_events(
             & (event.event_timestamp < cal["close_timestamp"])
         ]
         if len(matches) == 0:
-            scoped.append(SessionScopedTickEvent(event, None, None))
+            scoped.append(SessionScopedTickEvent(event, None, None, None, None))
         elif len(matches) == 1:
             row = matches.iloc[0]
             scoped.append(
@@ -88,6 +90,8 @@ def scope_tick_events(
                     event,
                     str(row["session_id"]),
                     str(row["calendar_version"]),
+                    row["open_timestamp"].to_pydatetime(),
+                    row["close_timestamp"].to_pydatetime(),
                 )
             )
         else:
