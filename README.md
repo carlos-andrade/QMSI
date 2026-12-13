@@ -18,6 +18,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 
 ## Documentação
 
+- [Roadmap técnico QMSI V1](docs/ROADMAP_QMSI_V1.md)
 - [Registro consolidado da conversa e especificação QMSI V1](docs/REGISTRO_INTEGRAL_CONVERSA_QMSI_2026-12-11.md)
 - [Especificação Técnica QMSI V1](docs/QMSI_ESPECIFICACAO_TECNICA_V1.md)
 - [Auditoria da fonte B3 para QMSI](docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md)
