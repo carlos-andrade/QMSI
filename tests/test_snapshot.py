@@ -78,7 +78,9 @@ def test_receive_timestamp_after_decision_is_rejected():
 def test_event_timestamp_after_decision_is_rejected():
     items = snapshot_items()
     items[ChannelId.P] = replace(
-        items[ChannelId.P], last_event_timestamp=T0 + timedelta(seconds=5)
+        items[ChannelId.P],
+        window_end_timestamp=T0 + timedelta(seconds=5),
+        last_event_timestamp=T0 + timedelta(seconds=5),
     )
     with pytest.raises(ValueError, match="event timestamp exceeds"):
         build_channel_snapshot(T0 + timedelta(seconds=4), items)
@@ -121,11 +123,10 @@ def test_unavailable_channel_is_preserved_and_global_basis_is_unavailable():
 
 def test_l_requires_external_completeness_evidence_reference():
     items = snapshot_items()
-    items[ChannelId.L] = replace(
-        items[ChannelId.L], completeness_evidence_ref=None
-    )
     with pytest.raises(ValueError, match="completeness_evidence_ref"):
-        build_channel_snapshot(T0 + timedelta(seconds=4), items)
+        items[ChannelId.L] = replace(
+            items[ChannelId.L], completeness_evidence_ref=None
+        )
 
 
 def test_l_can_reference_multiple_continuous_segments():
@@ -140,9 +141,10 @@ def test_l_can_reference_multiple_continuous_segments():
 
 def test_non_finite_feature_is_rejected():
     items = snapshot_items()
-    items[ChannelId.P] = replace(items[ChannelId.P], features={"bad": float("inf")})
     with pytest.raises(ValueError, match="non-finite"):
-        build_channel_snapshot(T0 + timedelta(seconds=4), items)
+        items[ChannelId.P] = replace(
+            items[ChannelId.P], features={"bad": float("inf")}
+        )
 
 
 def test_f_rejects_mixed_aggressor_methods():
