@@ -1,0 +1,10 @@
+// QMSI — NTSL Diagnostic Probe V1
+// Purpose: compile/plot compatibility check in the user's Profit One installation.
+// No orders. No market-state classification. No claim of tick-level access.
+// Validate each plot independently; Trades() is an aggregate indicator.
+
+begin
+  Plot(Close);
+  Plot2(VWAP(1));
+  Plot3(Trades);
+end
