@@ -1,5 +1,7 @@
 """Validation utilities for QMSI research."""
 
+from qmsi.validation.experiment_config import ExperimentConfig, ExperimentParameter
+
 from qmsi.validation.label_windows import (
     FutureLabelWindow,
     HorizonKind,
@@ -52,6 +54,8 @@ from qmsi.validation.event_integrity import (
 )
 
 __all__ = [
+    "ExperimentConfig",
+    "ExperimentParameter",
     "FutureLabelWindow",
     "HorizonKind",
     "LabelHorizon",
