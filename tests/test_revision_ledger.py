@@ -109,3 +109,32 @@ def test_revision_is_not_applied_before_its_knowledge_timestamp():
     result = resolve_trades_as_of((original,), (correction,), T0 + timedelta(seconds=4))
     assert result.active_trades[0] == original
     assert result.trades[0].applied_revision_ids == ()
+
+
+def test_original_trade_not_received_by_decision_is_not_visible():
+    future_receipt = trade("100", received=8)
+    result = resolve_trades_as_of((future_receipt,), (), T0 + timedelta(seconds=7))
+    assert result.trades == ()
+    assert result.active_trades == ()
+
+
+def test_received_original_with_future_event_timestamp_is_rejected():
+    future_event = trade("100", received=5, seconds=9)
+    with pytest.raises(ValueError, match="future-dated"):
+        resolve_trades_as_of((future_event,), (), T0 + timedelta(seconds=6))
+
+
+def test_replacement_receive_timestamp_must_match_knowledge_time():
+    original = trade()
+    replacement = trade("102", received=6)
+    correction = revision("R1", RevisionAction.REPLACE, known=5, replacement=replacement)
+    with pytest.raises(ValueError, match="must equal knowledge_time"):
+        resolve_trades_as_of((original,), (correction,), T0 + timedelta(seconds=7))
+
+
+def test_replacement_with_future_event_timestamp_is_rejected():
+    original = trade()
+    replacement = trade("102", received=5, seconds=9)
+    correction = revision("R1", RevisionAction.REPLACE, known=5, replacement=replacement)
+    with pytest.raises(ValueError, match="future-dated"):
+        resolve_trades_as_of((original,), (correction,), T0 + timedelta(seconds=6))
