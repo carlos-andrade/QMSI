@@ -36,6 +36,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Trade-count Bar Builder V1](docs/TRADE_COUNT_BAR_BUILDER_V1.md)
 - [Calendar Artifact Registry Bitemporal V1](docs/CALENDAR_ARTIFACT_REGISTRY_BITEMPORAL_V1.md)
 - [Futures Contract Identity Registry V1](docs/FUTURES_CONTRACT_IDENTITY_REGISTRY_V1.md)
+- [Evidência oficial de vencimentos FUT WIN 2026–2027](docs/B3_WIN_CONTRACT_EXPIRY_EVIDENCE_2026_2027.md)
 - [Protótipo diagnóstico NTSL V1](prototypes/ntsl/QMSI_NTSL_DIAGNOSTIC_PROBE_V1.src)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
 - [Schedule Registry V2 — modelo bitemporal](docs/SCHEDULE_REGISTRY_V2_BITEMPORAL.md)
@@ -94,6 +95,6 @@ pytest
 
 ## Estado
 
-A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, Schedule Registry bitemporal, Calendar Artifact Registry bitemporal integrado ao resolvedor point-in-time, identidade bitemporal de contratos futuros, replay determinístico, atribuição de sessão, integridade de eventos, Snapshot Orchestrator e agregação 60K derivada. O pipeline resolve cada evento pela sua data válida usando o conhecimento disponível na decisão, reclassifica o ledger quando o corte diário avança e grava a proveniência do schedule/calendário no snapshot. A CI do pipeline bitemporal integrado aprovou **309 testes em 1,00 s** (execução 305, run ID `49134423658`). Os testes usam fixtures sintéticas.
+A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, Schedule Registry bitemporal, Calendar Artifact Registry bitemporal integrado ao resolvedor point-in-time, identidade bitemporal de contratos futuros, replay determinístico, atribuição de sessão, integridade de eventos, Snapshot Orchestrator e agregação 60K derivada. O pipeline resolve cada evento pela sua data válida usando o conhecimento disponível na decisão, reclassifica o ledger quando o corte diário avança e grava a proveniência do schedule/calendário no snapshot. A CI do pipeline bitemporal e dos registries aprovou **335 testes em 0,91 s** (execução 335, run ID `49146539221`). Os testes usam fixtures sintéticas.
 
 **Ainda não há ingestão real tick WIN, fonte autorizada validada, reconstrução operacional completa do calendário B3, validação empírica dos canais, probabilidades calibradas ou vantagem estatística demonstrada.** BDI diário não substitui tick.
