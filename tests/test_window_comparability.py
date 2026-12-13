@@ -145,3 +145,23 @@ def test_different_event_fingerprints_prove_membership_difference():
     pairs = compare_snapshot_windows(make_snapshot(p, f, v, r, l))
     pf = next(x for x in pairs if {x.channel_a, x.channel_b} == {"P", "F"})
     assert pf.event_set_equivalence == "MISMATCH"
+
+
+
+def test_unverified_sequence_scope_does_not_claim_exact_membership():
+    p = observation(ChannelId.P, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60},
+                    "a" * 64, "SEQUENCE_NUMBER_UNVERIFIED_SCOPE")
+    f = observation(ChannelId.F, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60},
+                    "a" * 64, "SEQUENCE_NUMBER_UNVERIFIED_SCOPE")
+    v = observation(ChannelId.V, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60})
+    r = observation(ChannelId.R, T0, T0 + timedelta(minutes=2), 90,
+                    "CLOCK_TIME", {"risk_duration_seconds": 120})
+    l = observation(ChannelId.L, T0 - timedelta(hours=1), T0 + timedelta(minutes=1), 500,
+                    "SESSION_CUMULATIVE", {"scope": "complete_session_from_open"})
+    pairs = compare_snapshot_windows(make_snapshot(p, f, v, r, l))
+    pf = next(x for x in pairs if {x.channel_a, x.channel_b} == {"P", "F"})
+    assert pf.event_set_equivalence == "NOT_PROVABLE"
+    assert pf.event_identity_basis is None
