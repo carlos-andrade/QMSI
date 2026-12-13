@@ -16,6 +16,7 @@ from qmsi.channels.channel_l import calculate_scoped_location_features
 from qmsi.channels.channel_p import calculate_scoped_price_features
 from qmsi.channels.channel_r import calculate_scoped_risk_features
 from qmsi.channels.channel_v import calculate_scoped_volume_features
+from qmsi.channels.windows import select_clock_time_window, select_trade_count_window
 from qmsi.market_calendar import CalendarStatus, TradingCalendar
 from qmsi.session import SessionScopedTickEvent
 from qmsi.validation.replay_calendar import ReplayCalendarFrame
@@ -287,31 +288,45 @@ def build_snapshots_from_replay(
             "risk_min_events": parameters.risk_min_events,
         }
 
-        calculators = (
-            (ChannelId.P, lambda: calculate_scoped_price_features(
-                current_segment, window_size=parameters.trade_window_size
-            )),
-            (ChannelId.F, lambda: calculate_scoped_flow_features(
-                current_segment, window_size=parameters.trade_window_size
-            )),
-            (ChannelId.V, lambda: calculate_scoped_volume_features(
-                current_segment, window_size=parameters.trade_window_size
-            )),
-            (ChannelId.R, lambda: calculate_scoped_risk_features(
-                current_segment,
-                duration=parameters.risk_duration,
-                min_events=parameters.risk_min_events,
-            )),
-        )
-        for channel, calculate in calculators:
+        for channel in (ChannelId.P, ChannelId.F, ChannelId.V, ChannelId.R):
             try:
-                features = calculate()
+                if channel is ChannelId.P:
+                    exact_window = tuple(
+                        current_segment[-parameters.trade_window_size:]
+                    )
+                    features = calculate_scoped_price_features(
+                        exact_window, window_size=parameters.trade_window_size
+                    )
+                elif channel is ChannelId.F:
+                    exact_window = select_trade_count_window(
+                        current_segment, window_size=parameters.trade_window_size
+                    ).events
+                    features = calculate_scoped_flow_features(
+                        current_segment, window_size=parameters.trade_window_size
+                    )
+                elif channel is ChannelId.V:
+                    exact_window = select_trade_count_window(
+                        current_segment, window_size=parameters.trade_window_size
+                    ).events
+                    features = calculate_scoped_volume_features(
+                        current_segment, window_size=parameters.trade_window_size
+                    )
+                else:
+                    exact_window = select_clock_time_window(
+                        current_segment,
+                        duration=parameters.risk_duration,
+                        min_events=parameters.risk_min_events,
+                    ).events
+                    features = calculate_scoped_risk_features(
+                        current_segment,
+                        duration=parameters.risk_duration,
+                        min_events=parameters.risk_min_events,
+                    )
+
                 observations[channel] = adapt_channel_observation(
                     channel,
                     features,
-                    current_segment if channel is not ChannelId.R else tuple(
-                        current_segment
-                    ),
+                    exact_window,
                     parameters=common_parameters,
                     feature_version=parameters.feature_version,
                 )
