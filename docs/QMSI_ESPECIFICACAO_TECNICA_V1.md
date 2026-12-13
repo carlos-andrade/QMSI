@@ -9,7 +9,7 @@
 **Granularidade primária:** negócios individuais (trade-by-trade / tick data)  
 **Espaço matemático:** Hilbert complexo de dimensão 2  
 **Natureza:** analítica e probabilística; sem execução automática  
-**Estado:** especificação consolidada; primitivos matemáticos genéricos 2D implementados com testes unitários próprios; canais, fases, classificação de mercado, ingestão tick e validação empírica permanecem pendentes.
+**Estado:** especificação consolidada; primitivos matemáticos 2D e canais P/F/V/L/R em implementação descritiva provisória; fases, classificação de mercado, ingestão tick e validação empírica permanecem pendentes.
 
 ---
 
@@ -915,3 +915,23 @@ O acumulador reinicia por sessão e contrato, atravessa segmentos contínuos da 
 A interface exige `session_stream_complete=True`, declaração do chamador de que a trilha fornecida é completa desde a abertura até o último negócio. O módulo não consegue provar a completude; isso depende da aquisição, proveniência e reconciliação.
 
 A V1 não calcula inclinação ou evolução temporal da VWAP. Essa extensão exige janela temporal explícita e sincronização causal. Não calcula volume financeiro, não usa TWAP e não produz score, amplitude, classificação de estado ou probabilidade futura. Os testes são sintéticos; não há validação empírica em feed real do WIN.
+
+
+---
+
+## Aditivo de engenharia — Canal R (Risk), 2026-12-13
+
+O Canal R possui implementação descritiva provisória em `src/qmsi/channels/channel_r.py`, com testes sintéticos em `tests/test_channel_r.py`. A função `calculate_scoped_risk_features` exige duração explícita e seleciona negócios na janela causal `(t-\Delta t,t]`, dentro do segmento contínuo mais recente.
+
+Features:
+- semivariância negativa e positiva dos retornos logarítmicos, ambas divididas pelo total de retornos observados;
+- semideviações correspondentes;
+- participação negativa na semivariância total, indefinida quando não há variação;
+- drawdown máximo pico-vale, calculado apenas dentro da janela;
+- maior módulo de retorno logarítmico entre negócios adjacentes.
+
+O Canal R não estima VaR, Expected Shortfall, risco futuro, volatilidade condicional, score ou probabilidade. A duração da janela ainda não foi calibrada. Não atravessa segmentos, sessões, contratos ou fontes; exige warm-up integral e rejeita correções/cancelamentos.
+
+**Controle de redundância:** para a mesma sequência de retornos, a soma das semivariâncias de R equivale à variação realizada de P dividida pelo número de retornos. Assim, semivariâncias não são informação nova independente; o aspecto potencialmente incremental está na assimetria negativa/positiva e no drawdown, que preserva a ordem da trajetória. Isso precisa ser testado por ablação e comparado com baselines clássicos.
+
+**Estado:** código e testes sintéticos adicionados ao repositório. A execução da suíte completa em CI ainda precisa ser confirmada. Não há validação empírica em dados reais do WIN.
