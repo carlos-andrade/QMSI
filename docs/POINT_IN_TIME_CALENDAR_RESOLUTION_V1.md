@@ -18,7 +18,7 @@ O resolvedor:
 1. exige timestamp de decisão com timezone;
 2. deriva a data de negociação no fuso IANA declarado pelo ScheduleRegistry;
 3. resolve a versão válida para essa data e conhecida no corte de conhecimento;
-4. seleciona o TradingCalendar indexado pelo schedule_id;
+4. seleciona o TradingCalendar associado ao schedule_id, sem confundir a identidade da grade de origem com a versão do artefato de calendário;
 5. exige concordância de timezone, versão, bolsa, data de sessão e proveniência da publicação;
 6. exige exatamente uma sessão ou declaração de não negociação para a data local.
 
@@ -32,7 +32,7 @@ Uma versão registrada no próprio dia da decisão só pode ser usada a partir d
 
 ## Limite importante: não gera segmentos
 
-O ScheduleRegistry armazena fatos publicados, alguns dos quais são horários documentados ou derivados. Ele não contém necessariamente todos os limites de leilões, pausas, chamadas e segmentos. O resolvedor **não infere** essas fronteiras. Exige um TradingCalendar explícito, versionado com o mesmo schedule_id, e valida a referência da sessão contra a fonte do ScheduleVersion.
+O ScheduleRegistry armazena fatos publicados, alguns dos quais são horários documentados ou derivados. Ele não contém necessariamente todos os limites de leilões, pausas, chamadas e segmentos. O resolvedor **não infere** essas fronteiras. Exige um TradingCalendar explícito, com a sessão associada ao mesmo schedule_id, e valida a referência da sessão contra a fonte do ScheduleVersion. O identificador calendar_version continua sendo a versão própria do artefato de calendário e não precisa ser igual ao schedule_id.
 
 ## Testes
 
