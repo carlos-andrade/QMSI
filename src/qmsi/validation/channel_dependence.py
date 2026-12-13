@@ -56,6 +56,8 @@ def calculate_pairwise_dependence(
         raise TypeError("features index must be a DatetimeIndex")
     if features.index.tz is None:
         raise ValueError("decision timestamps must be timezone-aware")
+    if str(features.index.tz) != "UTC":
+        raise ValueError("decision timestamps must be normalized to UTC")
     if not features.index.is_monotonic_increasing:
         raise ValueError("decision timestamps must be increasing")
     if not features.index.is_unique:
