@@ -169,6 +169,46 @@ class ChannelSnapshot:
     observations: Mapping[ChannelId, ChannelObservation]
     availability_basis: AvailabilityBasis
 
+    def __post_init__(self) -> None:
+        _require_utc(self.decision_timestamp, "decision_timestamp")
+        for field in ("symbol", "contract", "session_id", "calendar_version"):
+            _nonempty(getattr(self, field), field)
+        if not isinstance(self.availability_basis, AvailabilityBasis):
+            raise TypeError("availability_basis must be AvailabilityBasis")
+        if not isinstance(self.observations, Mapping) or set(self.observations) != set(ChannelId):
+            raise ValueError("snapshot must contain exactly P, F, V, L and R")
+        values = tuple(self.observations.values())
+        if any(not isinstance(item, ChannelObservation) for item in values):
+            raise TypeError("snapshot observations must be ChannelObservation instances")
+        for channel, item in self.observations.items():
+            if not isinstance(channel, ChannelId) or item.channel_id is not channel:
+                raise ValueError("snapshot observation keys must match channel_id")
+            if (
+                item.symbol != self.symbol
+                or item.contract != self.contract
+                or item.session_id != self.session_id
+                or item.calendar_version != self.calendar_version
+            ):
+                raise ValueError("snapshot identity must match every channel observation")
+            if item.status is ObservationStatus.AVAILABLE:
+                if item.last_event_timestamp > self.decision_timestamp:
+                    raise ValueError("event timestamp exceeds decision_timestamp")
+                if item.latest_receive_timestamp is not None and (
+                    item.latest_receive_timestamp > self.decision_timestamp
+                ):
+                    raise ValueError("receive timestamp exceeds decision_timestamp")
+        available = [item for item in values if item.status is ObservationStatus.AVAILABLE]
+        if not available:
+            raise ValueError("at least one channel observation must be AVAILABLE")
+        if any(item.status is ObservationStatus.UNAVAILABLE for item in values):
+            expected_basis = AvailabilityBasis.UNAVAILABLE
+        elif all(item.receive_timestamp_count == item.event_count for item in available):
+            expected_basis = AvailabilityBasis.RECEIVE_TIME_VERIFIED
+        else:
+            expected_basis = AvailabilityBasis.EVENT_TIME_ONLY
+        if self.availability_basis is not expected_basis:
+            raise ValueError("availability_basis does not match channel evidence")
+
 
 def _nonempty(value: object, field: str) -> None:
     if not isinstance(value, str) or not value.strip():
