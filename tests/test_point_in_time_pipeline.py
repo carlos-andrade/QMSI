@@ -146,8 +146,8 @@ def test_point_in_time_adapter_resolves_calendar_for_each_decision():
     assert frame.resolved_calendar.schedule.schedule_id == "S1"
     assert frame.resolved_calendar.calendar.calendar_version == "CAL-S1"
     assert len(frame.newly_scoped_events) == len(events)
-    assert len(frame.visible_scoped_events) == len(events)
-    assert all(item.session_id == "S1-2026-12-14" for item in frame.visible_scoped_events)
+    assert len(frame.newly_event_resolutions) == len(events)
+    assert all(item.session_id == "S1-2026-12-14" for item in frame.newly_scoped_events)
 
 
 def test_retroactive_correction_changes_only_later_decision_classification():
@@ -182,17 +182,17 @@ def test_retroactive_correction_changes_only_later_decision_classification():
 
     assert frames[0].resolved_calendar.schedule.schedule_id == "V1"
     assert frames[1].resolved_calendar.schedule.schedule_id == "V2"
-    assert frames[1].visible_event_resolutions[0].schedule.schedule_id == "V2"
+    assert frames[1].reclassified_visible_resolutions[0].schedule.schedule_id == "V2"
     assert all(
         item.calendar_version == "CAL-V1"
-        for item in frames[0].visible_scoped_events
+        for item in frames[0].newly_scoped_events
     )
     assert all(
         item.calendar_version == "CAL-V2"
-        for item in frames[1].visible_scoped_events
+        for item in frames[1].reclassified_visible_scoped_events
     )
-    assert frames[0].visible_scoped_events[0].session_id == "V1-2026-12-19"
-    assert frames[1].visible_scoped_events[0].session_id == "V2-2026-12-19"
+    assert frames[0].newly_scoped_events[0].session_id == "V1-2026-12-19"
+    assert frames[1].reclassified_visible_scoped_events[0].session_id == "V2-2026-12-19"
 
 
 def test_point_in_time_orchestrator_persists_calendar_and_schedule_provenance():
@@ -319,7 +319,7 @@ def test_event_valid_time_and_decision_knowledge_time_are_resolved_independently
     )[0]
 
     assert frame.resolved_calendar.schedule.schedule_id == "V2"
-    assert frame.visible_event_resolutions[0].schedule.schedule_id == "V1"
-    assert frame.visible_event_resolutions[-1].schedule.schedule_id == "V2"
-    assert frame.visible_scoped_events[0].calendar_version == "CAL-V1"
-    assert frame.visible_scoped_events[-1].calendar_version == "CAL-V2"
+    assert frame.newly_event_resolutions[0].schedule.schedule_id == "V1"
+    assert frame.newly_event_resolutions[-1].schedule.schedule_id == "V2"
+    assert frame.newly_scoped_events[0].calendar_version == "CAL-V1"
+    assert frame.newly_scoped_events[-1].calendar_version == "CAL-V2"
