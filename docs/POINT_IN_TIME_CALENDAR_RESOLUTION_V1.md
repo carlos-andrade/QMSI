@@ -46,7 +46,7 @@ tests/test_calendar_resolution.py verifica:
 - timestamp ingênuo;
 - conversão UTC para data local.
 
-Fixtures sintéticas; não são evidência de funcionamento com feed real WIN. A resolução isolada passou na execução 276 (298 testes); a integração bitemporal completa passou na execução 296 (run ID 49134174672), com **305 testes aprovados em 1,00 s**.
+Fixtures sintéticas; não são evidência de funcionamento com feed real WIN. A resolução isolada passou na execução 276 (298 testes); a integração bitemporal completa passou na execução 305 (run ID 49134423658), com **309 testes aprovados em 1,00 s**.
 
 ## Integração implementada
 
