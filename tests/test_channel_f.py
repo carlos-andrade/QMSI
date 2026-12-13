@@ -24,6 +24,7 @@ def scoped_event(
     session="S1",
     contract="WINZ26",
     status=CalendarStatus.CONTINUOUS,
+    source="synthetic-flow-test",
 ):
     event = TickEvent(
         event_timestamp=OPEN + timedelta(seconds=seconds),
@@ -31,7 +32,7 @@ def scoped_event(
         contract=contract,
         price=Decimal(str(price)),
         quantity=Decimal(str(quantity)),
-        source_id="synthetic-flow-test",
+        source_id=source,
         sequence_number=sequence,
         aggressor_side=side,
         aggressor_method=method,
@@ -177,3 +178,12 @@ def test_flow_window_size_must_be_at_least_two():
     )
     with pytest.raises(ValueError, match="at least 2"):
         calculate_scoped_flow_features(events, window_size=1)
+
+
+def test_flow_rejects_mixed_data_sources():
+    events = (
+        scoped_event(0, 100, 1, source="feed-A"),
+        scoped_event(1, 101, 1, source="feed-B"),
+    )
+    with pytest.raises(ValueError, match="mix data sources"):
+        calculate_scoped_flow_features(events, window_size=2)
