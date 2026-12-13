@@ -25,9 +25,9 @@ Não existe duração padrão deliberada: o chamador precisa definir o horizonte
 
 A função reutiliza `select_clock_time_window` e opera sobre:
 
-[
+\[
 (t-\Delta t,\ t]
-]
+\]
 
 O instante corrente é incluído; o limite esquerdo é exclusivo. O período integral precisa estar disponível desde a abertura do segmento contínuo mais recente. A função não atravessa segmentos, leilões, pausas, sessões, calendários, símbolos ou contratos. Correções e cancelamentos são rejeitados até reconciliação. Timestamps iguais exigem sequência estritamente crescente.
 
@@ -37,44 +37,44 @@ O Canal R também rejeita mistura de `source_id` dentro da janela selecionada.
 
 Para preços positivos observados em ordem cronológica (p_0,\ldots,p_n), os retornos logarítmicos são:
 
-[
+\[
 r_i=\ln\left(\frac{p_i}{p_{i-1}}\right),\quad i=1,\ldots,n
-]
+\]
 
 As semivariâncias são momentos parciais de segunda ordem com limiar zero, divididos pelo número total de retornos:
 
-[
+\[
 SV^- = \frac{1}{n}\sum_{i=1}^{n}\min(r_i,0)^2
 \qquad
 SV^+ = \frac{1}{n}\sum_{i=1}^{n}\max(r_i,0)^2
-]
+\]
 
 As semideviações são as raízes quadradas:
 
-[
+\[
 SD^- = \sqrt{SV^-},\qquad SD^+ = \sqrt{SV^+}
-]
+\]
 
 A participação negativa na semivariância total é:
 
-[
+\[
 S^- = \frac{SV^-}{SV^-+SV^+}
-]
+\]
 
 Se ambos os lados forem zero, (S^-) é `None`, pois a razão é indefinida. O denominador das semivariâncias é sempre o total de retornos, não apenas a quantidade de retornos negativos ou positivos.
 
 O drawdown máximo intrajanela usa o pico móvel observado dentro da própria janela:
 
-[
+\[
 MDD = \max_i\left(\frac{H_i-p_i}{H_i}\right),
 \qquad H_i=\max_{0\leq j\leq i}p_j
-]
+\]
 
 Também é reportado o maior módulo de retorno logarítmico individual:
 
-[
+\[
 R_{max}=\max_i |r_i|
-]
+\]
 
 ## 4. Campos de saída
 
