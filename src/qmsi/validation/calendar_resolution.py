@@ -13,6 +13,11 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from qmsi.market_calendar import TradingCalendar
+from qmsi.calendar_artifact_registry import (
+    CalendarArtifactRegistry,
+    CalendarArtifactVersion,
+)
+from typing import Mapping
 from qmsi.schedule_registry import ScheduleRegistry, ScheduleVersion
 
 
@@ -30,6 +35,7 @@ class ResolvedTradingCalendar:
     schedule: ScheduleVersion
     calendar: TradingCalendar
     valid_timestamp: datetime | None = None
+    artifact: CalendarArtifactVersion | None = None
 
     def __post_init__(self) -> None:
         for name in ("decision_timestamp", "valid_timestamp"):
@@ -42,6 +48,17 @@ class ResolvedTradingCalendar:
             raise TypeError("schedule must be a ScheduleVersion")
         if not isinstance(self.calendar, TradingCalendar):
             raise TypeError("calendar must be a TradingCalendar")
+        if self.artifact is not None:
+            if not isinstance(self.artifact, CalendarArtifactVersion):
+                raise TypeError("artifact must be a CalendarArtifactVersion")
+            if self.artifact.calendar != self.calendar:
+                raise ValueError("resolved calendar must equal the selected immutable artifact")
+            if self.artifact.schedule_id != self.schedule.schedule_id:
+                raise ValueError("calendar artifact schedule_id does not match schedule")
+            if not self.artifact.valid_on(self.trading_date):
+                raise ValueError("calendar artifact is not valid for trading_date")
+            if not self.artifact.known_on(self.knowledge_cutoff):
+                raise ValueError("calendar artifact was not known at knowledge_cutoff")
         valid_instant = self.valid_timestamp or self.decision_timestamp
         zone = ZoneInfo(self.schedule.timezone_name)
         valid_date = valid_instant.astimezone(zone).date()
@@ -81,7 +98,7 @@ class ResolvedTradingCalendar:
 
 def resolve_calendar_for_timestamp(
     registry: ScheduleRegistry,
-    calendars_by_schedule_id: dict[str, TradingCalendar],
+    calendars_by_schedule_id: Mapping[str, TradingCalendar] | CalendarArtifactRegistry,
     *,
     instrument: str,
     valid_timestamp: datetime,
@@ -96,8 +113,8 @@ def resolve_calendar_for_timestamp(
     """
     if not isinstance(registry, ScheduleRegistry):
         raise TypeError("registry must be a ScheduleRegistry")
-    if not isinstance(calendars_by_schedule_id, dict):
-        raise TypeError("calendars_by_schedule_id must be a dict")
+    if not isinstance(calendars_by_schedule_id, (dict, CalendarArtifactRegistry)):
+        raise TypeError("calendars_by_schedule_id must be a mapping or CalendarArtifactRegistry")
     if not isinstance(instrument, str) or not instrument.strip():
         raise ValueError("instrument must be a non-empty string")
     for name, value in (
@@ -137,13 +154,27 @@ def resolve_calendar_for_timestamp(
             f"known by {knowledge_cutoff.isoformat()}"
         ) from exc
 
-    calendar = calendars_by_schedule_id.get(schedule.schedule_id)
-    if calendar is None:
-        raise CalendarResolutionError(
-            f"no TradingCalendar supplied for schedule_id={schedule.schedule_id!r}"
-        )
-    if not isinstance(calendar, TradingCalendar):
-        raise TypeError("calendar mapping values must be TradingCalendar instances")
+    artifact = None
+    if isinstance(calendars_by_schedule_id, CalendarArtifactRegistry):
+        try:
+            artifact = calendars_by_schedule_id.resolve(
+                schedule.schedule_id, trading_date, knowledge_cutoff
+            )
+        except LookupError as exc:
+            raise CalendarResolutionError(
+                f"no calendar artifact for schedule_id={schedule.schedule_id!r}, "
+                f"valid_date={trading_date.isoformat()}, "
+                f"known_as_of={knowledge_cutoff.isoformat()}"
+            ) from exc
+        calendar = artifact.calendar
+    else:
+        calendar = calendars_by_schedule_id.get(schedule.schedule_id)
+        if calendar is None:
+            raise CalendarResolutionError(
+                f"no TradingCalendar supplied for schedule_id={schedule.schedule_id!r}"
+            )
+        if not isinstance(calendar, TradingCalendar):
+            raise TypeError("calendar mapping values must be TradingCalendar instances")
     if calendar.timezone_name != schedule.timezone_name:
         raise CalendarResolutionError("calendar timezone does not match schedule timezone")
 
@@ -182,6 +213,7 @@ def resolve_calendar_for_timestamp(
         schedule=schedule,
         calendar=calendar,
         valid_timestamp=valid_timestamp,
+        artifact=artifact,
     )
 
 
