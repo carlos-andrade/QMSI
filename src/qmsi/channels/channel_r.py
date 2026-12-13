@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Sequence
 
 from qmsi.channels.windows import select_clock_time_window
@@ -23,8 +23,8 @@ class RiskFeatures:
     source_id: str
     session_id: str
     calendar_version: str
-    start_timestamp: object
-    end_timestamp: object
+    start_timestamp: datetime
+    end_timestamp: datetime
     requested_duration_seconds: float
     event_count: int
     log_return_count: int
@@ -77,11 +77,8 @@ def calculate_scoped_risk_features(
     if not returns:
         raise ValueError("risk calculation requires at least one price return")
 
-    downside_squares = [min(value, 0.0) ** 2 for value in returns]
-    upside_squares = [max(value, 0.0) ** 2 for value in returns]
-    denominator = len(returns)
-    downside = math.fsum(downside_squares) / denominator
-    upside = math.fsum(upside_squares) / denominator
+    downside = math.fsum(min(value, 0.0) ** 2 for value in returns) / len(returns)
+    upside = math.fsum(max(value, 0.0) ** 2 for value in returns) / len(returns)
     total_semivariance = downside + upside
     downside_share = (
         downside / total_semivariance if total_semivariance > 0 else None
@@ -90,10 +87,10 @@ def calculate_scoped_risk_features(
     running_peak = prices[0]
     maximum_drawdown = 0.0
     for price in prices[1:]:
-        if price > running_peak:
-            running_peak = price
-        drawdown = (running_peak - price) / running_peak
-        maximum_drawdown = max(maximum_drawdown, drawdown)
+        running_peak = max(running_peak, price)
+        maximum_drawdown = max(
+            maximum_drawdown, (running_peak - price) / running_peak
+        )
 
     return RiskFeatures(
         symbol=latest.event.symbol,
@@ -105,7 +102,7 @@ def calculate_scoped_risk_features(
         end_timestamp=selection.end_timestamp,
         requested_duration_seconds=selection.requested_duration_seconds,
         event_count=selection.event_count,
-        log_return_count=denominator,
+        log_return_count=len(returns),
         downside_semivariance=downside,
         upside_semivariance=upside,
         downside_semideviation=math.sqrt(downside),
