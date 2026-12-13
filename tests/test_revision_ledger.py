@@ -99,9 +99,8 @@ def test_revision_cannot_be_known_before_original_receipt():
 
 def test_replacement_must_preserve_trade_identity():
     wrong = trade("105", received=5, trade_id="OTHER")
-    correction = revision("R1", RevisionAction.REPLACE, replacement=wrong)
     with pytest.raises(ValueError, match="replacement trade_id"):
-        resolve_trades_as_of((trade(),), (correction,), T0 + timedelta(seconds=9))
+        revision("R1", RevisionAction.REPLACE, replacement=wrong)
 
 
 def test_revision_is_not_applied_before_its_knowledge_timestamp():
