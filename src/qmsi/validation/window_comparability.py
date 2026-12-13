@@ -75,6 +75,7 @@ def compare_snapshot_windows(
             left.event_membership_sha256 is not None
             and right.event_membership_sha256 is not None
             and left.event_identity_basis == right.event_identity_basis
+            and left.event_identity_basis in {"TRADE_ID", "RAW_PAYLOAD_REFERENCE"}
         ):
             membership_relation = (
                 "MATCH" if left.event_membership_sha256 == right.event_membership_sha256
