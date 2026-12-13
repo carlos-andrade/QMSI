@@ -7,6 +7,8 @@ reconstruct a calculation's input window from feature values alone.
 from __future__ import annotations
 
 from dataclasses import fields, is_dataclass
+import hashlib
+import json
 from datetime import datetime
 from typing import Mapping, Sequence
 
@@ -169,6 +171,40 @@ def adapt_channel_observation(
         aggressor_methods = ()
 
     calendar_version = getattr(features, "calendar_version", first.calendar_version)
+
+    # Use one homogeneous, source-stable identity basis. Never synthesize IDs
+    # from price/time/quantity when the source provides no event identifier.
+    if all(item.event.trade_id is not None for item in events):
+        identity_basis = "TRADE_ID"
+        identifiers = [item.event.trade_id for item in events]
+    elif all(item.event.sequence_number is not None for item in events):
+        identity_basis = "SEQUENCE_NUMBER"
+        identifiers = [item.event.sequence_number for item in events]
+    elif all(item.event.raw_payload_reference is not None for item in events):
+        identity_basis = "RAW_PAYLOAD_REFERENCE"
+        identifiers = [item.event.raw_payload_reference for item in events]
+    else:
+        identity_basis = None
+        identifiers = None
+
+    membership_sha256 = None
+    if identifiers is not None and len(set(identifiers)) == len(identifiers):
+        canonical_membership = {
+            "source_id": identity[0],
+            "symbol": identity[1],
+            "contract": identity[2],
+            "session_id": identity[3],
+            "calendar_version": identity[4],
+            "identity_basis": identity_basis,
+            "ordered_identifiers": identifiers,
+        }
+        encoded = json.dumps(
+            canonical_membership, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        membership_sha256 = hashlib.sha256(encoded).hexdigest()
+    else:
+        identity_basis = None
+
     return ChannelObservation(
         channel_id=channel_id,
         status=ObservationStatus.AVAILABLE,
@@ -190,4 +226,6 @@ def adapt_channel_observation(
         feature_version=feature_version,
         aggressor_methods=aggressor_methods,
         completeness_evidence_ref=completeness_evidence_ref,
+        event_membership_sha256=membership_sha256,
+        event_identity_basis=identity_basis,
     )
