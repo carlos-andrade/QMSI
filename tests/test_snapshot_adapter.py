@@ -23,6 +23,7 @@ class SyntheticFeatures:
     session_id: str
     calendar_version: str
     start_timestamp: datetime
+    first_observed_timestamp: datetime
     end_timestamp: datetime
     event_count: int
     trade_count: int
@@ -67,6 +68,7 @@ def features(channel, events):
         session_id="S-20261212",
         calendar_version="synthetic-calendar-v1",
         start_timestamp=continuous[0].event.event_timestamp,
+        first_observed_timestamp=continuous[0].event.event_timestamp,
         end_timestamp=latest.event.event_timestamp,
         event_count=len(events),
         trade_count=len(events),
