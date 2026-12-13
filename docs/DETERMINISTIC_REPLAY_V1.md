@@ -17,7 +17,7 @@ O módulo é infraestrutura temporal. Não calcula features, estados de mercado,
 
 O evento torna-se visível quando `event_timestamp <= decision_timestamp`.
 
-Interpretação: replay orientado ao instante atribuído à execução pela fonte. Não prova que o sistema operacional já havia recebido o negócio naquele instante. Sem receive_timestamp, este modo é apenas uma reconstrução por event-time.
+Interpretação: replay orientado ao instante atribuído à execução pela fonte. Não prova que o sistema operacional já havia recebido o negócio naquele instante. Mesmo quando receive_timestamp está presente no payload histórico, consumidores de EVENT_TIME não podem usar esse campo como informação disponível na decisão; o payload original permanece intacto para auditoria. `represents_operational_availability` retorna False neste modo.
 
 Regras:
 - eventos de entrada devem estar ordenados por event_timestamp;
@@ -58,7 +58,7 @@ O frame informa:
 - `max_event_timestamp_seen`: maior event_timestamp recebido até a decisão;
 - `max_receive_timestamp_seen`: maior receive_timestamp observado até a decisão.
 
-Esse contador é diagnóstico de ordenação temporal. Não identifica sozinho perda de feed, atraso de rede, correção de bolsa ou erro de relógio. Não é uma medida de latência completa.
+Esse contador é diagnóstico de ordenação temporal. Não identifica sozinho perda de feed, atraso de rede, correção de bolsa ou erro de relógio. Não é uma medida de latência completa. `represents_operational_availability` é True apenas no modo RECEIVE_TIME.
 
 ## 5. Integridade e limites
 
