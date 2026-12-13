@@ -14,7 +14,8 @@ CLOSE = OPEN + timedelta(hours=9)
 
 
 def scoped_event(seconds, price, quantity, *, sequence=None, session="S1",
-                 contract="WINZ26", status=CalendarStatus.CONTINUOUS,\n                 source="synthetic-volume-test"):
+                 contract="WINZ26", status=CalendarStatus.CONTINUOUS,
+                 source="synthetic-volume-test"):
     event = TickEvent(
         event_timestamp=OPEN + timedelta(seconds=seconds),
         symbol="WIN",
