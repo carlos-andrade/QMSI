@@ -221,3 +221,22 @@ O teste `test_snapshot_model_rejects_identity_mutation_after_build` cobre essa p
 **CI confirmado:** execução 220, commit `d364b2e`, resultado `success`; **251 passed in 0.94s**. A execução abrange a implementação do adaptador, a integração sintética P/F/V/L/R e a validação do modelo de snapshot.
 
 A aprovação cobre testes automatizados com fixtures sintéticas. Não cobre dados WIN reais, integridade de feed, disponibilidade operacional, calibração probabilística ou vantagem financeira.
+
+
+## 13. Gate de integridade pré-cálculo — 2026-12-13
+
+Foi criado `src/qmsi/validation/event_integrity.py` para auditar streams de eventos escopados antes do cálculo dos canais. O relatório registra:
+- identidade de fonte, símbolo, contrato, sessão e calendário;
+- ordem cronológica e ordenação de sequência em timestamps iguais;
+- IDs de negócios duplicados e quantidade de IDs ausentes;
+- eventos TRADE, CORRECTION e CANCEL;
+- presença e cobertura de receive_timestamp;
+- causalidade em relação a decision_timestamp;
+- atribuição a sessão e segmento;
+- política explícita para aceitar AUCTION ou exigir um único segmento CONTINUOUS.
+
+Correções e cancelamentos são rejeitados como não reconciliados. A função não altera os eventos nem tenta adivinhar como aplicar a correção: isso exige uma política de reconciliação específica da fonte.
+
+**Limite deliberado:** não sinalizamos lacunas numéricas de `sequence_number` como perda de negócios. Ainda não foi demonstrado que a sequência fornecida por uma fonte específica seja global, contínua e sem saltos legítimos. A ausência de lacunas só poderá ser avaliada depois de documentar essa semântica por fonte.
+
+O validador não prova completude do feed. Ele detecta inconsistências observáveis nos eventos recebidos. Os testes em `tests/test_event_integrity.py` são sintéticos e verificam essas regras sem representar a semântica de um feed B3 real.
