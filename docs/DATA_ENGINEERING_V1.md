@@ -376,3 +376,7 @@ A especificação e as limitações estão em `docs/DETERMINISTIC_REPLAY_V1.md`.
 ### 18.1 Proteção de metadados temporais
 
 O frame expõe `represents_operational_availability`: True somente em RECEIVE_TIME. Em EVENT_TIME, `max_receive_timestamp_seen` não expõe timestamps de recepção posteriores à decisão. O payload canônico original permanece imutável; por isso, consumidores de EVENT_TIME não podem consultar `receive_timestamp` do evento como feature disponível na decisão. Para backtests operacionais, usar RECEIVE_TIME e exigir timestamps de recepção confiáveis.
+
+### 18.2 Verificação automatizada
+
+A GitHub Actions run 246 (`49130451816`), associada ao commit de testes `3bc8afe`, concluiu com sucesso: 278 testes aprovados em 1,04 s. A execução inclui a suíte do replay e os testes existentes. O resultado não é validação com dados reais.
