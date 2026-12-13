@@ -16,8 +16,10 @@ from qmsi.market_calendar import TradingCalendar
 from qmsi.schedule_registry import ScheduleRegistry
 from qmsi.session import SessionScopedTickEvent, scope_tick_events_with_calendar
 from qmsi.validation.calendar_resolution import (
+    CalendarResolutionError,
     ResolvedTradingCalendar,
     resolve_calendar_for_decision,
+    resolve_calendar_for_timestamp,
 )
 from qmsi.validation.replay import ReplayClock, ReplayFrame
 from qmsi.validation.replay_calendar import ReplayCalendarFrame
@@ -38,6 +40,7 @@ class PointInTimeReplayCalendarFrame:
     resolved_calendar: ResolvedTradingCalendar
     newly_scoped_events: tuple[SessionScopedTickEvent, ...]
     visible_scoped_events: tuple[SessionScopedTickEvent, ...]
+    visible_event_resolutions: tuple[ResolvedTradingCalendar, ...]
 
     def __post_init__(self) -> None:
         if self.replay_frame.clock is not ReplayClock.RECEIVE_TIME:
@@ -54,6 +57,10 @@ class PointInTimeReplayCalendarFrame:
             raise ValueError("newly scoped events must preserve receive order")
         if len(self.visible_scoped_events) != self.replay_frame.available_event_count:
             raise ValueError("visible scoped prefix must match cumulative replay count")
+        if len(self.visible_event_resolutions) != len(self.visible_scoped_events):
+            raise ValueError("each visible event must have one point-in-time calendar resolution")
+        if self.resolved_calendar.valid_timestamp != self.decision_timestamp:
+            raise ValueError("decision calendar valid-time instant must equal decision timestamp")
         if self.newly_scoped_events:
             suffix = self.visible_scoped_events[-len(self.newly_scoped_events):]
             if tuple(item.event for item in suffix) != (
@@ -63,7 +70,9 @@ class PointInTimeReplayCalendarFrame:
             if suffix != self.newly_scoped_events:
                 raise ValueError("incremental scopes must match the visible prefix scopes")
         previous_receive: datetime | None = None
-        for item in self.visible_scoped_events:
+        for item, resolution in zip(
+            self.visible_scoped_events, self.visible_event_resolutions
+        ):
             if item.event.receive_timestamp is None:
                 raise ValueError("visible event lacks receive_timestamp")
             if item.event.receive_timestamp > self.decision_timestamp:
@@ -73,18 +82,15 @@ class PointInTimeReplayCalendarFrame:
             if previous_receive is not None and item.event.receive_timestamp < previous_receive:
                 raise ValueError("visible prefix must preserve receive-time order")
             previous_receive = item.event.receive_timestamp
-        expected_visible = scope_tick_events_with_calendar(
-            tuple(item.event for item in self.visible_scoped_events),
-            self.resolved_calendar.calendar,
-        )
-        if expected_visible != self.visible_scoped_events:
-            raise ValueError("visible event scopes do not match resolved calendar")
-        expected_new = scope_tick_events_with_calendar(
-            self.replay_frame.newly_available_events,
-            self.resolved_calendar.calendar,
-        )
-        if expected_new != self.newly_scoped_events:
-            raise ValueError("incremental event scopes do not match resolved calendar")
+            if resolution.decision_timestamp != self.decision_timestamp:
+                raise ValueError("event calendar must use this frame's knowledge time")
+            if resolution.valid_timestamp != item.event.event_timestamp:
+                raise ValueError("event calendar valid time must equal event_timestamp")
+            expected = scope_tick_events_with_calendar(
+                (item.event,), resolution.calendar
+            )[0]
+            if expected != item:
+                raise ValueError("visible event scope does not match its bitemporal calendar")
 
 
 def scope_point_in_time_replay(
@@ -144,11 +150,23 @@ def scope_point_in_time_replay(
             decision_timestamp=decision,
         )
         calendar = resolved.calendar
-        newly_scoped = scope_tick_events_with_calendar(
-            frame.newly_available_events, calendar
+        visible_resolutions = tuple(
+            resolve_calendar_for_timestamp(
+                registry,
+                dict(calendars_by_schedule_id),
+                instrument=instrument,
+                valid_timestamp=event.event_timestamp,
+                knowledge_as_of_timestamp=decision,
+            )
+            for event in raw_arrival_ledger
         )
-        visible_scoped = scope_tick_events_with_calendar(
-            tuple(raw_arrival_ledger), calendar
+        visible_scoped = tuple(
+            scope_tick_events_with_calendar((event,), event_resolution.calendar)[0]
+            for event, event_resolution in zip(raw_arrival_ledger, visible_resolutions)
+        )
+        newly_count = len(frame.newly_available_events)
+        newly_scoped = (
+            visible_scoped[-newly_count:] if newly_count else ()
         )
         output.append(PointInTimeReplayCalendarFrame(
             decision_timestamp=decision,
@@ -156,6 +174,7 @@ def scope_point_in_time_replay(
             resolved_calendar=resolved,
             newly_scoped_events=newly_scoped,
             visible_scoped_events=visible_scoped,
+            visible_event_resolutions=visible_resolutions,
         ))
 
     return tuple(output)
@@ -212,7 +231,14 @@ def build_snapshots_from_point_in_time_replay(
     for frame in frames:
         if not isinstance(frame, PointInTimeReplayCalendarFrame):
             raise TypeError("frames must contain PointInTimeReplayCalendarFrame instances")
-        visible_events = tuple(item.event for item in frame.visible_scoped_events)
+        decision_calendar = frame.resolved_calendar.calendar
+        decision_match = decision_calendar.classify(frame.decision_timestamp)
+        session_events = tuple(
+            item for item in frame.visible_scoped_events
+            if item.session_id == decision_match.session_id
+            and item.calendar_version == decision_calendar.calendar_version
+        )
+        visible_events = tuple(item.event for item in session_events)
         prefix = ReplayFrame(
             decision_timestamp=frame.decision_timestamp,
             clock=ReplayClock.RECEIVE_TIME,
@@ -225,11 +251,11 @@ def build_snapshots_from_point_in_time_replay(
         calendar_frame = ReplayCalendarFrame(
             decision_timestamp=frame.decision_timestamp,
             replay_frame=prefix,
-            newly_scoped_events=frame.visible_scoped_events,
+            newly_scoped_events=session_events,
         )
         result = build_snapshots_from_replay(
             (calendar_frame,),
-            frame.resolved_calendar.calendar,
+            decision_calendar,
             parameters,
             completeness_attestations=completeness_attestations,
         )[0]
@@ -239,5 +265,14 @@ def build_snapshots_from_point_in_time_replay(
                 calendar_provenance=_calendar_provenance(frame.resolved_calendar),
             )
             result = replace(result, snapshot=snapshot)
+        quarantined_count = sum(
+            item.session_id is None
+            or item.segment_status not in {
+                __import__("qmsi.market_calendar", fromlist=["CalendarStatus"]).CalendarStatus.CONTINUOUS,
+                __import__("qmsi.market_calendar", fromlist=["CalendarStatus"]).CalendarStatus.AUCTION,
+            }
+            for item in frame.visible_scoped_events
+        )
+        result = replace(result, quarantined_event_count=quarantined_count)
         results.append(result)
     return tuple(results)
