@@ -167,10 +167,21 @@ def test_empty_stream_and_empty_decisions_returns_empty_tuple():
     assert replay_at_decisions((), (), clock=ReplayClock.EVENT_TIME) == ()
 
 
-def test_frame_exposes_max_receive_time_only_when_present():
+def test_receive_time_metadata_is_not_exposed_before_it_is_observed():
     frame, = replay_at_decisions(
-        (event(1, receive_seconds=2),),
+        (event(1, receive_seconds=3),),
         (T0 + timedelta(seconds=2),),
         clock=ReplayClock.EVENT_TIME,
     )
+    assert frame.max_receive_timestamp_seen is None
+    assert frame.represents_operational_availability is False
+
+
+def test_receive_time_frame_represents_operational_availability():
+    frame, = replay_at_decisions(
+        (event(1, receive_seconds=2),),
+        (T0 + timedelta(seconds=2),),
+        clock=ReplayClock.RECEIVE_TIME,
+    )
     assert frame.max_receive_timestamp_seen == T0 + timedelta(seconds=2)
+    assert frame.represents_operational_availability is True
