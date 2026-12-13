@@ -178,7 +178,7 @@ def adapt_channel_observation(
         identity_basis = "TRADE_ID"
         identifiers = [item.event.trade_id for item in events]
     elif all(item.event.sequence_number is not None for item in events):
-        identity_basis = "SEQUENCE_NUMBER"
+        identity_basis = "SEQUENCE_NUMBER_UNVERIFIED_SCOPE"
         identifiers = [item.event.sequence_number for item in events]
     elif all(item.event.raw_payload_reference is not None for item in events):
         identity_basis = "RAW_PAYLOAD_REFERENCE"
