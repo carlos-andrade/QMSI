@@ -66,7 +66,7 @@ def calendar(schedule_id, trading_day=date(2026, 6, 15)):
     return TradingCalendar(
         market="B3_DERIVATIVES",
         timezone_name=TZ,
-        calendar_version=schedule_id,
+        calendar_version=f"CALENDAR-ARTIFACT-{schedule_id}",
         source="B3",
         source_reference=SOURCE,
         sessions=(session,),
@@ -86,7 +86,7 @@ def test_resolves_calendar_using_prior_exchange_local_knowledge_date():
     assert result.schedule.schedule_id == "S1"
     assert result.trading_date == date(2026, 6, 15)
     assert result.knowledge_cutoff == date(2026, 6, 14)
-    assert result.calendar.calendar_version == "S1"
+    assert result.calendar.calendar_version == "CALENDAR-ARTIFACT-S1"
 
 
 def test_same_day_publication_is_not_assumed_available_intraday():
