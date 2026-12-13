@@ -11,7 +11,7 @@ from decimal import Decimal
 from datetime import datetime
 from typing import Sequence
 
-from qmsi.tick_contract import TickEvent
+from qmsi.tick_contract import EventAction, TickEvent
 from qmsi.session import SessionScopedTickEvent
 from qmsi.market_calendar import CalendarStatus
 
@@ -22,6 +22,7 @@ class PriceFeatures:
 
     symbol: str
     contract: str
+    source_id: str
     session_id: str
     start_timestamp: datetime
     end_timestamp: datetime
@@ -71,11 +72,16 @@ def calculate_price_features(
         raise TypeError("events must contain TickEvent instances")
     first = window[0]
     symbol, contract = first.symbol, first.contract
+    source_id = first.source_id
     ties_without_sequence = 0
     previous = None
     for event in window:
+        if event.event_action is not EventAction.TRADE:
+            raise ValueError("price channel P accepts executed TRADE events only")
         if event.symbol != symbol or event.contract != contract:
             raise ValueError("a price window cannot mix symbols or contracts")
+        if event.source_id != source_id:
+            raise ValueError("a price window cannot mix data sources")
         if previous is not None:
             if event.event_timestamp < previous.event_timestamp:
                 raise ValueError("events must be ordered by event_timestamp")
@@ -117,6 +123,7 @@ def calculate_price_features(
     return PriceFeatures(
         symbol=symbol,
         contract=contract,
+        source_id=source_id,
         session_id=session_id,
         start_timestamp=window[0].event_timestamp,
         end_timestamp=window[-1].event_timestamp,
@@ -155,11 +162,11 @@ def calculate_scoped_price_features(
     if any(item.session_id is None or item.calendar_version is None for item in window):
         raise ValueError("unassigned tick event; quarantine before calculating P")
     if any(
-        item.segment_status is not None
-        and item.segment_status is not CalendarStatus.CONTINUOUS
+        item.segment_status is not CalendarStatus.CONTINUOUS
+        or not item.segment_id
         for item in window
     ):
-        raise ValueError("price channel P accepts CONTINUOUS segment events only")
+        raise ValueError("price channel P requires CONTINUOUS segment events with segment_id")
 
     segment_ids = {item.segment_id for item in window}
     segment_statuses = {item.segment_status for item in window}
