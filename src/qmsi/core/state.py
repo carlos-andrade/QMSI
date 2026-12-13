@@ -39,10 +39,20 @@ def normalize_state(
 
     alpha = _finite_complex(amplitudes[0], "alpha")
     beta = _finite_complex(amplitudes[1], "beta")
-    norm = math.sqrt(abs(alpha) ** 2 + abs(beta) ** 2)
-    if norm <= zero_tolerance:
+    scale = max(abs(alpha), abs(beta))
+    if scale == 0.0:
         raise ValueError("cannot normalize a zero or numerically null vector")
-    return (alpha / norm, beta / norm)
+
+    # Scale before computing the norm: finite components can still overflow
+    # when squared, and direct norm multiplication can overflow as well.
+    scaled_alpha = alpha / scale
+    scaled_beta = beta / scale
+    scaled_norm = math.hypot(abs(scaled_alpha), abs(scaled_beta))
+    # Compare scale * scaled_norm with zero_tolerance without multiplying.
+    if scale <= zero_tolerance / scaled_norm:
+        raise ValueError("cannot normalize a zero or numerically null vector")
+
+    return (scaled_alpha / scaled_norm, scaled_beta / scaled_norm)
 
 
 def validate_state(
