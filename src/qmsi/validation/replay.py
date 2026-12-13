@@ -7,7 +7,7 @@ does not reconcile corrections/cancellations or assign market sessions.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from enum import StrEnum
 from typing import Sequence
 
@@ -78,8 +78,9 @@ def replay_at_decisions(
 
     Events with availability time <= decision_timestamp are visible.
     Decision timestamps must be nondecreasing UTC instants. The returned
-    available_events are cumulative prefixes; newly_available_events contain
-    only events that became visible since the preceding decision.
+    Frames carry only newly_available_events plus a cumulative count. This
+    avoids copying the full historical prefix at every decision; consumers
+    maintain their own state by appending each frame's incremental events.
     """
     if not isinstance(clock, ReplayClock):
         raise TypeError("clock must be a ReplayClock value")
@@ -110,7 +111,6 @@ def replay_at_decisions(
 
     identity = (stream[0].source_id, stream[0].symbol, stream[0].contract)
     previous_availability: datetime | None = None
-    previous_event_timestamp: datetime | None = None
     previous_sequence: int | None = None
 
     for index, event in enumerate(stream):
@@ -142,7 +142,6 @@ def replay_at_decisions(
                 )
 
         previous_availability = available_at
-        previous_event_timestamp = event.event_timestamp
         previous_sequence = event.sequence_number
 
     for decision in decisions:
