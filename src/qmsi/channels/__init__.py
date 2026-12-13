@@ -20,6 +20,7 @@ from qmsi.channels.windows import (
 from qmsi.channels.channel_f import FlowFeatures, calculate_scoped_flow_features
 from qmsi.channels.channel_v import VolumeFeatures, calculate_scoped_volume_features
 from qmsi.channels.channel_l import LocationFeatures, calculate_scoped_location_features
+from qmsi.channels.channel_r import RiskFeatures, calculate_scoped_risk_features
 from qmsi.channels.channel_p import (
     PriceFeatures,
     calculate_price_features,
@@ -29,6 +30,8 @@ from qmsi.channels.channel_p import (
 __all__ = [
     "LocationFeatures",
     "calculate_scoped_location_features",
+    "RiskFeatures",
+    "calculate_scoped_risk_features",
     "VolumeFeatures",
     "calculate_scoped_volume_features",
     "FlowFeatures",
