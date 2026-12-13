@@ -190,5 +190,5 @@ def snapshots_to_frame(
         if require_receive_time and not item.availability_verified:
             raise ValueError("strict replay requires receive_timestamp for every available channel")
         rows.append(item.to_feature_row())
-    frame = pd.DataFrame(rows, index=pd.DatetimeIndex(timestamps, tz="UTC"))
+    frame = pd.DataFrame(rows, index=pd.DatetimeIndex(timestamps).tz_convert("UTC"))
     return frame.sort_index(axis=1)
