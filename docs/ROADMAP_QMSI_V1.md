@@ -24,7 +24,7 @@ O repositório **B3** adquire, preserva, faz parsing, reconcilia, licencia, audi
 | 2 | Auditoria empírica P/F/V/L/R, cobertura, dependência e contribuição incremental | Auditorias estruturais e fingerprint de membership implementados; contrato da fonte e dados reais pendentes |
 | 3 | Feature Registry, normalização, missingness e baseline clássico | Registry/Transformer, catálogo, auditoria de qualidade, dependência registry-aware e auditoria temporal implementados; baseline pendente |
 | 4 | Dimensão do espaço, amplitudes, fase, interferência, coerência e observáveis | Pesquisa/especificação pendente |
-| 5 | Rótulos de estados e previsão probabilística calibrada | Protocolo temporal V1 especificado como candidato; implementação do rotulador, configuração e validação empírica pendentes |
+| 5 | Rótulos de estados e previsão probabilística calibrada | Protocolo temporal V1 especificado; extrator de janelas futuras por relógio/contagem implementado e testes sintéticos adicionados; CI e classificador dos seis estados pendentes |
 | 6 | Walk-forward, OOS, ablação, robustez e validação financeira | Pendente |
 | 7 | API/runtime, observabilidade e integração opcional Profit/NTSL | Não iniciada |
 
@@ -49,7 +49,7 @@ Avaliar C² versus dimensão maior; cinco canais não cabem sem compressão just
 **Gate:** invariantes matemáticos e contribuição incremental demonstrados.
 
 ### FASE 5 — Estados e probabilidades
-O protocolo candidato está documentado em [STATE_LABELING_PROTOCOL_V1.md](STATE_LABELING_PROTOCOL_V1.md). Ele separa features conhecidas em t dos rótulos construídos em (t,t+H], permite horizontes por relógio ou contagem de negócios sem misturá-los, define critérios candidatos para continuidade, desaceleração, absorção, exaustão, transição e reversão, preserva sobreposição/ambiguidade e estabelece censura, revisão e controles de leakage. Não fixa limiares numéricos sem evidência. Próximos passos: revisar e congelar parâmetros de um experimento pré-registrado; implementar construtor de rótulos com testes temporais; auditar prevalência e cobertura em dados reais; depois calibrar probabilidades.
+O protocolo candidato está documentado em [STATE_LABELING_PROTOCOL_V1.md](STATE_LABELING_PROTOCOL_V1.md). O extrator de janelas futuras está implementado em [label_windows.py](../src/qmsi/validation/label_windows.py), com contrato em [FUTURE_LABEL_WINDOW_BUILDER_V1.md](FUTURE_LABEL_WINDOW_BUILDER_V1.md) e testes sintéticos em [test_label_windows.py](../tests/test_label_windows.py). Ele separa horizontes CLOCK_TIME e TRADE_COUNT, exclui o instante t, exige atestação externa de cobertura para horizonte de relógio e censura a janela ao cruzar sessão. A CI do commit mais recente ainda deve ser confirmada. O módulo não classifica os seis estados nem fixa limiares. Próximos passos: concluir CI; definir configuração experimental versionada; revisar e congelar critérios; implementar rótulos por estado; auditar prevalência/cobertura em dados reais; depois calibrar probabilidades.
 
 **Gate:** rótulos predefinidos e reproduzíveis, testes de cronologia/leakage aprovados, calibração OOS e comparação com baseline.
 
@@ -69,7 +69,7 @@ H1 interferência agrega informação; H2 coerência relaciona-se a persistênci
 
 Se o método quantum-inspired não superar baselines clássicos sob comparação justa, simplificar ou remover a complexidade. Fixtures sintéticas não substituem dados reais. Não declarar vantagem sem validação independente fora da amostra.
 
-**Próxima entrega QMSI:** transformar o protocolo candidato de estados em configuração experimental versionada e construtor de rótulos point-in-time, com testes de censura, revisão, sobreposição e ausência de leakage. A integração com releases reais permanece condicionada ao contrato publicado pelo repositório B3; QMSI não duplica aquisição.
+**Próxima entrega QMSI:** concluir a CI do extrator de janelas futuras; depois especificar a configuração experimental versionada e construir rótulos point-in-time por estado, com testes de censura, revisão, sobreposição e ausência de leakage. A integração com releases reais permanece condicionada ao contrato publicado pelo repositório B3; QMSI não duplica aquisição.
 
 ## Visualização conceitual do QMSI V1
 
