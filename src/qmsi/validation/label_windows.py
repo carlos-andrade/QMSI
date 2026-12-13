@@ -125,7 +125,7 @@ def build_future_label_window(
         selected = in_interval.loc[in_interval[session_column] == session_id]
         coverage_value = (session_coverage or {}).get(session_id)
         coverage = _utc(coverage_value, "session_coverage") if coverage_value is not None else None
-        if not selected.empty and not other_session.empty:
+        if not other_session.empty:
             status = LabelWindowStatus.CENSORED_SESSION
         elif coverage is None or coverage < end:
             status = LabelWindowStatus.CENSORED_COVERAGE
@@ -136,18 +136,16 @@ def build_future_label_window(
         horizon_end = end
     else:
         end = decision
-        same_session = future.loc[future[session_column] == session_id]
-        other_session = future.loc[future[session_column] != session_id]
-        selected = same_session.head(horizon.value)
-        if len(selected) < horizon.value:
-            status = (
-                LabelWindowStatus.CENSORED_SESSION
-                if not other_session.empty
-                else LabelWindowStatus.NO_FUTURE_EVENTS
-            )
+        selected = future.head(horizon.value)
+        crosses_session = (selected[session_column] != session_id).any()
+        if crosses_session:
+            status = LabelWindowStatus.CENSORED_SESSION
+        elif len(selected) < horizon.value:
+            status = LabelWindowStatus.NO_FUTURE_EVENTS
         else:
             status = LabelWindowStatus.COMPLETE
             end = selected.iloc[-1][event_timestamp_column]
+        selected = selected.loc[selected[session_column] == session_id]
         horizon_end = end
 
     out_times = tuple(selected[event_timestamp_column].tolist())
