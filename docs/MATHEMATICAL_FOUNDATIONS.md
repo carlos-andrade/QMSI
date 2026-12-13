@@ -52,3 +52,18 @@ The following are not implemented or approved by this increment:
 The implementation uses Python standard complex arithmetic and analytic 2x2 eigenvalues; it introduces no numerical linear algebra dependency. Floating-point tolerances are explicit. Tests cover normalization, global-phase invariance of the pure-state density matrix, Hermiticity, trace, positivity, purity and both entropy definitions.
 
 Passing synthetic unit tests verifies code invariants only. It does not validate tick data, market hypotheses or predictive performance.
+
+## 7. Numerical stability correction — 2026-12-13
+
+The normalization routine was changed to scale the two amplitudes by the largest absolute component before calculating the Euclidean norm. This avoids overflow from squaring large but finite components and avoids underflow for very small representable components.
+
+The zero-vector and absolute `zero_tolerance` checks are preserved without forming a potentially overflowing product. The normalized result is mathematically equivalent to the original formula within floating-point precision.
+
+Regression coverage was added in `tests/test_quantum_state_numerics.py` for:
+- components near the upper finite range of binary64;
+- large finite components whose squared magnitudes overflow;
+- very small finite components when zero tolerance is explicitly disabled;
+- rejection of the zero vector;
+- preservation of the configured absolute zero tolerance.
+
+A local isolated run of this new test module passed **6 tests**. This is not a full-suite or GitHub Actions result. The correction does not change the state-space definition, channel mapping, phase model, or predictive interpretation.
