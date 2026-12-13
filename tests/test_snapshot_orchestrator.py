@@ -195,3 +195,29 @@ def test_session_attestation_must_match_source_identity():
     )[0]
     assert result.snapshot is not None
     assert result.snapshot.observations[ChannelId.L].status is ObservationStatus.UNAVAILABLE
+
+
+
+def test_auction_events_are_excluded_from_quarantine_count():
+    calendar = make_calendar()
+    auction_time = T0 + timedelta(hours=2, minutes=1)
+    auction_event = TickEvent(
+        event_timestamp=auction_time,
+        receive_timestamp=auction_time + timedelta(seconds=1),
+        symbol="WIN",
+        contract="WINZ26",
+        price=Decimal("101"),
+        quantity=Decimal("1"),
+        source_id="synthetic-feed",
+        trade_id="AUCTION-1",
+        sequence_number=1,
+        aggressor_side=AggressorSide.UNKNOWN,
+    )
+    decision = T0 + timedelta(hours=2, minutes=6)
+    result = build_snapshots_from_replay(
+        build_frames((auction_event,), calendar, (decision,)),
+        calendar,
+        SnapshotParameters(3, timedelta(seconds=30), 3),
+    )[0]
+    assert result.snapshot is None
+    assert result.quarantined_event_count == 0
