@@ -3,10 +3,10 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from qmsi.channels.channel_p import calculate_price_features
-from qmsi.tick_contract import TickEvent
+from qmsi.tick_contract import EventAction, TickEvent
 
 
-def make_event(second, price, *, contract="WINZ26", sequence=None, timestamp=None):
+def make_event(second, price, *, contract="WINZ26", sequence=None, timestamp=None,\n               source="synthetic-test", action=EventAction.TRADE):
     instant = timestamp or (datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
                             + timedelta(seconds=second))
     return TickEvent(
@@ -15,8 +15,10 @@ def make_event(second, price, *, contract="WINZ26", sequence=None, timestamp=Non
         contract=contract,
         price=Decimal(str(price)),
         quantity=Decimal("1"),
-        source_id="synthetic-test",
+        source_id=source,
         sequence_number=sequence,
+        event_action=action,
+        reference_trade_id="T1" if action is not EventAction.TRADE else None,
     )
 
 
@@ -97,3 +99,21 @@ def test_rejects_insufficient_events():
     with pytest.raises(ValueError, match="not enough events"):
         calculate_price_features([make_event(0, 100)],
                                  session_id="S1", window_size=2)
+
+
+def test_price_channel_rejects_mixed_data_sources():
+    events = [
+        make_event(0, 100, source="feed-A"),
+        make_event(1, 101, source="feed-B"),
+    ]
+    with pytest.raises(ValueError, match="mix data sources"):
+        calculate_price_features(events, session_id="S1", window_size=2)
+
+
+def test_price_channel_rejects_corrections_until_reconciliation():
+    events = [
+        make_event(0, 100),
+        make_event(1, 101, action=EventAction.CANCEL),
+    ]
+    with pytest.raises(ValueError, match="TRADE events only"):
+        calculate_price_features(events, session_id="S1", window_size=2)
