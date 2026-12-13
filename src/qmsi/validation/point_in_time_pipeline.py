@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from typing import Mapping, Sequence
 
 from qmsi.market_calendar import CalendarStatus, TradingCalendar
+from qmsi.calendar_artifact_registry import CalendarArtifactRegistry
 from qmsi.schedule_registry import ScheduleRegistry
 from qmsi.session import SessionScopedTickEvent, scope_tick_events_with_calendar
 from qmsi.validation.calendar_resolution import (
@@ -131,7 +132,7 @@ class PointInTimeReplayCalendarFrame:
 def scope_point_in_time_replay(
     frames: Sequence[ReplayFrame],
     registry: ScheduleRegistry,
-    calendars_by_schedule_id: Mapping[str, TradingCalendar],
+    calendars_by_schedule_id: Mapping[str, TradingCalendar] | CalendarArtifactRegistry,
     *,
     instrument: str,
 ) -> tuple[PointInTimeReplayCalendarFrame, ...]:
@@ -144,12 +145,12 @@ def scope_point_in_time_replay(
     """
     if not isinstance(registry, ScheduleRegistry):
         raise TypeError("registry must be a ScheduleRegistry")
-    if not isinstance(calendars_by_schedule_id, Mapping):
-        raise TypeError("calendars_by_schedule_id must be a mapping")
+    if not isinstance(calendars_by_schedule_id, (Mapping, CalendarArtifactRegistry)):
+        raise TypeError("calendars_by_schedule_id must be a mapping or CalendarArtifactRegistry")
     if not isinstance(instrument, str) or not instrument.strip():
         raise ValueError("instrument must be a non-empty string")
 
-    calendars = dict(calendars_by_schedule_id)
+    calendars = calendars_by_schedule_id
     raw_ledger = []
     scoped_ledger: list[SessionScopedTickEvent] = []
     resolution_ledger: list[ResolvedTradingCalendar] = []
@@ -287,6 +288,11 @@ def _calendar_provenance(
             if schedule.effective_until is not None else None
         ),
         "calendar_version": calendar.calendar_version,
+        "calendar_artifact_id": resolved.artifact.artifact_id if resolved.artifact else None,
+        "calendar_artifact_sha256": resolved.artifact.content_sha256 if resolved.artifact else None,
+        "calendar_artifact_published_on": resolved.artifact.published_on.isoformat() if resolved.artifact else None,
+        "calendar_artifact_recorded_from": resolved.artifact.recorded_from.isoformat() if resolved.artifact else None,
+        "calendar_artifact_recorded_until": resolved.artifact.recorded_until.isoformat() if resolved.artifact and resolved.artifact.recorded_until else None,
         "calendar_source": calendar.source,
         "calendar_source_reference": calendar.source_reference,
         "timezone_name": schedule.timezone_name,
