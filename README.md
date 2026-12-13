@@ -47,9 +47,9 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `config/calendars/b3_win_2026_exceptions.json`: 14 datas sem sessão no segmento Listado, sessão especial incompleta de 18/02 e controles negativos de não fechamento.
 - `src/qmsi/session.py`: associação de eventos tick ao calendário tabular legado e ao novo calendário segmentado, preservando a classificação intradiária.
 - `src/qmsi/core/state.py`: vetores complexos 2D, matrizes de densidade, misturas estatísticas, pureza e entropias; sem mapeamento de mercado ou estimativa de fase.
-- `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, sem score ou previsão.
-- `src/qmsi/channels/channel_f.py`: features descritivas de agressor BUY/SELL somente quando classificadas pela fonte; quantidade UNKNOWN e cobertura são reportadas separadamente.
-- `src/qmsi/channels/channel_v.py`: contagem, quantidade total, distribuição de tamanho e concentração por negócio; não calcula volume financeiro.
+- `src/qmsi/channels/channel_p.py`: features descritivas causais do canal Price, com proveniência de fonte e rejeição de mistura de feeds, sem score ou previsão.
+- `src/qmsi/channels/channel_f.py`: features descritivas de agressor BUY/SELL somente quando classificadas pela fonte; quantidade UNKNOWN, cobertura e source_id são reportados separadamente.
+- `src/qmsi/channels/channel_v.py`: contagem, quantidade total, distribuição de tamanho, concentração por negócio e source_id; não calcula volume financeiro.
 - `src/qmsi/channels/channel_l.py`: VWAP cumulativa por sessão e localização do último negócio; exige atestado de completude do fluxo desde a abertura.
 - `src/qmsi/channels/channel_r.py`: semivariâncias direcionais, drawdown máximo e maior retorno absoluto em janela causal de tempo de relógio; não estima risco futuro.
 - `src/qmsi/validation/channel_dependence.py`: correlações de Pearson/Spearman pareadas em features numéricas sincronizadas, com cobertura e status explícitos; não calcula p-valores.
@@ -112,3 +112,6 @@ O Canal R foi implementado provisoriamente para descrever assimetria de retornos
 
 
 Foi adicionado o protocolo de dependência entre P/F/V/L/R e uma função descritiva de correlação pareada. Cada linha deve representar o mesmo instante de decisão UTC; a janela efetiva de cada canal permanece registrada porque P/F/V usam contagem de negócios, R usa tempo de relógio e L acumula desde a abertura. Não existe ainda matriz calculada sobre dados reais WIN. Correlações não demonstram independência, redundância preditiva ou causalidade.
+
+
+Os canais P/F/V/R e seus seletores estritos agora rejeitam mistura de fontes no fluxo recebido; P também bloqueia eventos de correção/cancelamento e exige segmento contínuo no caminho calendarizado. F e V expõem `source_id` em suas estruturas de saída. A validação correspondente foi adicionada aos testes.
