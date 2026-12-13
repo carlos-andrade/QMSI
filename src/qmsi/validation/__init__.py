@@ -19,6 +19,12 @@ from qmsi.validation.replay_calendar import (
     ReplayCalendarFrame,
     scope_operational_replay,
 )
+from qmsi.validation.snapshot_orchestrator import (
+    SessionCompletenessAttestation,
+    SnapshotBuildResult,
+    SnapshotParameters,
+    build_snapshots_from_replay,
+)
 from qmsi.validation.event_integrity import (
     EventIntegrityReport,
     IntegrityIssue,
@@ -46,4 +52,8 @@ __all__ = [
     "replay_at_decisions",
     "ReplayCalendarFrame",
     "scope_operational_replay",
+    "SessionCompletenessAttestation",
+    "SnapshotBuildResult",
+    "SnapshotParameters",
+    "build_snapshots_from_replay",
 ]
