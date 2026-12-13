@@ -1,0 +1,176 @@
+# QMSI — Roadmap de Engenharia V1
+
+**Mercado inicial:** WIN / Mini-Índice B3  
+**Plataforma:** Python  
+**Princípio:** matemática correta, implementação verificável, validação independente e vantagem estatística demonstrada.  
+**Estado deste roadmap:** 2026-12-13
+
+## 1. Situação atual
+
+A FASE 1 — Data Engineering está parcialmente implementada. O repositório contém contratos canônicos de eventos, calendário segmentado, Schedule Registry bitemporal, replay RECEIVE_TIME, resolução point-in-time, snapshots P/F/V/L/R, integridade pré-cálculo e agregação por contagem de negócios.
+
+O perfil visual operacional confirmado pela captura é WINZ26 60000T. O agregador genérico foi implementado com 60.000 como parâmetro de referência. A CI do commit que introduziu seus testes aprovou 319 testes em 0,79 s (run 320, ID 49138855981). A aprovação cobre fixtures sintéticas; não prova equivalência com Profit nem validação com feed real.
+
+Não há ingestão real trade-by-trade WIN autorizada e validada, nem vantagem estatística demonstrada.
+
+## 2. Roadmap por fases e gates
+
+### FASE 0 — Governança e especificação
+**Estado: substancialmente concluída; manutenção contínua.**
+
+Entregas:
+- escopo QMSI, princípios, hipóteses H1–H7 e critérios de validação;
+- contrato de evento tick e proveniência;
+- arquitetura modular e regras anti-leakage;
+- decisões registradas e documentação versionada.
+
+Gate de saída:
+- definições e interfaces revisadas;
+- nenhuma hipótese apresentada como resultado empírico.
+
+### FASE 1 — Data Engineering e cronologia point-in-time
+**Estado: parcialmente concluída; fase atual.**
+
+Implementado:
+- TickEvent canônico;
+- calendário segmentado e atribuição de sessão;
+- Schedule Registry bitemporal para grades FUT WIN cadastradas;
+- replay determinístico RECEIVE_TIME;
+- resolução bitemporal por valid time e knowledge time;
+- Snapshot Orchestrator P/F/V/L/R;
+- gate de integridade pré-cálculo;
+- Trade-count Bar Builder, com 60.000 eventos por barra como referência operacional.
+
+Trabalho restante, em ordem:
+1. Calendar Artifact Registry bitemporal: versionar o conteúdo efetivo de TradingCalendar separadamente do ScheduleVersion, com valid time, knowledge/transaction time, hash e relações de supersessão. Não sobrescrever calendar_version já consumido.
+2. Auditoria de cobertura do calendário: sessões, feriados, horários especiais, leilões, pausas, segmentos e mudanças históricas. Registrar lacunas; não inferir horários.
+3. Identidade de instrumento/contrato WIN: distinguir símbolo contínuo, contrato negociável, vencimento, datas de negociação, vencimento final e política de rolagem; proibir mistura de contratos nos cálculos que exigem identidade única.
+4. Reconciliação de eventos: especificar semântica da fonte para trade_id, sequence_number, duplicidade, correção, cancelamento, timestamp e receive_timestamp; só então liberar ações CORRECTION/CANCEL.
+5. Fonte autorizada de negócios individuais: documentar direitos/licença, granularidade, campos, latência, histórico e fixtures. Não tratar BDI, EOD ou OHLCV como tick.
+6. Testes de carga e replay: volume realista, memória, latência, reprodutibilidade e comportamento em chegadas tardias.
+7. Reconstrução 60K: comparar OHLC, contagem, fronteiras e barras parciais contra exportação comparável do Profit. A equivalência permanece não comprovada até essa reconciliação.
+
+Gate de saída:
+- calendário e contrato selecionados point-in-time;
+- fonte autorizada e semanticamente reconciliada;
+- eventos sem ambiguidades críticas ou explicitamente em quarentena;
+- replay reproduzível;
+- comparação 60K documentada, sem alegar equivalência não demonstrada.
+
+### FASE 2 — Auditoria empírica dos canais P/F/V/L/R
+**Estado: contratos e auditoria estrutural implementados; validação empírica pendente.**
+
+Entregas:
+- especificar entradas, janelas, normalização, missingness e limitações de cada canal;
+- medir dependência e redundância em dados reais;
+- testar estabilidade por sessão, contrato e regime;
+- avaliar cobertura e qualidade do agressor;
+- verificar completude exigida pelo canal L.
+
+Gate de saída:
+- dataset auditado e rastreável;
+- contribuição incremental e redundância medidas;
+- nenhum canal tratado como independente sem evidência.
+
+### FASE 3 — Núcleo matemático quantum-inspired
+**Estado: fundamentos e primitivas iniciais existentes; integração empírica pendente.**
+
+Trabalho:
+1. Formalizar espaço de estados, base, amplitudes complexas, fase e normalização.
+2. Definir transformação reproduzível de features dos canais em amplitudes.
+3. Avaliar dimensão 2 versus espaço multidimensional.
+4. Implementar e testar matriz de densidade, hermiticidade, positividade, traço unitário, pureza e coerência.
+5. Definir observáveis e interpretação de interferência.
+6. Separar amplitudes, scores, estados latentes e probabilidades futuras calibradas.
+7. Comparar com combinações clássicas usando exatamente as mesmas entradas.
+
+Gate de saída:
+- invariantes matemáticos aprovados;
+- mapeamento de features justificado e versionado;
+- hipóteses H1–H5 operacionalizadas;
+- nenhum significado físico atribuído ao mercado por analogia quântica.
+
+### FASE 4 — Estados e previsão probabilística
+**Estado: especificação e validação pendentes.**
+
+Estados-alvo:
+- continuidade;
+- desaceleração;
+- absorção;
+- exaustão;
+- transição;
+- reversão.
+
+Trabalho:
+- definir rótulos, horizonte, critérios de confirmação e invalidação;
+- distinguir transição de reversão;
+- estabelecer política para eventos ambíguos e classes raras;
+- produzir probabilidades condicionais calibradas;
+- testar Brier Score, Log Loss, ECE, precisão, recall e matriz de confusão.
+
+Gate de saída:
+- protocolo de rotulagem anterior ao teste;
+- calibração OOS;
+- comparação com baselines simples;
+- incerteza e horizonte reportados.
+
+### FASE 5 — Validação temporal e financeira
+**Estado: pendente.**
+
+Protocolo:
+- divisão cronológica e walk-forward;
+- treino/validação/teste estritamente separados;
+- purging/embargo quando houver sobreposição de labels;
+- normalizadores ajustados somente no treino;
+- ablação por canal e por componente matemático;
+- robustez por regime, contrato e período;
+- controle de múltiplas tentativas e seleção retrospectiva;
+- custos, slippage, liquidez e regras de execução realistas.
+
+Métricas:
+- estatísticas: Brier, Log Loss, ECE, precisão, recall;
+- financeiras: expectativa líquida, Profit Factor, drawdown, Sharpe, Sortino, ganho/perda, giro e custos.
+
+Gate de saída:
+- resultado fora da amostra;
+- robustez e incerteza documentadas;
+- vantagem incremental contra baselines demonstrada ou hipótese rejeitada.
+
+### FASE 6 — Integração e execução assistida
+**Estado: não iniciada.**
+
+Somente após aprovação das fases anteriores:
+- API estável de inferência;
+- observabilidade e logs de decisão;
+- integração opcional com Profit/NTSL como camada de apresentação/execução;
+- limites de risco, kill switch, reconciliação de ordens e monitoramento;
+- piloto controlado antes de qualquer operação real.
+
+Gate de saída:
+- operação em paper/simulação validada;
+- comportamento de falha testado;
+- nenhuma execução automática baseada apenas em score não calibrado.
+
+## 3. Dependências críticas
+
+A sequência de dependência é:
+
+`Calendar Artifact Registry → identidade/rolagem WIN → reconciliação e fonte tick → replay confiável → auditoria empírica dos canais → núcleo quantum-inspired → estados/probabilidades → validação OOS → integração`
+
+O construtor 60K é uma projeção derivada paralela do fluxo de eventos; não substitui a fonte tick nem bloqueia a investigação de propriedades que não dependam da equivalência visual com o Profit.
+
+## 4. Critérios de parada
+
+O projeto deve simplificar ou interromper componentes quando:
+- não houver fonte com direitos e granularidade suficientes;
+- a cronologia operacional não puder ser demonstrada;
+- um canal não tiver qualidade ou contribuição incremental;
+- interferência/coerência/entropia não superarem baselines clássicos;
+- probabilidades não forem calibráveis ou não generalizarem;
+- custos eliminarem a expectativa líquida.
+
+Resultados negativos são resultados válidos. Não será declarada vantagem sem evidência OOS independente.
+
+## 5. Próxima entrega de engenharia
+
+A próxima entrega é o **Calendar Artifact Registry bitemporal**, acompanhado de testes de imutabilidade, seleção point-in-time, revisão retroativa e conflito de versões. Em seguida, a identidade canônica do contrato WIN e a política de rolagem serão especificadas antes de avançar para ingestão de dados.
