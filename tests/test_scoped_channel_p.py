@@ -56,14 +56,14 @@ def test_scoped_p_uses_calendar_derived_session_and_version():
 
 def test_scoping_preserves_original_event_and_input_order():
     events = [event(2, 102), event(1, 101)]
-    scoped = scope_tick_events(events, calendar())
+    scoped = scope_tick_events_with_calendar(events, calendar())
     assert scoped[0].event is events[0]
     assert scoped[1].event is events[1]
 
 
 def test_event_outside_calendar_is_unassigned_and_strict_p_rejects_it():
     events = [event(-1, 100), event(1, 101)]
-    scoped = scope_tick_events(events, calendar())
+    scoped = scope_tick_events_with_calendar(events, calendar())
     assert scoped[0].session_id is None
     with pytest.raises(ValueError, match="unassigned tick event"):
         calculate_scoped_price_features(scoped, window_size=2)
@@ -75,7 +75,7 @@ def test_equal_timestamps_without_sequence_are_rejected_by_strict_p():
         TickEvent(instant, "WIN", "WINZ26", Decimal("100"), Decimal("1"), "synthetic"),
         TickEvent(instant, "WIN", "WINZ26", Decimal("101"), Decimal("1"), "synthetic"),
     ]
-    scoped = scope_tick_events(events, calendar())
+    scoped = scope_tick_events_with_calendar(events, calendar())
     with pytest.raises(ValueError, match="ambiguous equal-timestamp ordering"):
         calculate_scoped_price_features(scoped, window_size=2)
 
@@ -88,7 +88,7 @@ def test_equal_timestamps_with_increasing_sequence_are_accepted():
         TickEvent(instant, "WIN", "WINZ26", Decimal("101"), Decimal("1"), "synthetic",
                   sequence_number=11),
     ]
-    scoped = scope_tick_events(events, calendar())
+    scoped = scope_tick_events_with_calendar(events, calendar())
     result = calculate_scoped_price_features(scoped, window_size=2)
     assert result.signed_efficiency == pytest.approx(1.0)
 
