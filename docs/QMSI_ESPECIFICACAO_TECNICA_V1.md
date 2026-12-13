@@ -935,3 +935,22 @@ O Canal R não estima VaR, Expected Shortfall, risco futuro, volatilidade condic
 **Controle de redundância:** para a mesma sequência de retornos, a soma das semivariâncias de R equivale à variação realizada de P dividida pelo número de retornos. Assim, semivariâncias não são informação nova independente; o aspecto potencialmente incremental está na assimetria negativa/positiva e no drawdown, que preserva a ordem da trajetória. Isso precisa ser testado por ablação e comparado com baselines clássicos.
 
 **Estado:** código e testes sintéticos adicionados ao repositório. A execução da suíte completa em CI ainda precisa ser confirmada. Não há validação empírica em dados reais do WIN.
+
+
+---
+
+## Aditivo — Dependência entre canais P/F/V/L/R, 2026-12-13
+
+Foi criado `docs/CHANNEL_DEPENDENCE_PROTOCOL_V1.md` e implementado o diagnóstico descritivo `src/qmsi/validation/channel_dependence.py`. A função `calculate_pairwise_dependence` exige DataFrame numérico com índice temporal UTC, único e crescente; retorna Pearson, Spearman, número de pares completos, cobertura e status. Não calcula p-valores nem inferência causal.
+
+O protocolo exige sincronização por instante de decisão, uso estritamente causal, metadados de janela, fonte, contrato, sessão, calendário, versão e cobertura. P/F/V usam janelas por contagem de negócios, R usa janela de tempo e L acumula desde a abertura; por isso, as observações não podem ser correlacionadas sem alinhamento temporal explícito.
+
+Relações a controlar:
+- P/R: para a mesma sequência de retornos, a soma das semivariâncias de R é exatamente a variação realizada de P dividida pelo número de retornos. Não é informação independente.
+- F/V: compartilham quantidade por negócio; dependência mecânica deve ser avaliada.
+- P/L: preço recente e localização relativa à VWAP cumulativa usam horizontes diferentes.
+- P/R: drawdown depende da ordem da trajetória e precisa provar incremento sobre features P.
+
+O módulo é infraestrutura metodológica, não resultado de pesquisa. O mínimo de 30 pares é guarda computacional, não suficiência estatística. Dependência serial, janelas sobrepostas, múltiplas comparações e mudanças de regime exigem inferência própria e validação walk-forward.
+
+**Gate:** ainda não liberar amplitudes definitivas. Primeiro estabelecer snapshots sincronizados e aplicar o protocolo em dados WIN reais, gratuitos e autorizados. A fonte tick real continua pendente.
