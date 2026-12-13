@@ -31,7 +31,9 @@ def channel(name="P", *, decision=T0, event=T0, receive=T0,
     )
 
 
-def sync(*items, decision=T0):
+def sync(*items, decision=None):
+    if decision is None:
+        decision = items[0].decision_timestamp
     return SynchronizedSnapshot(decision, "WIN", "WINZ26", "B3_SAMPLE",
                                 "2026-12-01", "B3-v1", tuple(items))
 
