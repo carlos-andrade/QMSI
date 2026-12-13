@@ -25,6 +25,8 @@ Orquestrar os calculadores P/F/V/L/R a cada decisão operacional e produzir um `
 8. L recebe o histórico da sessão, incluindo leilões explicitamente classificados; sua VWAP exclui leilões e exige evidência externa de completude desde a abertura.
 9. Cada canal é adaptado e validado individualmente. Falha de um canal gera observação UNAVAILABLE com motivo explícito; não se converte ausência em zero.
 10. O snapshot é construído somente quando pelo menos um canal está disponível e todos compartilham identidade e decision_timestamp.
+11. Cada frame é revalidado: contagem cumulativa, disponibilidade receive-time, causalidade event-time e atribuição ao calendário fornecido. O ledger deve reconciliar exatamente com a contagem cumulativa do replay.
+12. O adaptador recebe os eventos exatos de cada janela, não o histórico inteiro. Leilões são aceitos para o acumulado L e não entram na contagem de quarentena; BREAK, OTHER, OUTSIDE_SEGMENT e OUTSIDE_SESSION são contabilizados como quarentena.
 
 ## Evidência de completude para L
 
@@ -49,4 +51,4 @@ Empates de event time exigem sequence_number estritamente crescente. Nenhum núm
 
 ## Testes
 
-Fixtures sintéticas verificam sincronização dos cinco canais, ausência de evidência para L, aquecimento incompleto de R, decisão durante leilão, chegada tardia e incompatibilidade de identidade do atestado.
+Fixtures sintéticas verificam sincronização dos cinco canais, ausência de evidência para L, aquecimento incompleto de R, decisão durante leilão, chegada tardia, incompatibilidade de identidade do atestado e contabilização de leilões. CI GitHub Actions: execução 264, **291 testes aprovados** (0,79 s), commit `9383549b60a955c72ae0691c9f68bd58b5cd7e41`. Resultado exclusivamente de testes sintéticos.
