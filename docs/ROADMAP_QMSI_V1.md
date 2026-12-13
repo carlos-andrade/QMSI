@@ -9,7 +9,7 @@
 
 O QMSI possui primitivas matemáticas C², matriz de densidade, pureza e entropias; extratores/contratos P/F/V/L/R; snapshots causais com proveniência e missingness; replay e resolução temporal/bitemporal; integridade de eventos; infraestrutura de calendário/contrato; e construtor de barras por contagem de negócios (60.000 como referência, sem equivalência Profit comprovada).
 
-Foi implementado o primeiro **Feature Registry + Feature Transformer V1**: catálogo versionado de features com canal, unidade e janela; normalização robusta por mediana/IQR ajustada somente no treino; máscara explícita de ausência; rejeição de valores não numéricos, infinitos, amostras insuficientes e IQR zero. Testes unitários foram adicionados. A CI desta implementação precisa concluir antes de declarar aprovação. Nenhuma vantagem preditiva ou financeira foi demonstrada.
+Foi implementado o primeiro **Feature Registry + Feature Transformer V1**: catálogo versionado de features com canal, unidade e janela; normalização robusta por mediana/IQR ajustada somente no treino; máscara explícita de ausência; rejeição de valores não numéricos, infinitos, amostras insuficientes e IQR zero. Testes unitários foram adicionados. A CI da implementação concluiu com sucesso (workflow 49154822991). Nenhuma vantagem preditiva ou financeira foi demonstrada. O catálogo candidato de features P/F/V/L/R foi adicionado com nomes alinhados ao achatamento real dos snapshots e janelas distintas preservadas; seus testes automatizados verificam o contrato estrutural, não a validade empírica.
 
 ## Fronteira B3/QMSI
 
@@ -22,7 +22,7 @@ O repositório **B3** adquire, preserva, faz parsing, reconcilia, licencia, audi
 | 0 | Governança, especificação, hipóteses e arquitetura | Substancialmente concluída |
 | 1 | Adaptador de releases B3, cronologia e matriz causal | Infraestrutura interna parcial; release real pendente |
 | 2 | Auditoria empírica P/F/V/L/R, cobertura, dependência e contribuição incremental | Estrutural concluída; dados reais pendentes |
-| 3 | Feature Registry, normalização, missingness e baseline clássico | Registry/Transformer inicial implementado; baseline pendente |
+| 3 | Feature Registry, normalização, missingness e baseline clássico | Registry/Transformer e catálogo candidato implementados; baseline pendente |
 | 4 | Dimensão do espaço, amplitudes, fase, interferência, coerência e observáveis | Pesquisa/especificação pendente |
 | 5 | Rótulos de estados e previsão probabilística calibrada | Pendente |
 | 6 | Walk-forward, OOS, ablação, robustez e validação financeira | Pendente |
@@ -39,7 +39,7 @@ Medir cobertura, missingness, dependência, redundância e contribuição increm
 **Gate:** relatório empírico rastreável; independência não presumida.
 
 ### FASE 3 — Features e baseline
-Completar catálogo e política de qualidade por feature; usar transformer ajustado apenas no treino de cada fold; implementar baseline clássico com as mesmas entradas, rótulos, máscaras e cortes temporais; comparar modelos simples antes de adicionar complexidade.
+Catálogo candidato de 27 features implementado e alinhado às saídas atuais; transformer ajustado apenas no treino de cada fold. Próximo: política de qualidade/cobertura e auditoria de dependência com dados reais. O baseline clássico depende de rótulos e horizonte formalizados; não inventar targets para antecipar essa etapa.
 
 **Gate:** pipeline causal reproduzível e baseline mensurável.
 
@@ -69,4 +69,4 @@ H1 interferência agrega informação; H2 coerência relaciona-se a persistênci
 
 Se o método quantum-inspired não superar baselines clássicos sob comparação justa, simplificar ou remover a complexidade. Fixtures sintéticas não substituem dados reais. Não declarar vantagem sem validação independente fora da amostra.
 
-**Próxima entrega:** baseline clássico causal e catálogo de features específico para as saídas reais dos canais; depois avaliar dimensão e mapeamento de amplitudes.
+**Próxima entrega:** política de qualidade e auditoria estrutural/empírica de features (cobertura, missingness, redundância e ablação). O baseline clássico será implementado após a formalização dos rótulos e horizonte; em seguida, avaliar dimensão e mapeamento de amplitudes.
