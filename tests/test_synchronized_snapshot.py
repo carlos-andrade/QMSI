@@ -94,9 +94,9 @@ def test_rejects_scope_mismatch(field, value):
 def test_rejects_mixed_scope_between_decision_snapshots():
     s1 = sync(channel("P"))
     t1 = T0 + timedelta(minutes=1)
-    s2 = sync(channel("P", decision=t1, event=t1, receive=t1, contract="WING27"))
     s2 = SynchronizedSnapshot(t1, "WIN", "WING27", "B3_SAMPLE",
-                              "2026-12-01", "B3-v1", s2.channels)
+                              "2026-12-01", "B3-v1",
+                              (channel("P", decision=t1, event=t1, receive=t1, contract="WING27"),))
     with pytest.raises(ValueError, match="mixes instrument"):
         snapshots_to_frame([s1, s2])
 
