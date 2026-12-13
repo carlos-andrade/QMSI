@@ -32,6 +32,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Auditoria de compatibilidade Profit One × NTSL](docs/PROFIT_ONE_NTSL_COMPATIBILITY_AUDIT_V1.md)
 - [Auditoria aprofundada NTSL 4.4 para QMSI](docs/NTSL_44_DEEP_AUDIT_QMSI.md)
 - [Perfil operacional do gráfico WIN — 60K Trades](docs/OPERATIONAL_CHART_PROFILE_WIN_60K_V1.md)
+- [Trade-count Bar Builder V1](docs/TRADE_COUNT_BAR_BUILDER_V1.md)
 - [Protótipo diagnóstico NTSL V1](prototypes/ntsl/QMSI_NTSL_DIAGNOSTIC_PROBE_V1.src)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
 - [Schedule Registry V2 — modelo bitemporal](docs/SCHEDULE_REGISTRY_V2_BITEMPORAL.md)
@@ -43,6 +44,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 ## Estrutura técnica
 
 - `src/qmsi/tick_contract.py`: contrato canônico source-neutral para eventos tick.
+- `src/qmsi/bars/trade_count.py`: agregação de eventos individuais em candles por contagem de negócios, com 60K como referência operacional.
 - `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas e proveniência.
 - `src/qmsi/schedule_registry.py`: registro bitemporal de fatos de grade por instrumento.
 - `src/qmsi/session.py`: atribuição de sessão e segmento sem modificar eventos de origem.
