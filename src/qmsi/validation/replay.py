@@ -27,8 +27,8 @@ class ReplayFrame:
 
     decision_timestamp: datetime
     clock: ReplayClock
-    available_events: tuple[TickEvent, ...]
     newly_available_events: tuple[TickEvent, ...]
+    available_event_count: int
     late_arrival_count: int
     max_event_timestamp_seen: datetime | None
     max_receive_timestamp_seen: datetime | None
@@ -36,7 +36,7 @@ class ReplayFrame:
     @property
     def available_count(self) -> int:
         """Number of events visible at this decision."""
-        return len(self.available_events)
+        return self.available_event_count
 
 
 def _require_utc(value: datetime, field_name: str) -> None:
@@ -99,8 +99,8 @@ def replay_at_decisions(
             ReplayFrame(
                 decision_timestamp=decision,
                 clock=clock,
-                available_events=(),
                 newly_available_events=(),
+                available_event_count=0,
                 late_arrival_count=0,
                 max_event_timestamp_seen=None,
                 max_receive_timestamp_seen=None,
@@ -152,7 +152,7 @@ def replay_at_decisions(
 
     frames: list[ReplayFrame] = []
     cursor = 0
-    visible: list[TickEvent] = []
+    visible_count = 0
     late_arrival_count = 0
     max_event_timestamp: datetime | None = None
     max_receive_timestamp: datetime | None = None
@@ -165,7 +165,7 @@ def replay_at_decisions(
             if available_at > decision:
                 break
             newly_visible.append(event)
-            visible.append(event)
+            visible_count += 1
             if (
                 max_event_timestamp is not None
                 and event.event_timestamp < max_event_timestamp
@@ -184,8 +184,8 @@ def replay_at_decisions(
             ReplayFrame(
                 decision_timestamp=decision,
                 clock=clock,
-                available_events=tuple(visible),
                 newly_available_events=tuple(newly_visible),
+                available_event_count=visible_count,
                 late_arrival_count=late_arrival_count,
                 max_event_timestamp_seen=max_event_timestamp,
                 max_receive_timestamp_seen=max_receive_timestamp,
