@@ -60,6 +60,7 @@ A reclassificação integral ocorre somente quando muda o knowledge_cutoff diár
 ## Limites
 
 - O calendário precisa conter sessões ou declarações de não negociação para as datas que serão resolvidas.
+- O contrato atual recebe um artefato TradingCalendar por schedule_id e o trata como imutável. Revisões independentes do artefato (por exemplo, correção de segmentação sem nova publicação/schedule_id) ainda exigem um Calendar Artifact Registry bitemporal; não se deve substituir silenciosamente o conteúdo de um calendar_version já utilizado.
 - O ScheduleRegistry não cria automaticamente os segmentos intradiários; os TradingCalendar devem ser fornecidos e atribuídos a fontes.
 - A regra de corte diário é conservadora, não representa o horário real de publicação.
 - O pipeline não prova a integridade nem a completude do feed.
