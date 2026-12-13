@@ -18,7 +18,7 @@ def channel(name="P", *, decision=T0, event=T0, receive=T0,
             features=None, window_kind=WindowKind.TRADE_COUNT):
     return ChannelSnapshot(
         channel=name, decision_timestamp=decision,
-        last_event_timestamp=event, last_receive_timestamp=receive,
+        last_event_timestamp=(None if status is SnapshotStatus.UNAVAILABLE else event),\n        last_receive_timestamp=(None if status is SnapshotStatus.UNAVAILABLE else receive),
         source_id=source, symbol=symbol, contract=contract, session_id=session,
         calendar_version=calendar, window_kind=window_kind,
         window_start=decision - timedelta(minutes=5), window_end=decision,
