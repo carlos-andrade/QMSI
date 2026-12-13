@@ -23,6 +23,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Auditoria da fonte B3 para QMSI](docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md)
 - [Data Engineering V1 — contrato e arquitetura](docs/DATA_ENGINEERING_V1.md)
 - [Contrato de adaptador de fonte V1](docs/SOURCE_ADAPTER_CONTRACT_V1.md)
+- [Replay determinístico point-in-time V1](docs/DETERMINISTIC_REPLAY_V1.md)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
 - [Registro versionado de grades de negociação V1 — histórico](docs/SCHEDULE_REGISTRY_V1.md)
 - [Schedule Registry V2 — modelo bitemporal](docs/SCHEDULE_REGISTRY_V2_BITEMPORAL.md)
@@ -55,6 +56,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/channels/channel_l.py`: VWAP cumulativa por sessão e localização do último negócio; exige atestado de completude do fluxo desde a abertura.
 - `src/qmsi/channels/channel_r.py`: semivariâncias direcionais, drawdown máximo e maior retorno absoluto em janela causal de tempo de relógio; não estima risco futuro.
 - `src/qmsi/validation/channel_dependence.py`: correlações de Pearson/Spearman pareadas em features numéricas sincronizadas, com cobertura e status explícitos; não calcula p-valores.
+- `src/qmsi/validation/replay.py`: replay point-in-time determinístico por event-time ou receive-time; preserva chegadas tardias e bloqueia revisões não reconciliadas.
 - `src/qmsi/validation/synchronized_snapshot.py`: contrato causal de snapshots por canal, alinhamento de decisão, escopo comum e matriz sem imputação de ausências.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
