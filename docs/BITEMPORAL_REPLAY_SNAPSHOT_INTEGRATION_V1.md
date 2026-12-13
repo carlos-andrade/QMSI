@@ -1,25 +1,25 @@
 # QMSI — Integração Bitemporal Replay → Snapshot V1
 
-**Estado:** implementação integrada; validação por fixtures sintéticas. Não representa validação com feed real WIN.
+**Estado:** implementação integrada, incluindo resolução bitemporal do CalendarArtifactRegistry; validação por fixtures sintéticas. Não representa validação com feed real WIN.
 
 ## Objetivo
 
 Para cada decisão operacional, resolver:
 - o calendário da sessão vigente no instante da decisão;
 - o calendário válido para a data de cada evento recebido;
-- a informação de calendário que já era conhecida na data da decisão.
+- a informação de calendário e artefato que já era conhecida na data da decisão.
 
 O pipeline mantém a ordem de recepção e não permite que uma correção retroativa reescreva frames anteriores.
 
 ## API
 
-Módulo: src/qmsi/validation/point_in_time_pipeline.py
+Módulo: `src/qmsi/validation/point_in_time_pipeline.py`
 
-- PointInTimeReplayCalendarFrame
-- scope_point_in_time_replay(frames, registry, calendars_by_schedule_id, instrument)
-- build_snapshots_from_point_in_time_replay(frames, parameters, completeness_attestations)
+- `PointInTimeReplayCalendarFrame`
+- `scope_point_in_time_replay(frames, registry, calendars_by_schedule_id, instrument)`
+- `build_snapshots_from_point_in_time_replay(frames, parameters, completeness_attestations)`
 
-O resolvedor subjacente também expõe resolve_calendar_for_timestamp(registry, calendars_by_schedule_id, instrument, valid_timestamp, knowledge_as_of_timestamp). A validade do calendário é consultada pela data local do evento; a dimensão de conhecimento é consultada pela data local da decisão.
+O resolvedor subjacente expõe `resolve_calendar_for_timestamp(registry, calendars_by_schedule_id_or_artifact_registry, instrument, valid_timestamp, knowledge_as_of_timestamp)`. Quando recebe CalendarArtifactRegistry, seleciona o artefato por schedule_id, data válida e knowledge_cutoff.
 
 ## Semântica bitemporal
 
@@ -41,10 +41,11 @@ ChannelSnapshot.calendar_provenance guarda:
 - schedule_id, título e referência da fonte;
 - datas de publicação, registro e validade;
 - calendar_version e proveniência do artefato de calendário;
+- artifact_id e SHA-256 do payload canônico, quando o registry de artefatos é usado;
 - timezone IANA;
 - data válida da sessão, knowledge_cutoff e decision_timestamp.
 
-A construção do ChannelSnapshot valida consistência do calendário, do timestamp da decisão, da validade e do corte de conhecimento. A versão do artefato de calendário não é confundida com o identificador da publicação.
+A construção do ChannelSnapshot valida consistência do calendário, do timestamp da decisão, da validade e do corte de conhecimento. A versão do artefato não é confundida com o identificador da publicação.
 
 ## Reclassificação e eficiência
 
@@ -60,8 +61,8 @@ A reclassificação integral ocorre somente quando muda o knowledge_cutoff diár
 ## Limites
 
 - O calendário precisa conter sessões ou declarações de não negociação para as datas que serão resolvidas.
-- O contrato atual recebe um artefato TradingCalendar por schedule_id e o trata como imutável. Revisões independentes do artefato (por exemplo, correção de segmentação sem nova publicação/schedule_id) ainda exigem um Calendar Artifact Registry bitemporal; não se deve substituir silenciosamente o conteúdo de um calendar_version já utilizado.
-- O ScheduleRegistry não cria automaticamente os segmentos intradiários; os TradingCalendar devem ser fornecidos e atribuídos a fontes.
+- O ScheduleRegistry armazena fatos de grade; ele não gera automaticamente segmentos intradiários.
+- O CalendarArtifactRegistry versiona o payload de sessões/segmentos e já está integrado ao resolvedor. Isso não significa que os artefatos oficiais B3 estejam carregados ou auditados.
 - A regra de corte diário é conservadora, não representa o horário real de publicação.
 - O pipeline não prova a integridade nem a completude do feed.
 - Corrections/cancels continuam bloqueados até existir reconciliação semântica da fonte.
@@ -71,19 +72,17 @@ A reclassificação integral ocorre somente quando muda o knowledge_cutoff diár
 
 ## Testes
 
-tests/test_point_in_time_pipeline.py verifica:
-- resolução por decisão;
-- correção retroativa conhecida apenas em decisões posteriores;
-- validade do evento separada do conhecimento da decisão;
-- reclassificação de ledger ao avançar o corte;
-- proveniência persistida no snapshot;
-- rejeição de contagem inconsistente e ausência de calendário.
+`tests/test_point_in_time_pipeline.py` verifica resolução por decisão, correções retroativas, validade separada do conhecimento, reclassificação do ledger, proveniência persistida no snapshot, resolução de artefato por registry e rejeição de contagem inconsistente/ausência de calendário.
 
-GitHub Actions, execução 305 (run ID 49134423658), commit 0165ce1f1b0df18f683a143911ee9aea183e098c: **309 testes aprovados em 1,00 s**. A execução validou o código e os testes; commits posteriores nesta etapa alteraram apenas documentação.
+- CI run 305, ID 49134423658: 309 testes aprovados em 1,00 s.
+- CI run 330, ID 49146401777: 329 testes aprovados em 0,87 s, incluindo integração do CalendarArtifactRegistry.
+- CI run 335, ID 49146539221: 335 testes aprovados em 0,91 s, após exports dos registries.
+
+As execuções confirmam os respectivos commits de código. Não constituem validação com dados reais B3.
 
 ## Próximo gate
 
 1. Auditar os artefatos de calendário disponíveis para confirmar cobertura histórica, sessões, feriados e segmentos.
-2. Integrar resolução do calendário com identidade de contrato e rolagem do WIN.
+2. Carregar registros documentados de identidade dos contratos WIN e integrá-los como gate obrigatório do replay.
 3. Revalidar os limites de integridade e reconciliação do feed.
 4. Só então considerar um feed WIN real autorizado e os cálculos empíricos dos canais.
