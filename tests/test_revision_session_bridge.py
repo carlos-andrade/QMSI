@@ -46,7 +46,7 @@ def _calendar():
     )
 
 
-def _event(event_time, receive_time=None, *, source="feed-a", symbol="WIN", contract="WINZ26"):
+def _event(event_time, receive_time=None, *, source="feed-a", symbol="WIN", contract="WINZ26", trade_id="trade-1"):
     return TickEvent(
         event_timestamp=event_time,
         receive_timestamp=receive_time or event_time,
@@ -55,7 +55,7 @@ def _event(event_time, receive_time=None, *, source="feed-a", symbol="WIN", cont
         price=Decimal("100000"),
         quantity=Decimal("1"),
         source_id=source,
-        trade_id="trade-1",
+        trade_id=trade_id,
     )
 
 
