@@ -71,6 +71,16 @@ def adapt_channel_observation(
         first.event.source_id, first.event.symbol, first.event.contract,
         first.session_id, first.calendar_version,
     )
+    for attribute, expected in zip(
+        ("source_id", "symbol", "contract", "session_id"),
+        identity[:4],
+    ):
+        reported = getattr(features, attribute, expected)
+        if reported != expected:
+            raise ValueError(f"feature result {attribute} does not match scoped_events")
+    reported_calendar = getattr(features, "calendar_version", identity[4])
+    if reported_calendar != identity[4]:
+        raise ValueError("feature result calendar_version does not match scoped_events")
     for previous, current in zip(events, events[1:]):
         current_identity = (
             current.event.source_id, current.event.symbol, current.event.contract,
