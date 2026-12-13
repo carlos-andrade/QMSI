@@ -338,3 +338,21 @@ Foi criado tests/test_tick_contract.py com testes sintéticos. Uma execução lo
 Permanecem pendentes: adapter B3, parser, ingestão real, manifesto de lote tick, integração com calendário, testes de integração com arquivo real e validação empírica.
 
 **Regra:** contrato canônico criado não significa fonte tick disponível; testes sintéticos aprovados não significam dados de mercado validados.
+
+## 17. Gate de adaptador de fonte — contrato V1 (2026-12-13)
+
+O contrato normativo de adaptadores foi separado em `docs/SOURCE_ADAPTER_CONTRACT_V1.md`. Ele define evidências, perfil semântico, mapeamento para `TickEvent`, identidade, ordenação, reconciliação de correções/cancelamentos, pipeline e testes mínimos.
+
+### 17.1 Resolução do estado da fonte WIN
+
+A auditoria `docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md` concluiu que o acervo B3 examinado não fornece uma fonte gratuita e autorizada de negócios individuais WIN. Assim, a indicação anterior da seção 14.6 para inspecionar o acervo como próximo passo de ingestão fica condicionada à existência de nova evidência documental ou autorização. Não há arquivo piloto tick elegível identificado no estado auditado.
+
+### 17.2 Decisão operacional
+
+- O contrato canônico e os módulos de validação continuam independentes de fornecedor.
+- Nenhum parser/adaptador WIN será implementado com base em layout presumido.
+- Não iniciar aquisição automática, não contornar avisos de uso e não converter BDI/EOD em eventos tick.
+- Correções e cancelamentos permanecem bloqueantes até existir semântica de origem e política de reconciliação demonstradas.
+- Uma fonte futura deverá passar integralmente pelo gate de `SOURCE_ADAPTER_CONTRACT_V1.md`, incluindo direitos, fixture real autorizada, manifesto e testes.
+
+**Estado:** especificação do adaptador concluída; integração de fonte WIN bloqueada por ausência de fonte tick gratuita/autorizada comprovada. A FASE 1 não está concluída.
