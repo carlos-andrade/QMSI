@@ -372,3 +372,7 @@ O replay bloqueia mistura de source_id/symbol/contract e CORRECTION/CANCEL não 
 A especificação e as limitações estão em `docs/DETERMINISTIC_REPLAY_V1.md`. A suíte `tests/test_replay.py` utiliza exclusivamente dados sintéticos; não há feed WIN real nem validação operacional. A chamada atual valida todo o lote antes de emitir os frames e ainda não é um consumidor streaming de produção.
 
 **Estado:** replay point-in-time inicial implementado; integração com calendário, snapshots e fixture real autorizada permanece pendente.
+
+### 18.1 Proteção de metadados temporais
+
+O frame expõe `represents_operational_availability`: True somente em RECEIVE_TIME. Em EVENT_TIME, `max_receive_timestamp_seen` não expõe timestamps de recepção posteriores à decisão. O payload canônico original permanece imutável; por isso, consumidores de EVENT_TIME não podem consultar `receive_timestamp` do evento como feature disponível na decisão. Para backtests operacionais, usar RECEIVE_TIME e exigir timestamps de recepção confiáveis.
