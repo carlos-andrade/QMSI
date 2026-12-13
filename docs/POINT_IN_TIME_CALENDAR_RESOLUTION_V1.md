@@ -1,6 +1,6 @@
 # QMSI — Point-in-Time Calendar Resolution V1
 
-**Estado:** resolvedor bitemporal implementado; integração por decisão com replay e orquestrador ainda é o próximo gate. Testes exclusivamente sintéticos.
+**Estado:** resolvedor bitemporal e integração com replay/snapshot implementados; validação exclusivamente sintética.
 
 ## Problema
 
@@ -11,22 +11,24 @@ O ScheduleRegistry mantém intervalos de validade de mercado e conhecimento do r
 Módulo: src/qmsi/validation/calendar_resolution.py
 
 - resolve_calendar_for_decision(registry, calendars_by_schedule_id, instrument, decision_timestamp)
+- resolve_calendar_for_timestamp(registry, calendars_by_schedule_id, instrument, valid_timestamp, knowledge_as_of_timestamp)
 - ResolvedTradingCalendar
 - CalendarResolutionError
 
 O resolvedor:
 1. exige timestamp de decisão com timezone;
-2. deriva a data de negociação no fuso IANA declarado pelo ScheduleRegistry;
-3. resolve a versão válida para essa data e conhecida no corte de conhecimento;
-4. seleciona o TradingCalendar associado ao schedule_id, sem confundir a identidade da grade de origem com a versão do artefato de calendário;
-5. exige concordância de timezone, versão, bolsa, data de sessão e proveniência da publicação;
-6. exige exatamente uma sessão ou declaração de não negociação para a data local.
+2. deriva a data válida pelo timestamp do evento ou da decisão, no fuso IANA do ScheduleRegistry;
+3. deriva o corte de conhecimento pelo timestamp da decisão, independentemente da data válida do evento;
+4. resolve a versão válida para a data do evento e conhecida no corte de conhecimento;
+5. seleciona o TradingCalendar associado ao schedule_id, sem confundir a identidade da grade de origem com a versão do artefato de calendário;
+6. exige concordância de timezone, validade e proveniência da publicação;
+7. exige exatamente uma sessão ou declaração de não negociação para a data válida.
 
 ## Regra conservadora de conhecimento
 
 A publicação e o registro atuais têm precisão de **data**, não de hora. Não sabemos se uma circular publicada em determinada data estava disponível antes de uma decisão ocorrida mais tarde no mesmo dia. Portanto, o resolvedor usa:
 
-knowledge_cutoff = exchange_local_trading_date - 1 day
+knowledge_cutoff = exchange_local_decision_date - 1 day
 
 Uma versão registrada no próprio dia da decisão só pode ser usada a partir do próximo dia local. Isso sacrifica disponibilidade, mas evita presumir um horário de publicação inexistente nos dados. Não é uma afirmação de que a publicação só se tornou conhecida no dia seguinte; é um limite conservador para reconstrução point-in-time.
 
@@ -46,6 +48,6 @@ tests/test_calendar_resolution.py verifica:
 
 Fixtures sintéticas; não são evidência de funcionamento com feed real WIN. GitHub Actions, execução 276 (run ID 49133039800), commit 344cb097c193f54d6611421c59a988282a2f5e6c: **298 testes aprovados em 1,13 s**.
 
-## Próximo gate
+## Integração implementada
 
-Integrar o resolvedor por frame ao pipeline completo. O desenho atual de scope_operational_replay e build_snapshots_from_replay recebe um único TradingCalendar para toda a sequência. Para múltiplas sessões ou versões, a próxima alteração deve carregar a resolução point-in-time em cada decisão e preservar a versão do calendário no snapshot, sem reclassificar eventos históricos com uma versão futura.
+A integração por decisão está documentada em [Bitemporal Replay → Snapshot V1](BITEMPORAL_REPLAY_SNAPSHOT_INTEGRATION_V1.md). O adaptador resolve cada evento pela sua data válida e pela informação conhecida na decisão; reclassifica o ledger quando o corte de conhecimento diário avança; e o Snapshot Orchestrator recebe apenas eventos da sessão ativa. A proveniência do ScheduleVersion e do TradingCalendar é preservada em ChannelSnapshot.calendar_provenance.
