@@ -34,6 +34,8 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Auditoria aprofundada NTSL 4.4 para QMSI](docs/NTSL_44_DEEP_AUDIT_QMSI.md)
 - [Perfil operacional do gráfico WIN — 60K Trades](docs/OPERATIONAL_CHART_PROFILE_WIN_60K_V1.md)
 - [Trade-count Bar Builder V1](docs/TRADE_COUNT_BAR_BUILDER_V1.md)
+- [Calendar Artifact Registry Bitemporal V1](docs/CALENDAR_ARTIFACT_REGISTRY_BITEMPORAL_V1.md)
+- [Futures Contract Identity Registry V1](docs/FUTURES_CONTRACT_IDENTITY_REGISTRY_V1.md)
 - [Protótipo diagnóstico NTSL V1](prototypes/ntsl/QMSI_NTSL_DIAGNOSTIC_PROBE_V1.src)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
 - [Schedule Registry V2 — modelo bitemporal](docs/SCHEDULE_REGISTRY_V2_BITEMPORAL.md)
@@ -48,6 +50,8 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/bars/trade_count.py`: agregação de eventos individuais em candles por contagem de negócios, com 60K como referência operacional.
 - `src/qmsi/market_calendar.py`: calendário versionado com sessões, segmentos contínuos, leilões, pausas e proveniência.
 - `src/qmsi/schedule_registry.py`: registro bitemporal de fatos de grade por instrumento.
+- `src/qmsi/calendar_artifact_registry.py`: versionamento bitemporal e hash imutável dos artefatos TradingCalendar.
+- `src/qmsi/contract_registry.py`: identidade bitemporal dos contratos futuros, sem inferir metadados ou rolagem.
 - `src/qmsi/session.py`: atribuição de sessão e segmento sem modificar eventos de origem.
 - `src/qmsi/channels/channel_p.py`: deslocamento, caminho, eficiência e retornos.
 - `src/qmsi/channels/channel_f.py`: agressor BUY/SELL documentado pela fonte e cobertura.
@@ -90,6 +94,6 @@ pytest
 
 ## Estado
 
-A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, registro bitemporal, resolução de validade e conhecimento por decisão, replay determinístico, atribuição de sessão, integridade de eventos e Snapshot Orchestrator. O pipeline resolve cada evento pela sua data válida usando o conhecimento disponível na decisão, reclassifica o ledger quando o corte diário avança e grava a proveniência do schedule/calendário no snapshot. A CI do pipeline bitemporal integrado aprovou **309 testes em 1,00 s** (execução 305, run ID `49134423658`). Os testes usam fixtures sintéticas.
+A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, Schedule Registry bitemporal, Calendar Artifact Registry bitemporal integrado ao resolvedor point-in-time, identidade bitemporal de contratos futuros, replay determinístico, atribuição de sessão, integridade de eventos, Snapshot Orchestrator e agregação 60K derivada. O pipeline resolve cada evento pela sua data válida usando o conhecimento disponível na decisão, reclassifica o ledger quando o corte diário avança e grava a proveniência do schedule/calendário no snapshot. A CI do pipeline bitemporal integrado aprovou **309 testes em 1,00 s** (execução 305, run ID `49134423658`). Os testes usam fixtures sintéticas.
 
 **Ainda não há ingestão real tick WIN, fonte autorizada validada, reconstrução operacional completa do calendário B3, validação empírica dos canais, probabilidades calibradas ou vantagem estatística demonstrada.** BDI diário não substitui tick.
