@@ -110,3 +110,14 @@ def test_naive_decision_timestamp_rejected():
 def test_invalid_horizon_rejected(value):
     with pytest.raises(ValueError):
         LabelHorizon(HorizonKind.TRADE_COUNT, value)
+
+
+def test_trade_count_does_not_skip_intervening_session_events():
+    frame = events()
+    frame.loc[2, "session_id"] = "S2"
+    result = build_future_label_window(
+        frame, decision_timestamp=T0, session_id="S1",
+        horizon=LabelHorizon(HorizonKind.TRADE_COUNT, 3),
+    )
+    assert result.status is LabelWindowStatus.CENSORED_SESSION
+    assert result.event_timestamps == (T0 + timedelta(seconds=1),)
