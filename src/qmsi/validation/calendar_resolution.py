@@ -1,8 +1,10 @@
 """Point-in-time resolution of exchange calendars from the bitemporal schedule registry.
 
 Schedule publication metadata has date precision, not intraday precision. To
-avoid same-day look-ahead, a schedule is eligible only from the next exchange
-local calendar day after its recorded date.
+avoid same-day look-ahead, a schedule is eligible only from the day before the
+decision's exchange-local date. Valid time and knowledge time are independent:
+late events can be classified against their own event date using what was
+known at the later decision.
 """
 from __future__ import annotations
 
@@ -20,28 +22,34 @@ class CalendarResolutionError(LookupError):
 
 @dataclass(frozen=True, slots=True)
 class ResolvedTradingCalendar:
-    """Calendar selected using only schedule knowledge available at a decision."""
+    """Calendar selected for a valid-time instant under a knowledge-time cutoff."""
 
     decision_timestamp: datetime
     trading_date: date
     knowledge_cutoff: date
     schedule: ScheduleVersion
     calendar: TradingCalendar
+    valid_timestamp: datetime | None = None
 
     def __post_init__(self) -> None:
-        if self.decision_timestamp.tzinfo is None or self.decision_timestamp.utcoffset() is None:
-            raise ValueError("decision_timestamp must be timezone-aware")
+        for name in ("decision_timestamp", "valid_timestamp"):
+            value = getattr(self, name)
+            if value is not None and (
+                value.tzinfo is None or value.utcoffset() is None
+            ):
+                raise ValueError(f"{name} must be timezone-aware")
         if not isinstance(self.schedule, ScheduleVersion):
             raise TypeError("schedule must be a ScheduleVersion")
         if not isinstance(self.calendar, TradingCalendar):
             raise TypeError("calendar must be a TradingCalendar")
-        local_date = self.decision_timestamp.astimezone(
-            ZoneInfo(self.schedule.timezone_name)
-        ).date()
-        if self.trading_date != local_date:
-            raise ValueError("trading_date must match the exchange-local decision date")
-        if self.knowledge_cutoff != local_date - timedelta(days=1):
-            raise ValueError("knowledge_cutoff must be the conservative prior local date")
+        valid_instant = self.valid_timestamp or self.decision_timestamp
+        zone = ZoneInfo(self.schedule.timezone_name)
+        valid_date = valid_instant.astimezone(zone).date()
+        knowledge_date = self.decision_timestamp.astimezone(zone).date()
+        if self.trading_date != valid_date:
+            raise ValueError("trading_date must match the exchange-local valid-time date")
+        if self.knowledge_cutoff != knowledge_date - timedelta(days=1):
+            raise ValueError("knowledge_cutoff must be the conservative prior decision-local date")
         if not self.schedule.applies_on(self.schedule.instrument, self.trading_date):
             raise ValueError("resolved schedule is not valid for trading_date")
         if not self.schedule.known_on(self.knowledge_cutoff):
@@ -50,23 +58,20 @@ class ResolvedTradingCalendar:
             raise ValueError("calendar and schedule timezones do not match")
 
 
-def resolve_calendar_for_decision(
+def resolve_calendar_for_timestamp(
     registry: ScheduleRegistry,
     calendars_by_schedule_id: dict[str, TradingCalendar],
     *,
     instrument: str,
-    decision_timestamp: datetime,
+    valid_timestamp: datetime,
+    knowledge_as_of_timestamp: datetime,
 ) -> ResolvedTradingCalendar:
-    """Resolve the schedule and matching calendar for one point-in-time decision.
+    """Resolve the calendar for one valid-time instant using a later knowledge time.
 
-    published_on and recorded_from are dates. Since their intraday publication
-    and ingestion times are unknown, the resolver uses the previous exchange-
-    local date as the knowledge cutoff. A schedule recorded on the decision's
-    local date is not assumed to have been available yet.
-
-    The registry supplies schedule identity and valid/known intervals. The
-    supplied TradingCalendar supplies explicit session/segment boundaries;
-    this function does not infer those boundaries from schedule facts.
+    Both timestamps must be timezone-aware. Because publication and registry
+    transaction timestamps are date-only, the cutoff is the exchange-local
+    calendar date immediately preceding knowledge_as_of_timestamp. This is
+    intentionally conservative for decisions made on the publication date.
     """
     if not isinstance(registry, ScheduleRegistry):
         raise TypeError("registry must be a ScheduleRegistry")
@@ -74,10 +79,14 @@ def resolve_calendar_for_decision(
         raise TypeError("calendars_by_schedule_id must be a dict")
     if not isinstance(instrument, str) or not instrument.strip():
         raise ValueError("instrument must be a non-empty string")
-    if not isinstance(decision_timestamp, datetime):
-        raise TypeError("decision_timestamp must be a datetime")
-    if decision_timestamp.tzinfo is None or decision_timestamp.utcoffset() is None:
-        raise ValueError("decision_timestamp must be timezone-aware")
+    for name, value in (
+        ("valid_timestamp", valid_timestamp),
+        ("knowledge_as_of_timestamp", knowledge_as_of_timestamp),
+    ):
+        if not isinstance(value, datetime):
+            raise TypeError(f"{name} must be a datetime")
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError(f"{name} must be timezone-aware")
 
     candidate_versions = [
         item for item in registry.versions if item.instrument == instrument
@@ -92,8 +101,10 @@ def resolve_calendar_for_decision(
             "instrument schedule versions disagree on exchange timezone"
         )
     timezone_name = next(iter(timezone_names))
-    trading_date = decision_timestamp.astimezone(ZoneInfo(timezone_name)).date()
-    knowledge_cutoff = trading_date - timedelta(days=1)
+    exchange_zone = ZoneInfo(timezone_name)
+    trading_date = valid_timestamp.astimezone(exchange_zone).date()
+    knowledge_date = knowledge_as_of_timestamp.astimezone(exchange_zone).date()
+    knowledge_cutoff = knowledge_date - timedelta(days=1)
 
     try:
         schedule = registry.resolve(
@@ -101,7 +112,7 @@ def resolve_calendar_for_decision(
         )
     except LookupError as exc:
         raise CalendarResolutionError(
-            "no schedule was both valid for the trading date and certainly "
+            f"no schedule for valid date {trading_date.isoformat()} was certainly "
             f"known by {knowledge_cutoff.isoformat()}"
         ) from exc
 
@@ -126,7 +137,7 @@ def resolve_calendar_for_decision(
     if len(sessions) + len(non_trading) != 1:
         raise CalendarResolutionError(
             "calendar must contain exactly one session or non-trading declaration "
-            "for the decision's exchange-local date"
+            f"for valid date {trading_date.isoformat()}"
         )
     if sessions:
         session = sessions[0]
@@ -144,9 +155,27 @@ def resolve_calendar_for_decision(
         )
 
     return ResolvedTradingCalendar(
-        decision_timestamp=decision_timestamp,
+        decision_timestamp=knowledge_as_of_timestamp,
         trading_date=trading_date,
         knowledge_cutoff=knowledge_cutoff,
         schedule=schedule,
         calendar=calendar,
+        valid_timestamp=valid_timestamp,
+    )
+
+
+def resolve_calendar_for_decision(
+    registry: ScheduleRegistry,
+    calendars_by_schedule_id: dict[str, TradingCalendar],
+    *,
+    instrument: str,
+    decision_timestamp: datetime,
+) -> ResolvedTradingCalendar:
+    """Resolve the calendar valid at a decision using only prior-day knowledge."""
+    return resolve_calendar_for_timestamp(
+        registry,
+        calendars_by_schedule_id,
+        instrument=instrument,
+        valid_timestamp=decision_timestamp,
+        knowledge_as_of_timestamp=decision_timestamp,
     )
