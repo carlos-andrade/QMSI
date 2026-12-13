@@ -15,6 +15,10 @@ from qmsi.validation.snapshot import (
 )
 from qmsi.validation.snapshot_adapter import adapt_channel_observation
 from qmsi.validation.replay import ReplayClock, ReplayFrame, replay_at_decisions
+from qmsi.validation.replay_calendar import (
+    ReplayCalendarFrame,
+    scope_operational_replay,
+)
 from qmsi.validation.event_integrity import (
     EventIntegrityReport,
     IntegrityIssue,
@@ -40,4 +44,6 @@ __all__ = [
     "ReplayClock",
     "ReplayFrame",
     "replay_at_decisions",
+    "ReplayCalendarFrame",
+    "scope_operational_replay",
 ]
