@@ -172,3 +172,58 @@ def test_snapshot_model_rejects_identity_mutation_after_build():
     result = build_channel_snapshot(T0 + timedelta(seconds=4), snapshot_items())
     with pytest.raises(ValueError, match="identity must match"):
         replace(result, contract="WING27")
+
+
+def test_snapshot_persists_valid_bitemporal_calendar_provenance():
+    provenance = {
+        "instrument": "FUT WIN",
+        "exchange": "B3",
+        "schedule_id": "SYNTH-SCHEDULE-1",
+        "schedule_source_title": "Synthetic schedule",
+        "schedule_source_reference": "https://example.test/schedule",
+        "schedule_published_on": "2026-12-01",
+        "schedule_recorded_from": "2026-12-01",
+        "schedule_recorded_until": None,
+        "schedule_effective_from": "2026-12-01",
+        "schedule_effective_until": "2026-12-31",
+        "calendar_version": "synthetic-calendar-v1",
+        "calendar_source": "B3",
+        "calendar_source_reference": "https://example.test/calendar",
+        "timezone_name": "America/Sao_Paulo",
+        "trading_date": "2026-12-12",
+        "knowledge_cutoff": "2026-12-11",
+        "decision_timestamp": (T0 + timedelta(seconds=4)).isoformat(),
+    }
+    result = build_channel_snapshot(
+        T0 + timedelta(seconds=4),
+        snapshot_items(),
+        calendar_provenance=provenance,
+    )
+    assert result.calendar_provenance["schedule_id"] == "SYNTH-SCHEDULE-1"
+
+
+def test_snapshot_rejects_nonconservative_calendar_knowledge_cutoff():
+    provenance = {
+        "instrument": "FUT WIN",
+        "exchange": "B3",
+        "schedule_id": "SYNTH-SCHEDULE-1",
+        "schedule_source_reference": "https://example.test/schedule",
+        "schedule_published_on": "2026-12-01",
+        "schedule_recorded_from": "2026-12-01",
+        "schedule_recorded_until": None,
+        "schedule_effective_from": "2026-12-01",
+        "schedule_effective_until": "2026-12-31",
+        "calendar_version": "synthetic-calendar-v1",
+        "calendar_source": "B3",
+        "calendar_source_reference": "https://example.test/calendar",
+        "timezone_name": "America/Sao_Paulo",
+        "trading_date": "2026-12-12",
+        "knowledge_cutoff": "2026-12-12",
+        "decision_timestamp": (T0 + timedelta(seconds=4)).isoformat(),
+    }
+    with pytest.raises(ValueError, match="knowledge cutoff is not conservative"):
+        build_channel_snapshot(
+            T0 + timedelta(seconds=4),
+            snapshot_items(),
+            calendar_provenance=provenance,
+        )
