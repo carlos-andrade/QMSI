@@ -62,3 +62,8 @@ O comparador opera em um instante de decisão por chamada. Ainda não é um aval
 ## 9. Próximas decisões metodológicas
 
 Antes de converter as features em evidência normalizada para amplitudes, definir e testar: (a) escalas robustas condicionadas por horário/sessão; (b) janela fixa em negócios versus janelas de relógio como variantes; (c) tratamento de microestrutura e mudanças mínimas de preço; (d) redundância entre R, D, E_d e o futuro canal R (Risk); e (e) contribuição incremental contra baseline clássico sem interferência.
+
+
+### Proveniência e integridade do fluxo — aditivo 2026-12-13
+
+`PriceFeatures` agora inclui `source_id`. O cálculo rejeita mistura de fontes dentro da janela e eventos diferentes de `TRADE`; o caminho estrito `calculate_scoped_price_features` exige `CONTINUOUS` e `segment_id` em todos os eventos selecionados. `calculate_price_features` permanece como interface de compatibilidade para eventos não calendarizados, mas também exige sequência de uma única fonte e apenas negócios executados.
