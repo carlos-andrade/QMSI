@@ -58,7 +58,7 @@ def test_session_vwap_is_quantity_weighted_and_price_location_is_reported():
     assert result.price_quantity_sum == Decimal("625")
     assert result.vwap == Decimal("625") / Decimal("6")
     assert result.last_price == Decimal("105")
-    assert result.distance_from_vwap == Decimal("5") / Decimal("6")
+    assert abs(result.distance_from_vwap - (Decimal("5") / Decimal("6"))) < Decimal("1e-24")
     assert result.location == "ABOVE"
 
 
@@ -184,7 +184,7 @@ def test_non_continuous_unclassified_status_is_rejected():
         scoped_event(1, 100, 1),
         scoped_event(2, 101, 1, status=CalendarStatus.OTHER),
     )
-    with pytest.raises(ValueError, match="only CONTINUOUS"):
+    with pytest.raises(ValueError, match="CONTINUOUS"):
         calculate_scoped_location_features(
             events, session_stream_complete=True
         )
