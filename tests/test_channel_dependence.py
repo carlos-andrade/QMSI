@@ -112,3 +112,14 @@ def test_rejects_too_small_minimum():
     data = frame({"a": [1, 2, 3], "b": [3, 2, 1]})
     with pytest.raises(ValueError, match="at least 3"):
         calculate_pairwise_dependence(data, min_observations=2)
+
+
+def test_rejects_non_utc_decision_timestamps():
+    index = pd.date_range(
+        datetime(2026, 12, 1, tzinfo=timezone(timedelta(hours=-3))),
+        periods=3,
+        freq="min",
+    )
+    data = pd.DataFrame({"a": [1, 2, 3], "b": [3, 2, 1]}, index=index)
+    with pytest.raises(ValueError, match="normalized to UTC"):
+        calculate_pairwise_dependence(data)
