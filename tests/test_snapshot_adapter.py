@@ -1,5 +1,5 @@
 """Synthetic tests for the channel-result to snapshot adapter."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
