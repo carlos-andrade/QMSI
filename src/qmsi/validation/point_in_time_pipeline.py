@@ -8,7 +8,8 @@ rather than copying the full event prefix at every decision.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from typing import Mapping, Sequence
 
 from qmsi.market_calendar import CalendarStatus, TradingCalendar
@@ -35,10 +36,20 @@ def _validate_event_scope(
     resolution: ResolvedTradingCalendar,
     decision: datetime,
 ) -> None:
+    if event.receive_timestamp is None or event.receive_timestamp > decision:
+        raise ValueError("event was not received by the decision")
+    if event.event_timestamp > decision:
+        raise ValueError("event timestamp is after the decision")
     if resolution.decision_timestamp != decision:
         raise ValueError("event calendar must use this frame's knowledge time")
     if resolution.valid_timestamp != event.event_timestamp:
         raise ValueError("event calendar valid time must equal event_timestamp")
+    if resolution.knowledge_cutoff != (
+        resolution.decision_timestamp.astimezone(
+            ZoneInfo(resolution.schedule.timezone_name)
+        ).date() - timedelta(days=1)
+    ):
+        raise ValueError("event calendar knowledge cutoff is inconsistent with decision")
     if scoped.event != event:
         raise ValueError("scoped event payload differs from raw event")
     expected = scope_tick_events_with_calendar((event,), resolution.calendar)[0]
@@ -63,6 +74,8 @@ class PointInTimeReplayCalendarFrame:
             raise ValueError("point-in-time calendar frames require RECEIVE_TIME replay")
         if self.decision_timestamp != self.replay_frame.decision_timestamp:
             raise ValueError("decision timestamp must match replay frame")
+        if not isinstance(self.resolved_calendar, ResolvedTradingCalendar):
+            raise TypeError("resolved_calendar must be ResolvedTradingCalendar")
         if self.resolved_calendar.decision_timestamp != self.decision_timestamp:
             raise ValueError("decision calendar must be resolved at this decision")
         if self.resolved_calendar.valid_timestamp != self.decision_timestamp:
@@ -98,10 +111,17 @@ class PointInTimeReplayCalendarFrame:
                 suffix = scopes[-len(self.newly_scoped_events):]
                 if suffix != self.newly_scoped_events:
                     raise ValueError("reclassified prefix must end with current incremental scopes")
+            previous_receive = None
             for scoped, resolution in zip(scopes, resolutions):
                 _validate_event_scope(
                     scoped.event, scoped, resolution, self.decision_timestamp
                 )
+                if (
+                    previous_receive is not None
+                    and scoped.event.receive_timestamp < previous_receive
+                ):
+                    raise ValueError("reclassified event ledger must preserve receive order")
+                previous_receive = scoped.event.receive_timestamp
 
 
 def scope_point_in_time_replay(
@@ -294,11 +314,39 @@ def build_snapshots_from_point_in_time_replay(
     session_index: dict[tuple[str, str], list[SessionScopedTickEvent]] = {}
     quarantined_count = 0
     previous_count = 0
+    previous_decision: datetime | None = None
+    previous_knowledge_cutoff = None
+    previous_receive_timestamp: datetime | None = None
     results: list[SnapshotBuildResult] = []
 
     for frame in frames:
         if not isinstance(frame, PointInTimeReplayCalendarFrame):
             raise TypeError("frames must contain PointInTimeReplayCalendarFrame instances")
+        decision = frame.decision_timestamp
+        if previous_decision is not None and decision < previous_decision:
+            raise ValueError("decision timestamps must be nondecreasing")
+        expected_count = previous_count + len(frame.replay_frame.newly_available_events)
+        if frame.replay_frame.available_event_count != expected_count:
+            raise ValueError("cumulative replay count does not match incremental arrivals")
+        if (
+            previous_knowledge_cutoff is not None
+            and frame.resolved_calendar.knowledge_cutoff != previous_knowledge_cutoff
+            and frame.reclassified_visible_scoped_events is None
+        ):
+            raise ValueError("knowledge cutoff advanced without a full event reclassification")
+        if (
+            previous_knowledge_cutoff is not None
+            and frame.resolved_calendar.knowledge_cutoff == previous_knowledge_cutoff
+            and frame.reclassified_visible_scoped_events is not None
+        ):
+            raise ValueError("full event reclassification supplied without a knowledge cutoff change")
+        for event in frame.replay_frame.newly_available_events:
+            if (
+                previous_receive_timestamp is not None
+                and event.receive_timestamp < previous_receive_timestamp
+            ):
+                raise ValueError("incremental arrivals violate receive-time ordering")
+            previous_receive_timestamp = event.receive_timestamp
         raw_ledger.extend(frame.replay_frame.newly_available_events)
         scoped_ledger.extend(frame.newly_scoped_events)
         resolution_ledger.extend(frame.newly_event_resolutions)
@@ -336,9 +384,10 @@ def build_snapshots_from_point_in_time_replay(
         if len(raw_ledger) != frame.replay_frame.available_event_count:
             raise ValueError("arrival ledger length does not match replay cumulative count")
         previous_count = frame.replay_frame.available_event_count
+        previous_decision = decision
+        previous_knowledge_cutoff = frame.resolved_calendar.knowledge_cutoff
 
         calendar = frame.resolved_calendar.calendar
-        decision = frame.decision_timestamp
         match = calendar.classify(decision)
         session_events = tuple(
             session_index.get((match.session_id, calendar.calendar_version), ())
