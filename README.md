@@ -31,6 +31,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Referência do Manual NTSL V4.4](docs/NTSL_MANUAL_V4.4_REFERENCE.md)
 - [Auditoria de compatibilidade Profit One × NTSL](docs/PROFIT_ONE_NTSL_COMPATIBILITY_AUDIT_V1.md)
 - [Auditoria aprofundada NTSL 4.4 para QMSI](docs/NTSL_44_DEEP_AUDIT_QMSI.md)
+- [Perfil operacional do gráfico WIN — 60K Trades](docs/OPERATIONAL_CHART_PROFILE_WIN_60K_V1.md)
 - [Protótipo diagnóstico NTSL V1](prototypes/ntsl/QMSI_NTSL_DIAGNOSTIC_PROBE_V1.src)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
 - [Schedule Registry V2 — modelo bitemporal](docs/SCHEDULE_REGISTRY_V2_BITEMPORAL.md)
