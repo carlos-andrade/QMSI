@@ -1,5 +1,13 @@
 """Validation utilities for QMSI research."""
 
+from qmsi.validation.label_windows import (
+    FutureLabelWindow,
+    HorizonKind,
+    LabelHorizon,
+    LabelWindowStatus,
+    build_future_label_window,
+)
+
 from qmsi.validation.calendar_resolution import (
     CalendarResolutionError,
     ResolvedTradingCalendar,
@@ -44,6 +52,11 @@ from qmsi.validation.event_integrity import (
 )
 
 __all__ = [
+    "FutureLabelWindow",
+    "HorizonKind",
+    "LabelHorizon",
+    "LabelWindowStatus",
+    "build_future_label_window",
     "CalendarResolutionError",
     "ResolvedTradingCalendar",
     "resolve_calendar_for_decision",
