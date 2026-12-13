@@ -1,6 +1,6 @@
 # Calendar Artifact Registry Bitemporal V1
 
-**Status:** registry independente implementado; integração ao resolvedor principal e carga de calendários oficiais permanecem pendentes.  
+**Status:** implementado, integrado ao resolvedor point-in-time e ao pipeline Replay → Snapshot; carga e auditoria de artefatos oficiais B3 permanecem pendentes.  
 **Objetivo:** impedir que o conteúdo de um TradingCalendar seja alterado silenciosamente depois de usado em replay/snapshot.
 
 ## 1. Distinção de registros
@@ -44,12 +44,28 @@ O hash prova identidade dos bytes da representação canônica, não autenticida
 - não pode haver sobreposição simultânea de valid time e transaction time para o mesmo schedule_id;
 - revisões podem sobrepor-se em valid time se seus intervalos de conhecimento forem sequenciais.
 
-## 5. Limitações e integração
+## 5. Integração implementada
 
-A V1 entrega o registro bitemporal e serialização, mas ainda não substitui automaticamente o mapa calendars_by_schedule_id usado pelo resolvedor existente. A próxima alteração deve integrar a seleção do artefato por valid_date e knowledge_cutoff ao caminho point-in-time, persistindo artifact_id e content_sha256 na proveniência do snapshot.
+O registry está integrado ao caminho point-in-time:
 
-O registry não valida a autenticidade da publicação B3, não preenche calendário ausente, não audita horário oficial e não prova que segmentos foram classificados corretamente.
+- `calendar_resolution.py` aceita CalendarArtifactRegistry e resolve o artefato por schedule_id, valid_date e knowledge_cutoff;
+- `ResolvedTradingCalendar` mantém a versão de artefato resolvida e valida a correspondência entre artefato e TradingCalendar;
+- `point_in_time_pipeline.py` aceita o registry e persiste `calendar_artifact_id`, `calendar_artifact_sha256`, `calendar_artifact_published_on` e `calendar_artifact_recorded_from/until` na proveniência do snapshot;
+- teste de integração verifica resolução do artefato e persistência de ID/hash no snapshot.
 
-## 6. Testes
+CI confirmada para o conjunto de código integrado: execução 330, run ID 49146401777, **329 testes aprovados em 0,87 s**. Execução posterior 335, run ID 49146539221, após exports, confirmou **335 testes aprovados em 0,91 s**.
 
-Fixtures sintéticas verificam hash, detecção de adulteração, resolução temporal, correções retroativas, sobreposição, lacunas, identidade do schedule, cobertura temporal e round-trip JSON. Não representam calendário oficial B3.
+## 6. Limitações
+
+O registry não valida a autenticidade da publicação B3, não preenche calendário ausente, não audita horário oficial e não prova que segmentos foram classificados corretamente. Os testes usam fixtures sintéticas e não demonstram cobertura nem exatidão do calendário real.
+
+A carga oficial ainda exige documentos B3 preservados, hash do arquivo original, data de publicação, data de registro no QMSI, validade e evidência para cada sessão/segmento. Não gerar sessões diárias por extrapolação de uma grade parcial.
+
+## 7. Próximos gates
+
+1. Auditar cobertura histórica das publicações de grade FUT WIN.
+2. Obter e versionar calendários oficiais de feriados e sessões especiais.
+3. Esclarecer as fases do call eletrônico antes de classificá-las como AUCTION/OTHER.
+4. Construir artefatos diários apenas para intervalos integralmente documentados.
+5. Validar o calendário com amostras reais de eventos quando uma fonte autorizada estiver disponível.
+
