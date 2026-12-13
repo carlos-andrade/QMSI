@@ -1,11 +1,11 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-import pandas as pd
 import pytest
 
 from qmsi.channels.channel_p import calculate_scoped_price_features
-from qmsi.session import scope_tick_events
+from qmsi.market_calendar import CalendarSession, SegmentType, TradingCalendar, TradingSegment
+from qmsi.session import scope_tick_events_with_calendar
 from qmsi.tick_contract import TickEvent
 
 
@@ -23,17 +23,31 @@ def event(second, price, sequence=None):
 
 
 def calendar():
-    return pd.DataFrame({
-        "session_id": ["B3-2026-12-12"],
-        "open_timestamp": pd.to_datetime(["2026-12-12T13:00:00Z"]),
-        "close_timestamp": pd.to_datetime(["2026-12-12T22:00:00Z"]),
-        "calendar_version": ["test-calendar-v1"],
-    })
+    opened = datetime(2026, 12, 12, 13, 0, tzinfo=timezone.utc)
+    closed = datetime(2026, 12, 12, 22, 0, tzinfo=timezone.utc)
+    return TradingCalendar(
+        market="B3_DERIVATIVES",
+        timezone_name="UTC",
+        calendar_version="test-calendar-v1",
+        source="synthetic test",
+        source_reference="tests/test_scoped_channel_p.py",
+        sessions=(
+            CalendarSession(
+                session_id="B3-2026-12-12",
+                session_date=opened.date(),
+                open_timestamp=opened,
+                close_timestamp=closed,
+                segments=(
+                    TradingSegment("CONT-1", SegmentType.CONTINUOUS, opened, closed),
+                ),
+            ),
+        ),
+    )
 
 
 def test_scoped_p_uses_calendar_derived_session_and_version():
     events = [event(0, 100), event(1, 101), event(2, 103)]
-    scoped = scope_tick_events(events, calendar())
+    scoped = scope_tick_events_with_calendar(events, calendar())
     result = calculate_scoped_price_features(scoped, window_size=3)
     assert result.session_id == "B3-2026-12-12"
     assert result.event_count == 3
@@ -81,12 +95,26 @@ def test_equal_timestamps_with_increasing_sequence_are_accepted():
 
 def test_scoped_p_rejects_mixed_sessions():
     events = [event(0, 100), event(1, 101)]
-    cal = pd.DataFrame({
-        "session_id": ["S1", "S2"],
-        "open_timestamp": pd.to_datetime(["2026-12-12T13:00:00Z", "2026-12-12T13:00:01Z"]),
-        "close_timestamp": pd.to_datetime(["2026-12-12T13:00:01Z", "2026-12-12T22:00:00Z"]),
-        "calendar_version": ["v1", "v1"],
-    })
-    scoped = scope_tick_events(events, cal)
+    opened = datetime(2026, 12, 12, 13, 0, tzinfo=timezone.utc)
+    boundary = opened + timedelta(seconds=1)
+    closed = datetime(2026, 12, 12, 22, 0, tzinfo=timezone.utc)
+    cal = TradingCalendar(
+        market="B3_DERIVATIVES",
+        timezone_name="UTC",
+        calendar_version="v1",
+        source="synthetic test",
+        source_reference="tests/test_scoped_channel_p.py",
+        sessions=(
+            CalendarSession(
+                "S1", opened.date(), opened, boundary,
+                (TradingSegment("CONT-1", SegmentType.CONTINUOUS, opened, boundary),),
+            ),
+            CalendarSession(
+                "S2", opened.date(), boundary, closed,
+                (TradingSegment("CONT-2", SegmentType.CONTINUOUS, boundary, closed),),
+            ),
+        ),
+    )
+    scoped = scope_tick_events_with_calendar(events, cal)
     with pytest.raises(ValueError, match="mix calendar sessions"):
         calculate_scoped_price_features(scoped, window_size=2)
