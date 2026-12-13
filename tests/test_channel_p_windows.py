@@ -8,7 +8,8 @@ from qmsi.channels.windows import (
     select_clock_time_window,
     select_trade_count_window,
 )
-from qmsi.session import scope_tick_events
+from qmsi.market_calendar import CalendarSession, SegmentType, TradingCalendar, TradingSegment
+from qmsi.session import scope_tick_events_with_calendar
 from qmsi.tick_contract import EventAction, TickEvent
 
 
@@ -29,13 +30,30 @@ def event(seconds, price, *, sequence=None, contract="WINZ26"):
 
 
 def scoped(events, *, open_time=OPEN, close_time=CLOSE, session="S1"):
-    calendar = pd.DataFrame({
-        "session_id": [session],
-        "open_timestamp": [open_time],
-        "close_timestamp": [close_time],
-        "calendar_version": ["calendar-v1"],
-    })
-    return scope_tick_events(events, calendar)
+    calendar = TradingCalendar(
+        market="B3_DERIVATIVES",
+        timezone_name="UTC",
+        calendar_version="calendar-v1",
+        source="synthetic test",
+        source_reference="tests/test_channel_p_windows.py",
+        sessions=(
+            CalendarSession(
+                session_id=session,
+                session_date=open_time.date(),
+                open_timestamp=open_time,
+                close_timestamp=close_time,
+                segments=(
+                    TradingSegment(
+                        "CONTINUOUS-1",
+                        SegmentType.CONTINUOUS,
+                        open_time,
+                        close_time,
+                    ),
+                ),
+            ),
+        ),
+    )
+    return scope_tick_events_with_calendar(events, calendar)
 
 
 def test_trade_count_selects_last_n_events_and_reports_exposure():
