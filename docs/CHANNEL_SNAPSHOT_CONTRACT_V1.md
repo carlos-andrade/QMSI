@@ -1,7 +1,7 @@
 # QMSI — Contrato de Snapshot Sincronizado dos Canais — V1
 
 **Data:** 2026-12-13  
-**Estado:** especificação proposta para implementação; não representa integração concluída.  
+**Estado:** contrato implementado parcialmente no módulo `qmsi.validation.snapshot`; testes sintéticos publicados. A integração automática com os cinco calculadores e a validação com feed WIN real permanecem pendentes.  
 **Objetivo:** definir uma observação sincronizada P/F/V/L/R em um instante de decisão, sem apagar as diferenças legítimas entre as janelas.
 
 ## 1. Princípio
@@ -151,3 +151,28 @@ A primeira análise deverá comparar:
 Este contrato não resolve a inexistência atual de uma fonte tick WIN confirmada, não prova completude do feed e não calibra probabilidades. Define apenas como registrar e validar, sem look-ahead, o conjunto de features produzido pelos canais.
 
 **Gate:** implementar o snapshot depois de congelar o schema e seus invariantes; somente então ligar normalização, análise de dependência e qualquer mapeamento para amplitudes.
+
+
+## 9. Implementação inicial — 2026-12-13
+
+Foi criado `src/qmsi/validation/snapshot.py` com:
+- tipos explícitos para canal, estado da observação, base de disponibilidade e referência de segmento;
+- observações AVAILABLE/UNAVAILABLE com motivos explícitos;
+- exigência de identidade comum (fonte, símbolo, contrato, sessão e calendário) em todos os cinco canais;
+- validação dos tipos de janela P/F/V/L/R e dos segmentos CONTINUOUS;
+- validação temporal UTC, causalidade de event/receive timestamp e contagens de recepção;
+- rejeição de features não finitas e tipos de valor não suportados;
+- exigência de referência externa de evidência para L, permitindo múltiplos segmentos CONTINUOUS;
+- rejeição de mais de um método de classificação de agressor em F.
+
+Foi criado `tests/test_snapshot.py` com fixtures sintéticas para os invariantes acima. Os testes não constituem validação de dados reais da B3 nem provam completude de feed.
+
+### Limitações ainda abertas
+
+1. O módulo recebe observações já calculadas; ainda não chama diretamente os cinco calculadores.
+2. `completeness_evidence_ref` é uma referência declarativa. O módulo não abre nem verifica o artefato de reconciliação referido.
+3. `RECEIVE_TIME_VERIFIED` significa apenas que os timestamps de recepção informados para os eventos representados satisfazem o limite temporal. Não demonstra ausência de eventos perdidos.
+4. A validação temporal pressupõe que `last_event_timestamp` e `latest_receive_timestamp` representem os máximos efetivos das respectivas janelas; a camada de ingestão deve garantir isso.
+5. O snapshot não normaliza features, não produz amplitudes e não calcula probabilidades.
+
+**Gate seguinte:** executar CI, revisar os resultados e depois construir um adaptador explícito entre os resultados P/F/V/L/R e `ChannelObservation`, mantendo a proveniência de cada janela.
