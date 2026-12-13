@@ -240,11 +240,11 @@ def build_channel_snapshot(
     first = available[0]
     identity = (first.source_id, first.symbol, first.contract,
                 first.session_id, first.calendar_version)
-    for item in available:
+    for item in observations.values():
         if (item.source_id, item.symbol, item.contract, item.session_id,
             item.calendar_version) != identity:
-            raise ValueError("available channels cannot mix source, symbol, contract, session or calendar")
-
+            raise ValueError("channels cannot mix source, symbol, contract, session or calendar")
+    for item in available:
         if item.last_event_timestamp > decision_timestamp:
             raise ValueError("event timestamp exceeds decision_timestamp")
         if item.latest_receive_timestamp is not None and (
