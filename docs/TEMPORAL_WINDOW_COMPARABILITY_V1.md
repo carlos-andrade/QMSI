@@ -15,7 +15,7 @@ Para cada par de canais disponíveis:
 
 ## Limite epistemológico
 
-O snapshot atual não transporta a lista completa de identificadores nem os intervalos de sequência dos eventos consumidos por cada feature. Portanto, mesmo quando os limites, contagens e parâmetros coincidem, a equivalência do conjunto de eventos permanece **não demonstrável**. O relatório fixa `event_set_equivalence=NOT_PROVABLE_FROM_SNAPSHOT`.
+O adaptador agora calcula um SHA-256 sobre a sequência ordenada de identificadores quando todos os eventos possuem uma chave homogênea e localmente única. As bases aceitas para comparação exata são `TRADE_ID` e `RAW_PAYLOAD_REFERENCE`. A base `SEQUENCE_NUMBER_UNVERIFIED_SCOPE` pode ser registrada como impressão digital diagnóstica, mas não é considerada prova de equivalência até que o contrato da fonte documente o escopo, a unicidade e as regras de reinicialização da sequência. Sem uma base verificável comum, o resultado permanece `NOT_PROVABLE`.
 
 A sobreposição de intervalos de timestamp é apenas uma relação entre limites temporais. Não demonstra sobreposição exata de negócios, nem igualdade de exposição estatística.
 
@@ -38,4 +38,4 @@ Quando o contrato publicado pelo repositório B3 permitir, a próxima versão po
 - política de correções e cancelamentos;
 - hash do conjunto ordenado de eventos, calculado sobre representação canônica.
 
-Um hash só será evidência útil se a canonicalização, a ordenação, o escopo e a política de correções estiverem formalizados. Não se presume que o release B3 já forneça esses campos.
+Um hash só será evidência útil se a canonicalização, a ordenação, o escopo e a política de correções estiverem formalizados. A coincidência do hash prova igualdade da sequência de identificadores serializada sob a mesma base e identidade de fonte/contrato/sessão/calendário; não prova, isoladamente, completude do feed, unicidade global dos IDs ou ausência de eventos omitidos. Não se presume que o release B3 já forneça esses campos.
