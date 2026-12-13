@@ -31,10 +31,23 @@ class ResolvedTradingCalendar:
     def __post_init__(self) -> None:
         if self.decision_timestamp.tzinfo is None or self.decision_timestamp.utcoffset() is None:
             raise ValueError("decision_timestamp must be timezone-aware")
+        if not isinstance(self.schedule, ScheduleVersion):
+            raise TypeError("schedule must be a ScheduleVersion")
+        if not isinstance(self.calendar, TradingCalendar):
+            raise TypeError("calendar must be a TradingCalendar")
+        local_date = self.decision_timestamp.astimezone(
+            ZoneInfo(self.schedule.timezone_name)
+        ).date()
+        if self.trading_date != local_date:
+            raise ValueError("trading_date must match the exchange-local decision date")
+        if self.knowledge_cutoff != local_date - timedelta(days=1):
+            raise ValueError("knowledge_cutoff must be the conservative prior local date")
+        if not self.schedule.applies_on(self.schedule.instrument, self.trading_date):
+            raise ValueError("resolved schedule is not valid for trading_date")
+        if not self.schedule.known_on(self.knowledge_cutoff):
+            raise ValueError("resolved schedule was not known at knowledge_cutoff")
         if self.calendar.timezone_name != self.schedule.timezone_name:
             raise ValueError("calendar and schedule timezones do not match")
-        if self.calendar.calendar_version != self.schedule.schedule_id:
-            raise ValueError("calendar_version must equal the resolved schedule_id")
 
 
 def resolve_calendar_for_decision(
@@ -101,10 +114,6 @@ def resolve_calendar_for_decision(
         raise TypeError("calendar mapping values must be TradingCalendar instances")
     if calendar.timezone_name != schedule.timezone_name:
         raise CalendarResolutionError("calendar timezone does not match schedule timezone")
-    if calendar.calendar_version != schedule.schedule_id:
-        raise CalendarResolutionError("calendar_version does not match resolved schedule_id")
-    if calendar.source != schedule.exchange:
-        raise CalendarResolutionError("calendar source does not match schedule exchange")
 
     sessions = [
         session for session in calendar.sessions
