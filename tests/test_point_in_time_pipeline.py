@@ -182,6 +182,7 @@ def test_retroactive_correction_changes_only_later_decision_classification():
 
     assert frames[0].resolved_calendar.schedule.schedule_id == "V1"
     assert frames[1].resolved_calendar.schedule.schedule_id == "V2"
+    assert frames[1].visible_event_resolutions[0].schedule.schedule_id == "V2"
     assert all(
         item.calendar_version == "CAL-V1"
         for item in frames[0].visible_scoped_events
@@ -265,3 +266,49 @@ def test_point_in_time_adapter_requires_calendar_for_resolved_schedule():
         scope_point_in_time_replay(
             replay, registry, {}, instrument=INSTRUMENT
         )
+
+
+def test_event_valid_time_and_decision_knowledge_time_are_resolved_independently():
+    old_day = date(2026, 12, 19)
+    new_day = date(2026, 12, 21)
+    first = make_schedule(
+        "V1", published=date(2026, 12, 1),
+        recorded_until=date(2026, 12, 20),
+    )
+    nonretroactive = ScheduleVersion(
+        schedule_id="V2",
+        exchange="B3",
+        instrument=INSTRUMENT,
+        timezone_name=TZ,
+        effective_from=date(2026, 12, 20),
+        effective_until=date(2026, 12, 31),
+        published_on=date(2026, 12, 20),
+        recorded_from=date(2026, 12, 20),
+        supersedes_schedule_ids=("V1",),
+        source_title="Synthetic schedule V2",
+        source_reference=f"{SOURCE}/V2",
+        facts=(ScheduleFact(
+            "REGULAR_TRADING_OPEN", FactStatus.DOCUMENTED, "09:00",
+            "Regular trading open", "Synthetic test fixture",
+        ),),
+    )
+    registry = ScheduleRegistry((first, nonretroactive))
+    calendars = {
+        "V1": make_calendar("V1", (old_day,)),
+        "V2": make_calendar("V2", (new_day,)),
+    }
+    events = (*make_events(old_day, count=2), *make_events(new_day, count=2))
+    replay = replay_at_decisions(
+        events,
+        (decision(new_day, 30),),
+        clock=ReplayClock.RECEIVE_TIME,
+    )
+    frame = scope_point_in_time_replay(
+        replay, registry, calendars, instrument=INSTRUMENT
+    )[0]
+
+    assert frame.resolved_calendar.schedule.schedule_id == "V2"
+    assert frame.visible_event_resolutions[0].schedule.schedule_id == "V1"
+    assert frame.visible_event_resolutions[-1].schedule.schedule_id == "V2"
+    assert frame.visible_scoped_events[0].calendar_version == "CAL-V1"
+    assert frame.visible_scoped_events[-1].calendar_version == "CAL-V2"
