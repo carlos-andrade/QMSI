@@ -1,5 +1,4 @@
 """Synthetic tests for deterministic point-in-time replay."""
-from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
