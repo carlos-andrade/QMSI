@@ -240,3 +240,13 @@ Correções e cancelamentos são rejeitados como não reconciliados. A função 
 **Limite deliberado:** não sinalizamos lacunas numéricas de `sequence_number` como perda de negócios. Ainda não foi demonstrado que a sequência fornecida por uma fonte específica seja global, contínua e sem saltos legítimos. A ausência de lacunas só poderá ser avaliada depois de documentar essa semântica por fonte.
 
 O validador não prova completude do feed. Ele detecta inconsistências observáveis nos eventos recebidos. Os testes em `tests/test_event_integrity.py` são sintéticos e verificam essas regras sem representar a semântica de um feed B3 real.
+
+
+## 14. Encadeamento do gate de integridade ao adaptador
+
+O adaptador agora executa `validate_scoped_tick_stream` antes de aceitar a observação:
+- P/F/V/R exigem exatamente um segmento CONTINUOUS;
+- L aceita segmentos CONTINUOUS e eventos AUCTION explicitamente classificados;
+- IDs de negócios duplicados, correções/cancelamentos não reconciliados, identidade mista, timestamps regressivos e escopo de calendário inválido bloqueiam a adaptação.
+
+A política continua sem exigir receive_timestamp por padrão: a ausência reduz a evidência para `EVENT_TIME_ONLY`, em vez de descartar automaticamente dados de pesquisa histórica. A decisão final sobre causalidade operacional é feita pelo construtor do snapshot.
