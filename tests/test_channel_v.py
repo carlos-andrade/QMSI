@@ -14,14 +14,14 @@ CLOSE = OPEN + timedelta(hours=9)
 
 
 def scoped_event(seconds, price, quantity, *, sequence=None, session="S1",
-                 contract="WINZ26", status=CalendarStatus.CONTINUOUS):
+                 contract="WINZ26", status=CalendarStatus.CONTINUOUS,\n                 source="synthetic-volume-test"):
     event = TickEvent(
         event_timestamp=OPEN + timedelta(seconds=seconds),
         symbol="WIN",
         contract=contract,
         price=Decimal(str(price)),
         quantity=Decimal(str(quantity)),
-        source_id="synthetic-volume-test",
+        source_id=source,
         sequence_number=sequence,
         aggressor_side=AggressorSide.UNKNOWN,
     )
@@ -133,3 +133,12 @@ def test_volume_rejects_window_size_below_two():
     )
     with pytest.raises(ValueError, match="at least 2"):
         calculate_scoped_volume_features(events, window_size=1)
+
+
+def test_volume_rejects_mixed_data_sources():
+    events = (
+        scoped_event(0, 100, 1, source="feed-A"),
+        scoped_event(1, 101, 1, source="feed-B"),
+    )
+    with pytest.raises(ValueError, match="mix data sources"):
+        calculate_scoped_volume_features(events, window_size=2)
