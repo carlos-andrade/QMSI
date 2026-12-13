@@ -156,3 +156,42 @@ def test_adapter_runs_integrity_gate_and_rejects_duplicate_trade_ids():
             ChannelId.P, features(ChannelId.P, events), events,
             parameters={}, feature_version="synthetic-v1",
         )
+
+
+
+def test_adapter_fingerprints_trade_id_membership_when_unique():
+    events = (scoped_event(1), scoped_event(2))
+    events = (
+        replace(events[0], event=replace(events[0].event, trade_id="TRADE-1")),
+        replace(events[1], event=replace(events[1].event, trade_id="TRADE-2")),
+    )
+    result = adapt_channel_observation(
+        ChannelId.P, features(ChannelId.P, events), events,
+        parameters={"window": 2}, feature_version="synthetic-v1",
+    )
+    assert result.event_identity_basis == "TRADE_ID"
+    assert result.event_membership_sha256 is not None
+    assert len(result.event_membership_sha256) == 64
+
+
+def test_adapter_marks_sequence_fingerprint_scope_unverified():
+    events = (scoped_event(1), scoped_event(2))
+    result = adapt_channel_observation(
+        ChannelId.P, features(ChannelId.P, events), events,
+        parameters={"window": 2}, feature_version="synthetic-v1",
+    )
+    assert result.event_identity_basis == "SEQUENCE_NUMBER_UNVERIFIED_SCOPE"
+    assert result.event_membership_sha256 is not None
+
+
+def test_adapter_does_not_fabricate_membership_fingerprint_without_ids():
+    events = tuple(
+        replace(item, event=replace(item.event, sequence_number=None))
+        for item in (scoped_event(1), scoped_event(2))
+    )
+    result = adapt_channel_observation(
+        ChannelId.P, features(ChannelId.P, events), events,
+        parameters={"window": 2}, feature_version="synthetic-v1",
+    )
+    assert result.event_identity_basis is None
+    assert result.event_membership_sha256 is None
