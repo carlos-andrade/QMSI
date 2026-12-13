@@ -211,7 +211,13 @@ def test_risk_rejects_events_without_explicit_continuous_segment():
             segment_open_timestamp=None,
             segment_close_timestamp=None,
         ),
-        scoped_event(20, 102),
+        replace(
+            scoped_event(20, 102),
+            segment_id=None,
+            segment_status=None,
+            segment_open_timestamp=None,
+            segment_close_timestamp=None,
+        ),
     )
     with pytest.raises(ValueError, match="CONTINUOUS segment"):
         calculate(events)
