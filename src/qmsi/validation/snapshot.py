@@ -70,6 +70,8 @@ class ChannelObservation:
     unavailable_reason: str | None = None
     aggressor_methods: tuple[str, ...] = ()
     completeness_evidence_ref: str | None = None
+    event_membership_sha256: str | None = None
+    event_identity_basis: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.channel_id, ChannelId):
@@ -99,6 +101,15 @@ class ChannelObservation:
         _validate_mapping(self.parameters, "parameters")
         for method in self.aggressor_methods:
             _nonempty(method, "aggressor_method")
+        if (self.event_membership_sha256 is None) != (self.event_identity_basis is None):
+            raise ValueError("event membership hash and identity basis must be supplied together")
+        if self.event_membership_sha256 is not None:
+            if len(self.event_membership_sha256) != 64 or any(
+                char not in "0123456789abcdef" for char in self.event_membership_sha256
+            ):
+                raise ValueError("event_membership_sha256 must be a lowercase SHA-256 hex digest")
+            if self.event_identity_basis not in {"TRADE_ID", "SEQUENCE_NUMBER", "RAW_PAYLOAD_REFERENCE"}:
+                raise ValueError("unsupported event_identity_basis")
 
         if self.status is ObservationStatus.UNAVAILABLE:
             _nonempty(self.unavailable_reason, "unavailable_reason")
@@ -115,6 +126,8 @@ class ChannelObservation:
                 raise ValueError("UNAVAILABLE observations cannot expose receive counts or segments")
             if self.aggressor_methods:
                 raise ValueError("UNAVAILABLE observations cannot expose aggressor methods")
+            if self.event_membership_sha256 is not None:
+                raise ValueError("UNAVAILABLE observations cannot expose event membership fingerprint")
             return
 
         if self.unavailable_reason is not None:
