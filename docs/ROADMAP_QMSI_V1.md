@@ -49,7 +49,7 @@ Avaliar C² versus dimensão maior; cinco canais não cabem sem compressão just
 **Gate:** invariantes matemáticos e contribuição incremental demonstrados.
 
 ### FASE 5 — Estados e probabilidades
-O protocolo candidato está documentado em [STATE_LABELING_PROTOCOL_V1.md](STATE_LABELING_PROTOCOL_V1.md). O extrator de janelas futuras está implementado em [label_windows.py](../src/qmsi/validation/label_windows.py), com contrato em [FUTURE_LABEL_WINDOW_BUILDER_V1.md](FUTURE_LABEL_WINDOW_BUILDER_V1.md) e testes sintéticos em [test_label_windows.py](../tests/test_label_windows.py). Ele separa horizontes CLOCK_TIME e TRADE_COUNT, exclui o instante t, exige atestação externa de cobertura para horizonte de relógio e censura a janela ao cruzar sessão. A CI do commit mais recente ainda deve ser confirmada. O módulo não classifica os seis estados nem fixa limiares. Próximos passos: concluir CI; definir configuração experimental versionada; revisar e congelar critérios; implementar rótulos por estado; auditar prevalência/cobertura em dados reais; depois calibrar probabilidades.
+O protocolo candidato está documentado em [STATE_LABELING_PROTOCOL_V1.md](STATE_LABELING_PROTOCOL_V1.md). O extrator de janelas futuras está implementado em [label_windows.py](../src/qmsi/validation/label_windows.py), com contrato em [FUTURE_LABEL_WINDOW_BUILDER_V1.md](FUTURE_LABEL_WINDOW_BUILDER_V1.md) e testes sintéticos em [test_label_windows.py](../tests/test_label_windows.py). Ele separa horizontes CLOCK_TIME e TRADE_COUNT, exclui o instante t, exige atestação externa de cobertura para horizonte de relógio e censura a janela ao cruzar sessão. CI confirmada com sucesso no commit `f2177c442b895f8d52f7f6f3c99b154306a1e288`: 404 testes aprovados em 1,40 s (workflow 49170482479). O módulo não classifica os seis estados nem fixa limiares. Próximos passos: concluir CI; definir configuração experimental versionada; revisar e congelar critérios; implementar rótulos por estado; auditar prevalência/cobertura em dados reais; depois calibrar probabilidades.
 
 **Gate:** rótulos predefinidos e reproduzíveis, testes de cronologia/leakage aprovados, calibração OOS e comparação com baseline.
 
@@ -69,7 +69,7 @@ H1 interferência agrega informação; H2 coerência relaciona-se a persistênci
 
 Se o método quantum-inspired não superar baselines clássicos sob comparação justa, simplificar ou remover a complexidade. Fixtures sintéticas não substituem dados reais. Não declarar vantagem sem validação independente fora da amostra.
 
-**Próxima entrega QMSI:** concluir a CI do extrator de janelas futuras; depois especificar a configuração experimental versionada e construir rótulos point-in-time por estado, com testes de censura, revisão, sobreposição e ausência de leakage. A integração com releases reais permanece condicionada ao contrato publicado pelo repositório B3; QMSI não duplica aquisição.
+**Próxima entrega QMSI:** CI do extrator aprovada (404 testes); agora especificar a configuração experimental versionada e construir rótulos point-in-time por estado, com testes de censura, revisão, sobreposição e ausência de leakage. A integração com releases reais permanece condicionada ao contrato publicado pelo repositório B3; QMSI não duplica aquisição.
 
 ## Visualização conceitual do QMSI V1
 
