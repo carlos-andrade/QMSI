@@ -33,6 +33,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Canal V (Volume) V1 — definição operacional provisória](docs/CHANNEL_V_VOLUME_V1.md)
 - [Canal L (Location) V1 — definição operacional provisória](docs/CHANNEL_L_LOCATION_V1.md)
 - [Canal R (Risk) V1 — definição operacional provisória](docs/CHANNEL_R_RISK_V1.md)
+- [Protocolo de dependência entre canais V1](docs/CHANNEL_DEPENDENCE_PROTOCOL_V1.md)
 - [Metodologia de janelas do canal P V1](docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md)
 
 ## Estrutura inicial
@@ -51,6 +52,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/channels/channel_v.py`: contagem, quantidade total, distribuição de tamanho e concentração por negócio; não calcula volume financeiro.
 - `src/qmsi/channels/channel_l.py`: VWAP cumulativa por sessão e localização do último negócio; exige atestado de completude do fluxo desde a abertura.
 - `src/qmsi/channels/channel_r.py`: semivariâncias direcionais, drawdown máximo e maior retorno absoluto em janela causal de tempo de relógio; não estima risco futuro.
+- `src/qmsi/validation/channel_dependence.py`: correlações de Pearson/Spearman pareadas em features numéricas sincronizadas, com cobertura e status explícitos; não calcula p-valores.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
 - `src/qmsi/channels/window_evaluation.py`: agregação descritiva de cobertura e distribuições sobre instantes de decisão fornecidos pelo chamador.
@@ -107,3 +109,6 @@ O Canal L foi implementado provisoriamente como VWAP cumulativa por sessão. Lei
 
 
 O Canal R foi implementado provisoriamente para descrever assimetria de retornos e drawdown máximo intrajanela. Usa janela por tempo de relógio com duração explícita, não atravessa segmentos e rejeita mistura de fontes. A soma das semivariâncias é a variação realizada média da mesma sequência de retornos já observada pelo Canal P; portanto, a possível contribuição de R está na decomposição assimétrica e na ordem da trajetória, não em informação independente presumida. Testes sintéticos foram adicionados; validação completa em CI e avaliação em feed real WIN permanecem pendentes.
+
+
+Foi adicionado o protocolo de dependência entre P/F/V/L/R e uma função descritiva de correlação pareada. Cada linha deve representar o mesmo instante de decisão UTC; a janela efetiva de cada canal permanece registrada porque P/F/V usam contagem de negócios, R usa tempo de relógio e L acumula desde a abertura. Não existe ainda matriz calculada sobre dados reais WIN. Correlações não demonstram independência, redundância preditiva ou causalidade.
