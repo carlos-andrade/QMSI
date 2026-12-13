@@ -6,7 +6,7 @@ does not calculate channel features, prove feed completeness, or forecast.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import StrEnum
 import math
@@ -193,6 +193,53 @@ class ChannelSnapshot:
                 raise ValueError("calendar provenance version does not match snapshot")
             if self.calendar_provenance["decision_timestamp"] != self.decision_timestamp.isoformat():
                 raise ValueError("calendar provenance decision timestamp does not match snapshot")
+            for field in (
+                "instrument", "exchange", "schedule_id", "schedule_source_reference",
+                "schedule_published_on", "schedule_recorded_from", "schedule_effective_from",
+                "calendar_source", "calendar_source_reference", "timezone_name",
+                "trading_date", "knowledge_cutoff",
+            ):
+                _nonempty(self.calendar_provenance[field], f"calendar_provenance.{field}")
+            try:
+                trading_date = date.fromisoformat(self.calendar_provenance["trading_date"])
+                knowledge_cutoff = date.fromisoformat(
+                    self.calendar_provenance["knowledge_cutoff"]
+                )
+                published_on = date.fromisoformat(
+                    self.calendar_provenance["schedule_published_on"]
+                )
+                recorded_from = date.fromisoformat(
+                    self.calendar_provenance["schedule_recorded_from"]
+                )
+                effective_from = date.fromisoformat(
+                    self.calendar_provenance["schedule_effective_from"]
+                )
+                effective_until_value = self.calendar_provenance.get(
+                    "schedule_effective_until"
+                )
+                effective_until = (
+                    date.fromisoformat(effective_until_value)
+                    if effective_until_value is not None else None
+                )
+                recorded_until_value = self.calendar_provenance.get(
+                    "schedule_recorded_until"
+                )
+                recorded_until = (
+                    date.fromisoformat(recorded_until_value)
+                    if recorded_until_value is not None else None
+                )
+            except (TypeError, ValueError) as exc:
+                raise ValueError("calendar provenance contains an invalid ISO date") from exc
+            if knowledge_cutoff != trading_date - timedelta(days=1):
+                raise ValueError("calendar provenance knowledge cutoff is not conservative")
+            if published_on > knowledge_cutoff or recorded_from > knowledge_cutoff:
+                raise ValueError("calendar provenance schedule was not known by cutoff")
+            if recorded_until is not None and knowledge_cutoff >= recorded_until:
+                raise ValueError("calendar provenance schedule was no longer known at cutoff")
+            if trading_date < effective_from or (
+                effective_until is not None and trading_date > effective_until
+            ):
+                raise ValueError("calendar provenance schedule is not valid for trading date")
         if not isinstance(self.observations, Mapping) or set(self.observations) != set(ChannelId):
             raise ValueError("snapshot must contain exactly P, F, V, L and R")
         values = tuple(self.observations.values())
