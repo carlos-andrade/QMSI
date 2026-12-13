@@ -18,7 +18,8 @@ from qmsi.channels.channel_r import calculate_scoped_risk_features
 from qmsi.channels.channel_v import calculate_scoped_volume_features
 from qmsi.channels.windows import select_clock_time_window, select_trade_count_window
 from qmsi.market_calendar import CalendarStatus, TradingCalendar
-from qmsi.session import SessionScopedTickEvent
+from qmsi.session import SessionScopedTickEvent, scope_tick_events_with_calendar
+from qmsi.validation.replay import ReplayClock
 from qmsi.validation.replay_calendar import ReplayCalendarFrame
 from qmsi.validation.snapshot import (
     ChannelId,
@@ -148,6 +149,17 @@ def _unavailable_observation(
     )
 
 
+def _is_quarantined(item: SessionScopedTickEvent) -> bool:
+    """Auctions are valid L inputs; other non-continuous scopes are quarantined."""
+    return (
+        item.session_id is None
+        or item.segment_status not in {
+            CalendarStatus.CONTINUOUS,
+            CalendarStatus.AUCTION,
+        }
+    )
+
+
 def _chronological_view(
     events: Sequence[SessionScopedTickEvent],
 ) -> tuple[SessionScopedTickEvent, ...]:
@@ -209,7 +221,7 @@ def build_snapshots_from_replay(
     previous_available_count = 0
 
     for replay_frame in frames:
-        if replay_frame.replay_frame.clock.value != "RECEIVE_TIME":
+        if replay_frame.replay_frame.clock is not ReplayClock.RECEIVE_TIME:
             raise ValueError("snapshot orchestration requires RECEIVE_TIME replay")
         decision = replay_frame.decision_timestamp
         if previous_decision is not None and decision < previous_decision:
@@ -217,9 +229,28 @@ def build_snapshots_from_replay(
         if replay_frame.replay_frame.available_event_count < previous_available_count:
             raise ValueError("cumulative replay event count cannot decrease")
         previous_decision = decision
+        expected_available_count = (
+            previous_available_count + len(replay_frame.newly_scoped_events)
+        )
+        if replay_frame.replay_frame.available_event_count != expected_available_count:
+            raise ValueError(
+                "cumulative replay count does not match incremental event frames"
+            )
         previous_available_count = replay_frame.replay_frame.available_event_count
 
+        for scoped_event in replay_frame.newly_scoped_events:
+            event = scoped_event.event
+            if event.receive_timestamp is None or event.receive_timestamp > decision:
+                raise ValueError("replay frame contains an event not yet received at decision")
+            if event.event_timestamp > decision:
+                raise ValueError("replay frame contains a future-dated event")
+            expected_scope = scope_tick_events_with_calendar((event,), calendar)[0]
+            if scoped_event != expected_scope:
+                raise ValueError("replay event calendar attribution does not match supplied calendar")
         arrival_ledger.extend(replay_frame.newly_scoped_events)
+        if len(arrival_ledger) != previous_available_count:
+            raise ValueError("arrival ledger length does not match replay cumulative count")
+
         match = calendar.classify(decision)
         if (
             match.session_id is None
@@ -232,11 +263,7 @@ def build_snapshots_from_replay(
                 unavailable_reason=(
                     "decision timestamp is not inside a classified CONTINUOUS session segment"
                 ),
-                quarantined_event_count=sum(
-                    item.session_id is None
-                    or item.segment_status is not CalendarStatus.CONTINUOUS
-                    for item in arrival_ledger
-                ),
+                quarantined_event_count=sum(_is_quarantined(item) for item in arrival_ledger),
                 late_arrival_count=replay_frame.replay_frame.late_arrival_count,
             ))
             continue
@@ -256,10 +283,7 @@ def build_snapshots_from_replay(
             and item.segment_id == match.segment_id
         ]
 
-        identity_events = current_session or [
-            item for item in arrival_ledger
-            if item.event.event_timestamp <= decision
-        ]
+        identity_events = current_session
         if not identity_events:
             results.append(SnapshotBuildResult(
                 decision_timestamp=decision,
@@ -412,11 +436,7 @@ def build_snapshots_from_replay(
             decision_timestamp=decision,
             snapshot=snapshot,
             unavailable_reason=reason,
-            quarantined_event_count=sum(
-                item.session_id is None
-                or item.segment_status is not CalendarStatus.CONTINUOUS
-                for item in arrival_ledger
-            ),
+            quarantined_event_count=sum(_is_quarantined(item) for item in arrival_ledger),
             late_arrival_count=replay_frame.replay_frame.late_arrival_count,
         ))
 
