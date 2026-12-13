@@ -168,6 +168,7 @@ class ChannelSnapshot:
     calendar_version: str
     observations: Mapping[ChannelId, ChannelObservation]
     availability_basis: AvailabilityBasis
+    calendar_provenance: Mapping[str, object] | None = None
 
     def __post_init__(self) -> None:
         _require_utc(self.decision_timestamp, "decision_timestamp")
@@ -175,6 +176,23 @@ class ChannelSnapshot:
             _nonempty(getattr(self, field), field)
         if not isinstance(self.availability_basis, AvailabilityBasis):
             raise TypeError("availability_basis must be AvailabilityBasis")
+        if self.calendar_provenance is not None:
+            _validate_mapping(self.calendar_provenance, "calendar_provenance")
+            required_provenance = {
+                "instrument", "exchange", "schedule_id", "schedule_source_reference",
+                "schedule_published_on", "schedule_recorded_from", "schedule_effective_from",
+                "calendar_version", "calendar_source", "calendar_source_reference",
+                "timezone_name", "trading_date", "knowledge_cutoff", "decision_timestamp",
+            }
+            missing = required_provenance.difference(self.calendar_provenance)
+            if missing:
+                raise ValueError(
+                    f"calendar_provenance missing required fields: {sorted(missing)}"
+                )
+            if self.calendar_provenance["calendar_version"] != self.calendar_version:
+                raise ValueError("calendar provenance version does not match snapshot")
+            if self.calendar_provenance["decision_timestamp"] != self.decision_timestamp.isoformat():
+                raise ValueError("calendar provenance decision timestamp does not match snapshot")
         if not isinstance(self.observations, Mapping) or set(self.observations) != set(ChannelId):
             raise ValueError("snapshot must contain exactly P, F, V, L and R")
         values = tuple(self.observations.values())
@@ -254,6 +272,8 @@ def _validate_mapping(value: Mapping[str, object], field: str) -> None:
 def build_channel_snapshot(
     decision_timestamp: datetime,
     observations: Mapping[ChannelId, ChannelObservation],
+    *,
+    calendar_provenance: Mapping[str, object] | None = None,
 ) -> ChannelSnapshot:
     """Validate and assemble exactly one observation for each P/F/V/L/R channel.
 
@@ -307,4 +327,7 @@ def build_channel_snapshot(
         calendar_version=first.calendar_version,
         observations=dict(observations),
         availability_basis=basis,
+        calendar_provenance=(
+            dict(calendar_provenance) if calendar_provenance is not None else None
+        ),
     )
