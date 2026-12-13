@@ -123,3 +123,11 @@ def test_rejects_non_utc_decision_timestamps():
     data = pd.DataFrame({"a": [1, 2, 3], "b": [3, 2, 1]}, index=index)
     with pytest.raises(ValueError, match="normalized to UTC"):
         calculate_pairwise_dependence(data)
+
+
+def test_spearman_uses_average_ranks_for_ties():
+    result = calculate_pairwise_dependence(frame({
+        "a": [1, 1, 2, 3],
+        "b": [1, 2, 2, 3],
+    }), min_observations=3)
+    assert result[0].spearman == pytest.approx(5 / 6)
