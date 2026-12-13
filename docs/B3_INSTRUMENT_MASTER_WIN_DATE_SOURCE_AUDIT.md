@@ -2,32 +2,36 @@
 
 **QMSI phase:** FASE 1 — Data Engineering  
 **Audit date:** 2026-12-13  
-**Status:** source identified; manual evidence acquisition required; no WIN rows imported.
+**Status:** source and field semantics identified; manual evidence acquisition required; no WIN rows imported.
 
 ## 1. Finding
 
-The B3 public-data glossary identifies the Listed Instruments Register (Cadastro de Instrumentos — Listados) and defines:
+The B3 instrument master is the strongest identified primary source for contract-level trading start/end dates.
 
-- `TckrSymb` / `TickerSymbol`: instrument trading symbol.
-- `XprtnDt` / `ExpirationDate`: instrument expiry date.
-- `TradgStartDt` / `TradingStartDate`: date on which trading of the financial instrument begins.
+B3's official instrument taxonomy defines:
+- `TckrSymb` / ticker symbol: instrument trading symbol;
+- `XprtnDt` / `ExpirationDate`: expiry date;
+- `TradgStartDt` / `TradingStartDate`: date on which trading of the financial instrument begins;
 - `TradgEndDt` / `TradingEndDate`: date on which trading of the financial instrument ends.
 
-The glossary for the InstrumentsConsolidatedFile states that the register identifies instruments and their characteristics, is published in CSV, and is disclosed before the market opens and after the market closes.
+The B3 glossary specifies `TradgStartDt` and `TradgEndDt` as ISO dates. The official catalog page identifies the current file layout as **Cadastro de Instrumentos — BVBG.028.02 — InstrumentReport**.
 
 Sources:
-- B3 Glossary — InstrumentsConsolidatedFile (2023): https://www.b3.com.br/data/files/79/62/B2/71/8AA6A8103234E0A8AC094EA8/Glossario%20InstrumentsConsolidatedFile%202023.pdf
+- B3 UP2DATA Taxonomy Catalog (Portuguese), instrument attributes: https://www.b3.com.br/data/files/99/04/3A/E5/38B80710E7BCA507DC0D8AA8/Catalogo%20de%20Taxonomia%20UP2DATA%20-%20Portugues.pdf
+- B3 public-data glossary / InstrumentsConsolidatedFile (2023): https://www.b3.com.br/data/files/79/62/B2/71/8AA6A8103234E0A8AC094EA8/Glossario%20InstrumentsConsolidatedFile%202023.pdf
+- B3 official file-layout index, entry “Cadastro de Instrumentos - BVBG.028.02 - InstrumentReport”: https://www.b3.com.br/main.jsp?doui_processActionId=setLocaleProcessAction&locale=pt_BR&lumA=1&lumII=8A80CB81633FBF0B016340D04088664F&lumPageId=8A68812D56B339A00156B3494A312820
 - B3 public-data glossary: https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/consultas/boletim-diario/dados-publicos-de-produtos-listados-e-de-balcao/glossario/
-- B3 notice on public downloads: https://www.b3.com.br/pt_br/noticias/dados-para-download.htm
 
-## 2. Stronger historical retrieval path
+## 2. Historical retrieval route
 
-B3's official **Pesquisa por pregão** page lists the file **Cadastro de instrumentos — BVBG.028.02 Instruments File** and states that users can select a date to retrieve historical files.
+B3's official **Pesquisa por pregão** page lists **Cadastro de instrumentos — BVBG.028.02 Instruments File** and states that users can select a date to retrieve historical files.
 
 URL:
 https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/boletins-diarios/pesquisa-por-pregao/
 
-This is the best identified route to obtain historical point-in-time instrument records for WIN contracts. The relevant file should be retrieved for the earliest practical date on which each contract is expected to appear and for nearby dates around the candidate first-trading date.
+The page also shows the file's publication/update entry. A search-indexed page snapshot observed the BVBG.028.02 entry updated on 11/12/2026. This is a page/file update timestamp, not the issue date of each contract and not QMSI's historical `recorded_from`.
+
+The official layout index links the BVBG.028.02 layout to the B3 participant network domain. The layout PDF was not retrievable through the present research interface; no assumptions about XML paths, element nesting, compression, or exact field hierarchy are made here.
 
 ## 3. Important access and usage restriction
 
@@ -51,7 +55,6 @@ For each candidate contract symbol:
 ## 5. Provenance model
 
 The eventual evidence record should preserve at least:
-
 - source = B3 Listed Instruments Register / BVBG.028.02;
 - exact contract symbol;
 - report date / selected trading date;
@@ -67,7 +70,7 @@ A daily snapshot proves what the register reported on that report date. It does 
 
 No official WIN instrument rows have been acquired or inspected as part of this audit. Therefore no `first_trading_date` or `last_trading_date` value is populated from this source yet.
 
-The candidate transition dates derived from the Profit calendar remain separately documented in:
+Candidate transition dates derived from the Profit calendar remain separately documented in:
 `docs/PROFIT_WIN_CONTRACT_CALENDAR_EVIDENCE_2026-12-13.md`
 
 They must not be relabeled as B3-observed dates.
