@@ -26,7 +26,7 @@ Nenhum cálculo do motor matemático QMSI deverá consumir dados brutos diretame
 
 ## 3. Granularidade e escopo inicial
 
-O primeiro dataset de pesquisa será de barras de 1 minuto. Barras de 5 minutos serão derivadas de dados de granularidade inferior ou obtidas de fonte identificada e comparadas. Dados tick/trade serão uma camada separada, não presumida como disponível.
+A granularidade primária aprovada para a V1 é negócio individual executado (tick/trade-by-trade). Barras OHLCV de 1 e 5 minutos poderão ser derivadas dos negócios para visualização, agregações e comparação com baselines; não substituem o dataset primário tick. Se uma fonte oferecer somente barras, esse material deverá ser tratado como dataset secundário, com escopo e aprovação próprios, e não poderá ser apresentado como cumprimento do gate de dados tick.
 
 Instrumento inicial: contratos individuais WIN. Séries contínuas ajustadas não serão tratadas como contratos negociáveis. A regra de rolagem será documentada e não poderá ocultar descontinuidades.
 
