@@ -210,3 +210,14 @@ Os resultados são convertidos pelo adaptador, reunidos em um snapshot e verific
 **Não são cotações WIN, não são observações reais da B3 e não validam a completude de um feed.** O identificador de evidência de L no teste é explicitamente sintético.
 
 A execução de CI para este novo teste está em andamento no momento desta atualização. A aprovação anterior da suíte, com 249 testes, corresponde ao commit `f6acec0` e antecede este teste de integração. O resultado da execução mais recente será registrado separadamente após confirmação.
+
+
+## 12. Fechamento da validação estrutural — 2026-12-13
+
+O modelo `ChannelSnapshot` agora também valida seus invariantes em `__post_init__`, impedindo que a construção direta ou uma cópia modificada por `dataclasses.replace` contorne as verificações de identidade, causalidade e base de disponibilidade feitas pelo construtor.
+
+O teste `test_snapshot_model_rejects_identity_mutation_after_build` cobre essa proteção.
+
+**CI confirmado:** execução 220, commit `d364b2e`, resultado `success`; **251 passed in 0.94s**. A execução abrange a implementação do adaptador, a integração sintética P/F/V/L/R e a validação do modelo de snapshot.
+
+A aprovação cobre testes automatizados com fixtures sintéticas. Não cobre dados WIN reais, integridade de feed, disponibilidade operacional, calibração probabilística ou vantagem financeira.
