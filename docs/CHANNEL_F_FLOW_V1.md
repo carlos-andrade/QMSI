@@ -115,3 +115,8 @@ Todos os resultados atuais são de fixtures sintéticas. Nenhum feed WIN foi val
 - definir política de compatibilidade e versionamento do classificador de agressor por fonte;
 - avaliar a contribuição incremental de F sobre P e de F+P sobre baseline clássico;
 - somente após dados reais: testar cobertura, estabilidade por horário/regime e sensibilidade a mudanças de classificação.
+
+
+### Proveniência — aditivo 2026-12-13
+
+`FlowFeatures` expõe `source_id`. O seletor compartilhado de janelas rejeita fluxos de entrada que misturem fontes, antes de calcular F. Não combinar feeds no mesmo fluxo canônico; reconciliação entre fornecedores exige etapa própria, documentada e auditável.
