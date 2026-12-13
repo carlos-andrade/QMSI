@@ -108,7 +108,7 @@ class ChannelObservation:
                 char not in "0123456789abcdef" for char in self.event_membership_sha256
             ):
                 raise ValueError("event_membership_sha256 must be a lowercase SHA-256 hex digest")
-            if self.event_identity_basis not in {"TRADE_ID", "SEQUENCE_NUMBER", "RAW_PAYLOAD_REFERENCE"}:
+            if self.event_identity_basis not in {"TRADE_ID", "SEQUENCE_NUMBER_UNVERIFIED_SCOPE", "RAW_PAYLOAD_REFERENCE"}:
                 raise ValueError("unsupported event_identity_basis")
 
         if self.status is ObservationStatus.UNAVAILABLE:
