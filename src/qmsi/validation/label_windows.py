@@ -137,15 +137,19 @@ def build_future_label_window(
     else:
         end = decision
         selected = future.head(horizon.value)
-        crosses_session = (selected[session_column] != session_id).any()
+        foreign_positions = [
+            position for position, value in enumerate(selected[session_column].tolist())
+            if value != session_id
+        ]
+        crosses_session = bool(foreign_positions)
         if crosses_session:
+            selected = selected.iloc[:foreign_positions[0]]
             status = LabelWindowStatus.CENSORED_SESSION
         elif len(selected) < horizon.value:
             status = LabelWindowStatus.NO_FUTURE_EVENTS
         else:
             status = LabelWindowStatus.COMPLETE
             end = selected.iloc[-1][event_timestamp_column]
-        selected = selected.loc[selected[session_column] == session_id]
         horizon_end = end
 
     out_times = tuple(selected[event_timestamp_column].tolist())
