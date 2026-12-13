@@ -38,6 +38,11 @@ class ReplayFrame:
         """Number of events visible at this decision."""
         return self.available_event_count
 
+    @property
+    def represents_operational_availability(self) -> bool:
+        """Whether visibility is based on observed receive-time timestamps."""
+        return self.clock is ReplayClock.RECEIVE_TIME
+
 
 def _require_utc(value: datetime, field_name: str) -> None:
     if not isinstance(value, datetime):
@@ -172,9 +177,13 @@ def replay_at_decisions(
                 late_arrival_count += 1
             if max_event_timestamp is None or event.event_timestamp > max_event_timestamp:
                 max_event_timestamp = event.event_timestamp
-            if event.receive_timestamp is not None and (
-                max_receive_timestamp is None
-                or event.receive_timestamp > max_receive_timestamp
+            if (
+                event.receive_timestamp is not None
+                and event.receive_timestamp <= decision
+                and (
+                    max_receive_timestamp is None
+                    or event.receive_timestamp > max_receive_timestamp
+                )
             ):
                 max_receive_timestamp = event.receive_timestamp
             cursor += 1
