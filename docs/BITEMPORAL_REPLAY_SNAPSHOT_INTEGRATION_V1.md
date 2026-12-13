@@ -78,7 +78,7 @@ tests/test_point_in_time_pipeline.py verifica:
 - proveniência persistida no snapshot;
 - rejeição de contagem inconsistente e ausência de calendário.
 
-A execução final da CI será registrada após conclusão do workflow do commit de integração.
+GitHub Actions, execução 296 (run ID 49134174672), commit 9db251c2f26e0b7fc6532195acd5fab36623d9de: **305 testes aprovados em 1,00 s**. A execução validou o código e os testes; commits posteriores nesta etapa alteraram apenas documentação.
 
 ## Próximo gate
 
