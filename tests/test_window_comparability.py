@@ -15,7 +15,7 @@ UTC = timezone.utc
 T0 = datetime(2026, 1, 2, 10, 0, tzinfo=UTC)
 
 
-def observation(channel, start, end, count, window, parameters):
+def observation(channel, start, end, count, window, parameters, fingerprint=None, basis=None):
     return ChannelObservation(
         channel_id=channel,
         status=ObservationStatus.AVAILABLE,
@@ -36,6 +36,8 @@ def observation(channel, start, end, count, window, parameters):
         parameters=parameters,
         feature_version="features-v1",
         completeness_evidence_ref=("attestation-1" if channel is ChannelId.L else None),
+        event_membership_sha256=fingerprint,
+        event_identity_basis=basis,
     )
 
 
@@ -66,7 +68,7 @@ def test_identical_boundaries_do_not_claim_identical_event_sets():
     assert pf.event_time_span_relation == "IDENTICAL_BOUNDARIES"
     assert pf.same_event_count
     assert pf.same_parameters
-    assert pf.event_set_equivalence == "NOT_PROVABLE_FROM_SNAPSHOT"
+    assert pf.event_set_equivalence == "NOT_PROVABLE"
 
 
 def test_overlapping_and_disjoint_spans_are_distinguished():
@@ -110,3 +112,36 @@ def test_rejects_non_snapshot_input():
     import pytest
     with pytest.raises(TypeError):
         compare_snapshot_windows({})
+
+
+def test_matching_event_fingerprints_prove_same_ordered_membership():
+    p = observation(ChannelId.P, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60}, "a" * 64, "TRADE_ID")
+    f = observation(ChannelId.F, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60}, "a" * 64, "TRADE_ID")
+    v = observation(ChannelId.V, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60})
+    r = observation(ChannelId.R, T0, T0 + timedelta(minutes=2), 90,
+                    "CLOCK_TIME", {"risk_duration_seconds": 120})
+    l = observation(ChannelId.L, T0 - timedelta(hours=1), T0 + timedelta(minutes=1), 500,
+                    "SESSION_CUMULATIVE", {"scope": "complete_session_from_open"})
+    pairs = compare_snapshot_windows(make_snapshot(p, f, v, r, l))
+    pf = next(x for x in pairs if {x.channel_a, x.channel_b} == {"P", "F"})
+    assert pf.event_set_equivalence == "MATCH"
+    assert pf.event_identity_basis == "TRADE_ID"
+
+
+def test_different_event_fingerprints_prove_membership_difference():
+    p = observation(ChannelId.P, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60}, "a" * 64, "TRADE_ID")
+    f = observation(ChannelId.F, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60}, "b" * 64, "TRADE_ID")
+    v = observation(ChannelId.V, T0, T0 + timedelta(minutes=1), 60,
+                    "TRADE_COUNT", {"trade_window_size": 60})
+    r = observation(ChannelId.R, T0, T0 + timedelta(minutes=2), 90,
+                    "CLOCK_TIME", {"risk_duration_seconds": 120})
+    l = observation(ChannelId.L, T0 - timedelta(hours=1), T0 + timedelta(minutes=1), 500,
+                    "SESSION_CUMULATIVE", {"scope": "complete_session_from_open"})
+    pairs = compare_snapshot_windows(make_snapshot(p, f, v, r, l))
+    pf = next(x for x in pairs if {x.channel_a, x.channel_b} == {"P", "F"})
+    assert pf.event_set_equivalence == "MISMATCH"
