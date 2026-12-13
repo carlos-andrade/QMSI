@@ -13,6 +13,7 @@ from typing import Mapping, Sequence
 
 from qmsi.market_calendar import TradingCalendar
 from qmsi.validation.revision_session_bridge import ReconciledSessionFrame
+from qmsi.session import scope_tick_events_with_calendar
 from qmsi.validation.snapshot import ChannelSnapshot
 from qmsi.validation.snapshot_orchestrator import (
     SessionCompletenessAttestation,
@@ -78,10 +79,7 @@ def build_snapshots_from_reconciled_session_views(
                 raise ValueError("effective event was received after decision_timestamp")
             if scoped.event.event_timestamp > decision:
                 raise ValueError("effective event_timestamp is after decision_timestamp")
-        expected_scopes = tuple(
-            __import__("qmsi.session", fromlist=["scope_tick_events_with_calendar"])
-            .scope_tick_events_with_calendar(events, calendar)
-        )
+        expected_scopes = scope_tick_events_with_calendar(events, calendar)
         if expected_scopes != frame.active_scoped_events:
             raise ValueError("session frame attribution does not match supplied calendar")
 
