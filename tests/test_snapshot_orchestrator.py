@@ -5,7 +5,6 @@ from decimal import Decimal
 from qmsi.market_calendar import (
     CalendarSession, SegmentType, TradingCalendar, TradingSegment,
 )
-from qmsi.session import scope_tick_events_with_calendar
 from qmsi.tick_contract import AggressorSide, TickEvent
 from qmsi.validation.replay import ReplayClock, replay_at_decisions
 from qmsi.validation.replay_calendar import scope_operational_replay
@@ -49,8 +48,6 @@ def make_calendar():
 
 
 def make_events():
-    # The first five trades warm P/F/V and R in the first continuous segment.
-    # All timestamps are spaced to provide a complete 30-second R window.
     values = (100, 101, 100, 102, 103, 104, 103, 105)
     events = []
     for i, price in enumerate(values):
@@ -94,20 +91,13 @@ def attestation(calendar):
 
 def test_builds_synchronized_five_channel_snapshot_from_synthetic_ticks():
     calendar = make_calendar()
-    events = make_events()
     decisions = (T0 + timedelta(seconds=71),)
-    frames = build_frames(events, calendar, decisions)
     result = build_snapshots_from_replay(
-        frames,
+        build_frames(make_events(), calendar, decisions),
         calendar,
-        SnapshotParameters(
-            trade_window_size=4,
-            risk_duration=timedelta(seconds=30),
-            risk_min_events=3,
-        ),
+        SnapshotParameters(4, timedelta(seconds=30), 3),
         completeness_attestations={"S-1": attestation(calendar)},
     )[0]
-
     assert result.snapshot is not None
     assert result.snapshot.decision_timestamp == decisions[0]
     assert set(result.snapshot.observations) == set(ChannelId)
@@ -125,7 +115,6 @@ def test_missing_l_attestation_keeps_other_channels_and_marks_l_unavailable():
         calendar,
         SnapshotParameters(4, timedelta(seconds=30), 3),
     )[0]
-
     assert result.snapshot is not None
     assert result.snapshot.observations[ChannelId.L].status is ObservationStatus.UNAVAILABLE
     assert result.snapshot.observations[ChannelId.P].status is ObservationStatus.AVAILABLE
@@ -139,7 +128,6 @@ def test_incomplete_r_warmup_is_unavailable_without_invalidating_other_channels(
         calendar,
         SnapshotParameters(3, timedelta(seconds=30), 4),
     )[0]
-
     assert result.snapshot is not None
     assert result.snapshot.observations[ChannelId.R].status is ObservationStatus.UNAVAILABLE
     assert result.snapshot.observations[ChannelId.P].status is ObservationStatus.AVAILABLE
@@ -159,35 +147,32 @@ def test_decision_during_auction_does_not_emit_continuous_snapshot():
 
 def test_late_arrival_is_sorted_only_in_the_visible_calculation_view():
     calendar = make_calendar()
-    events = (
-        make_events()[0],
-        TickEvent(
-            event_timestamp=T0 + timedelta(seconds=5),
-            receive_timestamp=T0 + timedelta(seconds=25),
-            symbol="WIN",
-            contract="WINZ26",
-            price=Decimal("99"),
-            quantity=Decimal("2"),
-            source_id="synthetic-feed",
-            trade_id="LATE",
-            sequence_number=99,
-            aggressor_side=AggressorSide.BUY,
-            aggressor_method="SYNTHETIC-FEED-LABEL",
-        ),
-        *make_events()[1:],
+    base = make_events()
+    late = TickEvent(
+        event_timestamp=T0 + timedelta(seconds=5),
+        receive_timestamp=T0 + timedelta(seconds=25),
+        symbol="WIN",
+        contract="WINZ26",
+        price=Decimal("99"),
+        quantity=Decimal("2"),
+        source_id="synthetic-feed",
+        trade_id="LATE",
+        sequence_number=99,
+        aggressor_side=AggressorSide.BUY,
+        aggressor_method="SYNTHETIC-FEED-LABEL",
     )
-    decisions = (T0 + timedelta(seconds=12), T0 + timedelta(seconds=25),
+    events = (base[0], base[1], base[2], late, *base[3:])
+    decisions = (T0 + timedelta(seconds=5), T0 + timedelta(seconds=25),
                  T0 + timedelta(seconds=71))
     frames = build_frames(events, calendar, decisions)
     results = build_snapshots_from_replay(
-        frames,
-        calendar,
-        SnapshotParameters(3, timedelta(seconds=30), 3),
+        frames, calendar, SnapshotParameters(3, timedelta(seconds=30), 3)
     )
     assert results[1].late_arrival_count == 1
-    # The later decision sees the late event, but the first frame remains unchanged.
     assert frames[0].newly_scoped_events[0].event.trade_id == "T0"
-    assert frames[1].newly_scoped_events[0].event.trade_id == "LATE"
+    assert [item.event.trade_id for item in frames[1].newly_scoped_events] == [
+        "T1", "T2", "LATE"
+    ]
 
 
 def test_session_attestation_must_match_source_identity():
