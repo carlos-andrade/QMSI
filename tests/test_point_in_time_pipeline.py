@@ -271,9 +271,20 @@ def test_point_in_time_adapter_requires_calendar_for_resolved_schedule():
 def test_event_valid_time_and_decision_knowledge_time_are_resolved_independently():
     old_day = date(2026, 12, 19)
     new_day = date(2026, 12, 21)
-    first = make_schedule(
-        "V1", published=date(2026, 12, 1),
-        recorded_until=date(2026, 12, 20),
+    first = ScheduleVersion(
+        schedule_id="V1",
+        exchange="B3",
+        instrument=INSTRUMENT,
+        timezone_name=TZ,
+        effective_from=date(2026, 12, 1),
+        effective_until=date(2026, 12, 19),
+        published_on=date(2026, 12, 1),
+        source_title="Synthetic schedule V1",
+        source_reference=f"{SOURCE}/V1",
+        facts=(ScheduleFact(
+            "REGULAR_TRADING_OPEN", FactStatus.DOCUMENTED, "09:00",
+            "Regular trading open", "Synthetic test fixture",
+        ),),
     )
     nonretroactive = ScheduleVersion(
         schedule_id="V2",
