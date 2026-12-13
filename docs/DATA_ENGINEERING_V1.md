@@ -356,3 +356,19 @@ A auditoria `docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md` concluiu que o acervo B3 e
 - Uma fonte futura deverá passar integralmente pelo gate de `SOURCE_ADAPTER_CONTRACT_V1.md`, incluindo direitos, fixture real autorizada, manifesto e testes.
 
 **Estado:** especificação do adaptador concluída; integração de fonte WIN bloqueada por ausência de fonte tick gratuita/autorizada comprovada. A FASE 1 não está concluída.
+
+## 18. Replay determinístico point-in-time — implementação inicial (2026-12-13)
+
+Foi implementado `src/qmsi/validation/replay.py`, com a API `replay_at_decisions` e os tipos `ReplayClock` e `ReplayFrame`.
+
+A implementação distingue:
+- `EVENT_TIME`: disponibilidade por event_timestamp; timestamps iguais exigem sequence_number estritamente crescente.
+- `RECEIVE_TIME`: disponibilidade por receive_timestamp; exige timestamp de recepção em todos os eventos e preserva a ordem de captura em empates.
+
+As decisões são UTC e não decrescentes. A fronteira de disponibilidade é inclusiva. Cada frame transporta somente eventos recém-disponíveis e uma contagem cumulativa, evitando replicar o histórico integral em cada decisão. Chegadas cujo event_timestamp regrede no replay RECEIVE_TIME são contabilizadas como tardias.
+
+O replay bloqueia mistura de source_id/symbol/contract e CORRECTION/CANCEL não reconciliados. Não deduplica trade_id, não interpreta gaps de sequência, não atribui sessão, não comprova completude e não ordena silenciosamente os eventos. A entrada deve estar previamente ordenada pela base temporal escolhida.
+
+A especificação e as limitações estão em `docs/DETERMINISTIC_REPLAY_V1.md`. A suíte `tests/test_replay.py` utiliza exclusivamente dados sintéticos; não há feed WIN real nem validação operacional. A chamada atual valida todo o lote antes de emitir os frames e ainda não é um consumidor streaming de produção.
+
+**Estado:** replay point-in-time inicial implementado; integração com calendário, snapshots e fixture real autorizada permanece pendente.
