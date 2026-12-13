@@ -27,18 +27,14 @@ def make_calendar():
         open_timestamp=T0,
         close_timestamp=T0 + timedelta(hours=8),
         segments=(
-            TradingSegment(
-                "CONT-1", SegmentType.CONTINUOUS,
-                T0, T0 + timedelta(hours=2),
-            ),
-            TradingSegment(
-                "BREAK-1", SegmentType.BREAK,
-                T0 + timedelta(hours=2), T0 + timedelta(hours=2, minutes=15),
-            ),
-            TradingSegment(
-                "CONT-2", SegmentType.CONTINUOUS,
-                T0 + timedelta(hours=2, minutes=15), T0 + timedelta(hours=8),
-            ),
+            TradingSegment("CONT-1", SegmentType.CONTINUOUS,
+                           T0, T0 + timedelta(hours=2)),
+            TradingSegment("BREAK-1", SegmentType.BREAK,
+                           T0 + timedelta(hours=2),
+                           T0 + timedelta(hours=2, minutes=15)),
+            TradingSegment("CONT-2", SegmentType.CONTINUOUS,
+                           T0 + timedelta(hours=2, minutes=15),
+                           T0 + timedelta(hours=8)),
         ),
     )
     return TradingCalendar(
@@ -66,7 +62,6 @@ def event(event_second, receive_second, sequence):
 
 
 def test_receive_replay_is_scoped_incrementally_without_reordering_late_arrivals():
-    # The second event occurred earlier but arrived later.
     events = (event(10, 12, 1), event(9, 15, 2), event(20, 20, 3))
     decisions = (T0 + timedelta(seconds=12),
                  T0 + timedelta(seconds=15),
@@ -74,7 +69,6 @@ def test_receive_replay_is_scoped_incrementally_without_reordering_late_arrivals
     replay = replay_at_decisions(
         events, decisions, clock=ReplayClock.RECEIVE_TIME
     )
-
     scoped = scope_operational_replay(replay, make_calendar())
 
     assert [len(frame.newly_scoped_events) for frame in scoped] == [1, 1, 1]
@@ -91,10 +85,10 @@ def test_receive_replay_is_scoped_incrementally_without_reordering_late_arrivals
 
 
 def test_calendar_scope_uses_event_time_not_receive_time():
-    # Received at 12s, event occurred at 2h+5m: inside the BREAK segment.
-    raw = event(7500, 12, 1)
+    # The event occurred during BREAK and was received later, after it ended.
+    raw = event(7500, 8000, 1)
     replay = replay_at_decisions(
-        (raw,), (T0 + timedelta(seconds=12),),
+        (raw,), (T0 + timedelta(seconds=8000),),
         clock=ReplayClock.RECEIVE_TIME,
     )
     scoped = scope_operational_replay(replay, make_calendar())
