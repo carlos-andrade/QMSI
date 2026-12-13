@@ -111,6 +111,14 @@ def calculate_scoped_flow_features(
         else:  # defensive guard against invalid runtime objects
             raise TypeError("unsupported aggressor_side")
 
+    # Do not combine BUY/SELL classifications produced by different
+    # methodologies: their semantics may not be comparable even when the
+    # source_id is identical. UNKNOWN events do not contribute a method.
+    if len(methods) > 1:
+        raise ValueError(
+            "a flow window cannot combine multiple aggressor classification methods"
+        )
+
     total_quantity = buy_quantity + sell_quantity + unknown_quantity
     classified_quantity = buy_quantity + sell_quantity
     signed_quantity = buy_quantity - sell_quantity
