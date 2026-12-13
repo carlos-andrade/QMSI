@@ -1,4 +1,5 @@
 """Synthetic tests for the bitemporal replay-to-snapshot pipeline."""
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -323,3 +324,58 @@ def test_event_valid_time_and_decision_knowledge_time_are_resolved_independently
     assert frame.newly_event_resolutions[-1].schedule.schedule_id == "V2"
     assert frame.newly_scoped_events[0].calendar_version == "CAL-V1"
     assert frame.newly_scoped_events[-1].calendar_version == "CAL-V2"
+
+
+def test_same_knowledge_cutoff_keeps_event_scoping_incremental():
+    day = date(2026, 12, 14)
+    registry = ScheduleRegistry((make_schedule("S1"),))
+    calendar = make_calendar("S1", (day,))
+    replay = replay_at_decisions(
+        make_events(day),
+        (decision(day, 20), decision(day, 60)),
+        clock=ReplayClock.RECEIVE_TIME,
+    )
+    frames = scope_point_in_time_replay(
+        replay, registry, {"S1": calendar}, instrument=INSTRUMENT
+    )
+    assert frames[0].reclassified_visible_scoped_events is None
+    assert frames[1].reclassified_visible_scoped_events is None
+    assert len(frames[0].newly_scoped_events) == 2
+    assert len(frames[1].newly_scoped_events) == 3
+
+
+def test_snapshot_builder_rejects_missing_reclassification_after_cutoff_change():
+    day1 = date(2026, 12, 19)
+    day2 = date(2026, 12, 21)
+    first = make_schedule(
+        "V1", published=date(2026, 12, 1),
+        recorded_until=date(2026, 12, 20),
+    )
+    correction = make_schedule(
+        "V2", published=date(2026, 12, 20),
+        recorded_from=date(2026, 12, 20),
+        supersedes=("V1",),
+    )
+    registry = ScheduleRegistry((first, correction))
+    calendars = {
+        "V1": make_calendar("V1", (day1, day2)),
+        "V2": make_calendar("V2", (day1, day2)),
+    }
+    replay = replay_at_decisions(
+        (*make_events(day1, count=2), *make_events(day2, count=2)),
+        (decision(day1, 30), decision(day2, 30)),
+        clock=ReplayClock.RECEIVE_TIME,
+    )
+    frames = scope_point_in_time_replay(
+        replay, registry, calendars, instrument=INSTRUMENT
+    )
+    tampered_second = replace(
+        frames[1],
+        reclassified_visible_scoped_events=None,
+        reclassified_visible_resolutions=None,
+    )
+    with pytest.raises(ValueError, match="knowledge cutoff advanced"):
+        build_snapshots_from_point_in_time_replay(
+            (frames[0], tampered_second),
+            SnapshotParameters(3, timedelta(seconds=30), 2),
+        )
