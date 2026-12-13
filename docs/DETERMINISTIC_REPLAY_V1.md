@@ -111,6 +111,8 @@ A suíte sintética cobre:
 - stream vazio;
 - contagem cumulativa e eventos incrementais.
 
+A CI GitHub Actions run 246 (`49130451816`), associada ao commit de testes `3bc8afe`, concluiu com sucesso: **278 testes aprovados em 1,04 s**. A execução cobre toda a suíte do repositório, com fixtures sintéticas.
+
 Esses testes verificam regras do software. Não demonstram sincronização de relógios, qualidade de captura, latência real, completude ou comportamento de um feed WIN.
 
 ## 8. Próximos gates
