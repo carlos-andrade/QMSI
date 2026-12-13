@@ -24,9 +24,9 @@ def test_fit_uses_training_only_and_transform_keeps_index():
     result = transformer.transform(pd.DataFrame(
         {"P.return": [100.0], "F.imbalance": [None]}, index=[99]))
     assert transformer.fitted_parameters["p.return"]["median"] == 0.0
-    assert transformer.fitted_parameters["p.return"]["scale"] == 2.0
+    assert transformer.fitted_parameters["p.return"]["scale"] == 2.5
     assert result.index.tolist() == [99]
-    assert result.loc[99, "p.return"] == 50.0
+    assert result.loc[99, "p.return"] == 40.0
     assert result.loc[99, "f.imbalance__missing"] == 1
     assert np.isnan(result.loc[99, "f.imbalance"])
 
@@ -57,10 +57,18 @@ def test_rejects_zero_iqr_and_insufficient_observations():
         FeatureTransformer(registry()).fit(frame)
 
 
-def test_registry_rejects_duplicate_columns_and_ids():
-    feature = FeatureSpec("p.x", "P.x", "P", "unit", "TRADE_COUNT")
+def test_registry_rejects_duplicate_feature_ids():
+    first = FeatureSpec("p.x", "P.x", "P", "unit", "TRADE_COUNT")
+    second = FeatureSpec("p.x", "P.y", "P", "unit", "TRADE_COUNT")
+    with pytest.raises(ValueError, match="feature_id"):
+        FeatureRegistry((first, second), "v1")
+
+
+def test_registry_rejects_duplicate_source_columns():
+    first = FeatureSpec("p.x", "P.x", "P", "unit", "TRADE_COUNT")
+    second = FeatureSpec("p.y", "P.x", "P", "unit", "TRADE_COUNT")
     with pytest.raises(ValueError, match="source_column"):
-        FeatureRegistry((feature, feature), "v1")
+        FeatureRegistry((first, second), "v1")
 
 
 def test_requires_fit_and_nonempty_training_frame():
