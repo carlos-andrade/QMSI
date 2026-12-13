@@ -22,6 +22,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Especificação Técnica QMSI V1](docs/QMSI_ESPECIFICACAO_TECNICA_V1.md)
 - [Auditoria da fonte B3 para QMSI](docs/B3_SOURCE_AUDIT_QMSI_2026-12-12.md)
 - [Data Engineering V1 — contrato e arquitetura](docs/DATA_ENGINEERING_V1.md)
+- [Contrato de adaptador de fonte V1](docs/SOURCE_ADAPTER_CONTRACT_V1.md)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
 - [Registro versionado de grades de negociação V1 — histórico](docs/SCHEDULE_REGISTRY_V1.md)
 - [Schedule Registry V2 — modelo bitemporal](docs/SCHEDULE_REGISTRY_V2_BITEMPORAL.md)
