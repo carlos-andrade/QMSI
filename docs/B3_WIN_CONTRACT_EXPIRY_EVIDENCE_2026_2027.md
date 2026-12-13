@@ -12,7 +12,7 @@
 2. **B3 — Futuro Mini de Ibovespa**, especificação do produto. Informa código WIN, vencimento nos meses pares, quarta-feira mais próxima do dia 15 e, se não houver sessão, vencimento na sessão subsequente. Também informa tick size de 5 pontos e valor de R$ 0,20 por ponto.  
    https://b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm
 
-A página de vencimentos é uma tabela operacional e não deve ser substituída por cálculo próprio da regra de quarta-feira. A regra contratual é uma referência de consistência; as datas tabuladas pela B3 são a evidência primária para as datas listadas.
+A página de vencimentos é uma tabela operacional e não deve ser substituída por cálculo próprio da regra de quarta-feira. A própria tabela define as siglas: **UDN = último dia de negociação** e **LF = liquidação financeira**. A regra contratual é uma referência de consistência; as datas tabuladas pela B3 são a evidência primária para as datas listadas.
 
 ## 2. Datas publicadas para FUT WIN
 
@@ -33,7 +33,7 @@ Transcrição da linha **Ibovespa mini (WIN)** na tabela da B3:
 | Out/2027 | 13/10/2027 | 14/10/2027 |
 | Dez/2027 | 15/12/2027 | 16/12/2027 |
 
-**Cuidado semântico:** a página usa literalmente os cabeçalhos “UDN” e “LF”. O registro de evidência preserva os dois campos como publicados. A data UDN não deve ser renomeada no modelo como `last_trading_date` sem guardar a definição oficial da sigla ou validar a semântica em documentação B3 correspondente. A especificação do produto informa que o último dia de negociação é a data de vencimento, mas a correspondência entre o campo tabular e o atributo do registry precisa ser formalizada no adaptador documental.
+**Semântica confirmada:** a página define explicitamente UDN como último dia de negociação e LF como liquidação financeira. A especificação do produto informa que, para WIN, o último dia de negociação e a data de vencimento coincidem na quarta-feira mais próxima do dia 15 do mês par; se não houver sessão, a data de vencimento passa para a sessão seguinte. Portanto, para cada linha publicada, UDN pode alimentar `last_trading_date` e `expiry_date`, mantendo o valor bruto e a referência da tabela. LF deve permanecer um atributo separado de liquidação financeira, não um campo de vencimento nem uma data de negociação.
 
 ## 3. Código de vencimento
 
@@ -57,7 +57,7 @@ O registry atual exige:
 - `recorded_from`;
 - `source_reference`.
 
-A página de vencimentos fornece as datas tabuladas UDN/LF e a página de produto fornece a regra geral de vencimento. As fontes consultadas não fornecem, no material recuperado, a primeira data de negociação de cada contrato, nem o timestamp/data em que cada contrato foi originalmente listado. Portanto:
+A página de vencimentos fornece as datas tabuladas UDN/LF; a especificação do produto confirma que UDN coincide com a data de vencimento do WIN. As fontes consultadas não fornecem, no material recuperado, a primeira data de negociação de cada contrato, nem a data original de listagem/publicação individual de cada vencimento. Portanto:
 
 - não preencher `first_trading_date` por aproximação;
 - não tratar a data de captura atual da página como data de publicação original de cada contrato;
@@ -78,11 +78,18 @@ Não usar a data de vencimento como substituto automático de uma regra de rolag
 ## 6. Próximas verificações
 
 1. Obter documentação B3 que defina formalmente UDN e LF para essa tabela.
-2. Obter evidência oficial de primeira data de negociação/listagem de cada vencimento.
+2. Obter evidência oficial de primeira data de negociação/listagem de cada vencimento, ou aprovar formalmente uma evolução de schema que represente esse campo como desconhecido e impeça resolução temporal antes de sua comprovação.
 3. Identificar a publicação e a data de conhecimento de cada alteração do cadastro de contratos.
 4. Conferir os símbolos de contrato efetivamente utilizados na fonte de negócios.
 5. Só então construir o JSON de produção para `FuturesContractRegistry` e integrar a resolução de contrato ao replay.
 
 ## 7. Limitação
 
-Esta nota registra uma extração documental de datas de vencimento 2026–2027. Não é um cadastro de contratos pronto para produção, não contém todos os vencimentos históricos e não estabelece política de rolagem.
+Esta nota registra uma extração documental de datas de vencimento e liquidação financeira 2026–2027. Não é um cadastro de contratos pronto para produção, não contém todos os vencimentos históricos e não estabelece política de rolagem.
+
+## 8. Definições oficiais e proveniência
+
+- A página de calendário define UDN = último dia de negociação e LF = liquidação financeira. Fonte: B3, Calendário de vencimentos de contratos financeiros, atualizado em 17/04/2026, https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/vencimentos/calendario-de-vencimentos-de-contratos-financeiros/.
+- A página de produto define para WIN: código de negociação WIN; tick mínimo de 5 pontos; valor de R$ 0,20 por ponto; meses pares; último dia de negociação e data de vencimento na quarta-feira mais próxima do dia 15, com deslocamento para a sessão seguinte quando não houver sessão na data calculada. Fonte: B3, Futuro Mini de Ibovespa, https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm.
+
+A data de atualização da página (17/04/2026) é metadado da página consultada, não deve ser usada como data original de publicação de cada contrato nem como `recorded_from` histórico do QMSI.
