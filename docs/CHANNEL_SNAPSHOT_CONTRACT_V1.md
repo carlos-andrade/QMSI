@@ -176,3 +176,21 @@ Foi criado `tests/test_snapshot.py` com fixtures sintéticas para os invariantes
 5. O snapshot não normaliza features, não produz amplitudes e não calcula probabilidades.
 
 **Gate seguinte:** executar CI, revisar os resultados e depois construir um adaptador explícito entre os resultados P/F/V/L/R e `ChannelObservation`, mantendo a proveniência de cada janela.
+
+
+## 10. Adaptador inicial de resultados — 2026-12-13
+
+Foi criado `src/qmsi/validation/snapshot_adapter.py`, com a função `adapt_channel_observation`. Ela recebe:
+- identificador do canal;
+- resultado dataclass do calculador;
+- sequência exata de eventos `SessionScopedTickEvent` consumida pelo cálculo;
+- parâmetros e versão da feature;
+- referência de evidência de completude para L.
+
+O adaptador verifica identidade e cronologia dos eventos, correspondência do resultado com símbolo/contrato/fonte/sessão/calendário quando esses metadados existem no resultado, quantidade de eventos, limites inicial/final da janela, segmento e contagens de L. Os timestamps de recepção são obtidos dos eventos originais, não inferidos a partir do resultado agregado.
+
+Para P, cuja estrutura `PriceFeatures` não carrega calendar_version nem segment_id, esses metadados são derivados dos eventos escopados. Para L, a contagem total do snapshot inclui negócios CONTINUOUS e eventos AUCTION fornecidos à função; somente segmentos CONTINUOUS são registrados como segmentos que contribuem para as features.
+
+Testes sintéticos do adaptador estão em `tests/test_snapshot_adapter.py`. Eles testam a conversão de metadados e não substituem a execução integrada dos cinco calculadores com um mesmo feed real. O chamador ainda precisa fornecer exatamente a janela usada por cada cálculo; o adaptador não consegue provar isso independentemente.
+
+**Próximo gate:** confirmar CI e executar um teste de integração que invoque os calculadores P/F/V/L/R em dados sintéticos controlados, gere as cinco observações pelo adaptador e construa um snapshot sincronizado.
