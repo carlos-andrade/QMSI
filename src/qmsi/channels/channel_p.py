@@ -168,17 +168,17 @@ def calculate_scoped_price_features(
     ):
         raise ValueError("price channel P requires CONTINUOUS segment events with segment_id")
 
-    segment_ids = {item.segment_id for item in window}
-    segment_statuses = {item.segment_status for item in window}
-    if len(segment_ids) != 1 or len(segment_statuses) != 1:
-        raise ValueError("a price window cannot mix intraday calendar segments")
-
     session_ids = {item.session_id for item in window}
     calendar_versions = {item.calendar_version for item in window}
     if len(session_ids) != 1:
         raise ValueError("a price window cannot mix calendar sessions")
     if len(calendar_versions) != 1:
         raise ValueError("a price window cannot mix calendar versions")
+
+    segment_ids = {item.segment_id for item in window}
+    segment_statuses = {item.segment_status for item in window}
+    if len(segment_ids) != 1 or len(segment_statuses) != 1:
+        raise ValueError("a price window cannot mix intraday calendar segments")
 
     raw_events = tuple(item.event for item in window)
     for previous, current in zip(raw_events, raw_events[1:]):
