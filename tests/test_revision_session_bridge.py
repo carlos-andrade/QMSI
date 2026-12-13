@@ -72,13 +72,13 @@ def test_scopes_full_effective_view_and_preserves_out_of_session_events():
     inside = _event(OPEN + timedelta(minutes=1))
     outside = _event(OPEN - timedelta(minutes=1), trade_id="outside")
     result = scope_reconciled_trade_views(
-        (_frame(OPEN + timedelta(minutes=2), (inside, outside)),),
+        (_frame(OPEN + timedelta(minutes=2), (outside, inside)),),
         _calendar(),
     )[0]
 
     assert len(result.active_scoped_events) == 2
-    assert result.active_scoped_events[0].segment_status is CalendarStatus.CONTINUOUS
-    assert result.active_scoped_events[1].session_id is None
+    assert result.active_scoped_events[0].session_id is None
+    assert result.active_scoped_events[1].segment_status is CalendarStatus.CONTINUOUS
     assert result.quarantined_event_count == 1
 
 
