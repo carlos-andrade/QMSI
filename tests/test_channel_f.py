@@ -116,13 +116,13 @@ def test_fully_classified_sell_flow_has_unit_negative_imbalance():
     assert result.aggressor_coverage == 1.0
 
 
-def test_flow_records_multiple_documented_aggressor_methods():
+def test_flow_rejects_mixed_aggressor_classification_methods():
     events = (
         scoped_event(0, 100, 2, AggressorSide.BUY, method="METHOD_A"),
         scoped_event(1, 100, 3, AggressorSide.SELL, method="METHOD_B"),
     )
-    result = calculate_scoped_flow_features(events, window_size=2)
-    assert result.aggressor_methods == ("METHOD_A", "METHOD_B")
+    with pytest.raises(ValueError, match="multiple aggressor classification methods"):
+        calculate_scoped_flow_features(events, window_size=2)
 
 
 def test_flow_rejects_non_continuous_market_segments():
