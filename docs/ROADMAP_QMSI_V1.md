@@ -73,3 +73,21 @@ Se o método quantum-inspired não superar baselines clássicos sob comparação
 
 
 Foi implementada a ponte de calendário para as visões completas do replay reconciliado: `revision_session_bridge.py` atribui sessão, versão de calendário e segmento intradiário a cada visão point-in-time, preservando eventos em quarentena e a proveniência das revisões. O código passou na CI do commit 56cdad3 (workflow 49165580180). Os testes sintéticos e a documentação foram adicionados; a CI do commit de correção dos fixtures (workflow 49165606929) ainda estava em execução no momento desta atualização. A ponte não gera snapshots: isso é intencional, pois a visão reconciliada é completa por decisão e não deve ser apresentada como uma sequência de novas chegadas. Próxima etapa: projetar e testar um construtor de snapshots que consuma explicitamente visões completas, sem reutilizar indevidamente o contrato incremental.
+
+## Visualização conceitual do QMSI V1
+
+Foram adicionadas duas pranchas vetoriais ao repositório para orientar a futura interface gráfica. São mockups de arquitetura e apresentação, não telas de um sistema operacional já implementado.
+
+### 1. Estado de mercado no gráfico
+
+![QMSI V1 — visualização conceitual do gráfico](images/QMSI_V1_GRAFICO_ESTADO.svg)
+
+A proposta separa o gráfico de preço do painel de observações P/F/V/L/R. Os canais exibem features observadas e suas janelas; não exibem probabilidades ou sinais de compra/venda ainda não definidos e calibrados.
+
+### 2. Reconciliação temporal e pipeline
+
+![QMSI V1 — replay reconciliado e snapshots](images/QMSI_V1_REPLAY_SNAPSHOTS.svg)
+
+A proposta mostra a sequência ledger bitemporal → replay reconciliado → sessão/calendário → snapshots P/F/V/L/R. Correções e cancelamentos são representados como eventos conhecidos apenas a partir do respectivo instante de recepção.
+
+**Natureza das imagens:** diagramas sintéticos de referência visual. Não usam cotações reais da B3, não afirmam equivalência com o Profit e não demonstram vantagem preditiva. A esfera/amplitudes quantum-inspired permanece fora da visualização operacional até que a definição matemática e a validação sejam aprovadas.
