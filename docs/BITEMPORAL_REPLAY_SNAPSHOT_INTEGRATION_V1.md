@@ -79,7 +79,7 @@ tests/test_point_in_time_pipeline.py verifica:
 - proveniência persistida no snapshot;
 - rejeição de contagem inconsistente e ausência de calendário.
 
-GitHub Actions, execução 296 (run ID 49134174672), commit 9db251c2f26e0b7fc6532195acd5fab36623d9de: **305 testes aprovados em 1,00 s**. A execução validou o código e os testes; commits posteriores nesta etapa alteraram apenas documentação.
+GitHub Actions, execução 305 (run ID 49134423658), commit 0165ce1f1b0df18f683a143911ee9aea183e098c: **309 testes aprovados em 1,00 s**. A execução validou o código e os testes; commits posteriores nesta etapa alteraram apenas documentação.
 
 ## Próximo gate
 
