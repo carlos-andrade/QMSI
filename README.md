@@ -34,6 +34,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Canal L (Location) V1 — definição operacional provisória](docs/CHANNEL_L_LOCATION_V1.md)
 - [Canal R (Risk) V1 — definição operacional provisória](docs/CHANNEL_R_RISK_V1.md)
 - [Protocolo de dependência entre canais V1](docs/CHANNEL_DEPENDENCE_PROTOCOL_V1.md)
+- [Contrato de snapshots sincronizados V1](docs/SYNCHRONIZED_SNAPSHOT_CONTRACT_V1.md)
 - [Metodologia de janelas do canal P V1](docs/CHANNEL_P_WINDOW_METHODOLOGY_V1.md)
 
 ## Estrutura inicial
@@ -53,6 +54,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/channels/channel_l.py`: VWAP cumulativa por sessão e localização do último negócio; exige atestado de completude do fluxo desde a abertura.
 - `src/qmsi/channels/channel_r.py`: semivariâncias direcionais, drawdown máximo e maior retorno absoluto em janela causal de tempo de relógio; não estima risco futuro.
 - `src/qmsi/validation/channel_dependence.py`: correlações de Pearson/Spearman pareadas em features numéricas sincronizadas, com cobertura e status explícitos; não calcula p-valores.
+- `src/qmsi/validation/synchronized_snapshot.py`: contrato causal de snapshots por canal, alinhamento de decisão, escopo comum e matriz sem imputação de ausências.
 - `src/qmsi/channels/windows.py`: seleção causal de janelas por quantidade de negócios e tempo de relógio, com metadados de exposição.
 - `src/qmsi/channels/window_comparison.py`: comparação pareada das duas variantes no mesmo instante de decisão, com indisponibilidade explícita.
 - `src/qmsi/channels/window_evaluation.py`: agregação descritiva de cobertura e distribuições sobre instantes de decisão fornecidos pelo chamador.
@@ -115,3 +117,8 @@ Foi adicionado o protocolo de dependência entre P/F/V/L/R e uma função descri
 
 
 Os canais P/F/V/R e seus seletores estritos agora rejeitam mistura de fontes no fluxo recebido; P também bloqueia eventos de correção/cancelamento e exige segmento contínuo no caminho calendarizado. F e V expõem `source_id` em suas estruturas de saída. A validação correspondente foi adicionada aos testes.
+
+
+O contrato de snapshots sincronizados foi implementado com validação de timestamp de decisão, último evento, receção, janela, fonte, contrato, sessão e calendário. Snapshots indisponíveis e features indefinidas permanecem ausentes (NaN), nunca zero. Replay estrito exige timestamp de receção; sem ele, o estudo fica limitado à causalidade por event-time. Os testes são sintéticos.
+
+O conjunto WINZ26 localizado no repositório B3 contém 9 observações BDI EOD esparsas e 4 observações separadas de posições em aberto, transcritas de texto indexado sem rechecagem dos PDFs binários. Não é elegível para os canais intradiários tick P/F/V/L/R. Poderá sustentar estudo diário exploratório após conferência documental, sem inferir fluxo agressor, Cumulative Delta ou VWAP intradiária.
