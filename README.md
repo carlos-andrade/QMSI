@@ -78,6 +78,6 @@ pytest
 
 ## Estado
 
-A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, registro bitemporal, replay determinístico, atribuição de sessão, integridade de eventos, adaptadores e Snapshot Orchestrator. O orquestrador foi testado com fixtures sintéticas e integra os cinco calculadores, emitindo indisponibilidade explícita quando um canal não tem aquecimento ou evidência suficiente.
+A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, registro bitemporal, replay determinístico, atribuição de sessão, integridade de eventos, adaptadores e Snapshot Orchestrator. O orquestrador foi testado com fixtures sintéticas e integra os cinco calculadores, emitindo indisponibilidade explícita quando um canal não tem aquecimento ou evidência suficiente. A CI do commit `9383549` aprovou 291 testes em 0,79 s.
 
 **Ainda não há ingestão real tick WIN, fonte autorizada validada, reconstrução operacional completa do calendário B3, validação empírica dos canais, probabilidades calibradas ou vantagem estatística demonstrada.** BDI diário não substitui tick.
