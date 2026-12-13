@@ -42,13 +42,14 @@ Implementado:
 - Trade-count Bar Builder, com 60.000 eventos por barra como referência operacional.
 
 Trabalho restante, em ordem:
-1. Calendar Artifact Registry bitemporal: versionar o conteúdo efetivo de TradingCalendar separadamente do ScheduleVersion, com valid time, knowledge/transaction time, hash e relações de supersessão. Não sobrescrever calendar_version já consumido.
-2. Auditoria de cobertura do calendário: sessões, feriados, horários especiais, leilões, pausas, segmentos e mudanças históricas. Registrar lacunas; não inferir horários.
-3. Identidade de instrumento/contrato WIN: distinguir símbolo contínuo, contrato negociável, vencimento, datas de negociação, vencimento final e política de rolagem; proibir mistura de contratos nos cálculos que exigem identidade única.
-4. Reconciliação de eventos: especificar semântica da fonte para trade_id, sequence_number, duplicidade, correção, cancelamento, timestamp e receive_timestamp; só então liberar ações CORRECTION/CANCEL.
-5. Fonte autorizada de negócios individuais: documentar direitos/licença, granularidade, campos, latência, histórico e fixtures. Não tratar BDI, EOD ou OHLCV como tick.
-6. Testes de carga e replay: volume realista, memória, latência, reprodutibilidade e comportamento em chegadas tardias.
-7. Reconstrução 60K: comparar OHLC, contagem, fronteiras e barras parciais contra exportação comparável do Profit. A equivalência permanece não comprovada até essa reconciliação.
+1. Calendar Artifact Registry bitemporal: **registry implementado e integrado ao resolvedor point-in-time**; persiste artifact_id e SHA-256 no snapshot quando usado. Falta cadastrar e auditar artefatos oficiais completos. Não sobrescrever calendar_version já consumido.
+2. Identidade bitemporal de contratos futuros: **schema/registry implementado e testado**; falta carregar registros WIN documentados e integrá-los como gate obrigatório do replay.
+3. Auditoria de cobertura do calendário: sessões, feriados, horários especiais, leilões, pausas, segmentos e mudanças históricas. Registrar lacunas; não inferir horários.
+4. Identidade de instrumento/contrato WIN: distinguir símbolo contínuo, contrato negociável, vencimento, datas de negociação, vencimento final e política de rolagem; proibir mistura de contratos nos cálculos que exigem identidade única. A política de rolagem permanece decisão separada e ainda não definida.
+5. Reconciliação de eventos: especificar semântica da fonte para trade_id, sequence_number, duplicidade, correção, cancelamento, timestamp e receive_timestamp; só então liberar ações CORRECTION/CANCEL.
+6. Fonte autorizada de negócios individuais: documentar direitos/licença, granularidade, campos, latência, histórico e fixtures. Não tratar BDI, EOD ou OHLCV como tick.
+7. Testes de carga e replay: volume realista, memória, latência, reprodutibilidade e comportamento em chegadas tardias.
+8. Reconstrução 60K: comparar OHLC, contagem, fronteiras e barras parciais contra exportação comparável do Profit. A equivalência permanece não comprovada até essa reconciliação.
 
 Gate de saída:
 - calendário e contrato selecionados point-in-time;
@@ -173,4 +174,4 @@ Resultados negativos são resultados válidos. Não será declarada vantagem sem
 
 ## 5. Próxima entrega de engenharia
 
-A próxima entrega é o **Calendar Artifact Registry bitemporal**, acompanhado de testes de imutabilidade, seleção point-in-time, revisão retroativa e conflito de versões. Em seguida, a identidade canônica do contrato WIN e a política de rolagem serão especificadas antes de avançar para ingestão de dados.
+As próximas entregas são: (a) importar artefatos oficiais de calendário e auditar sua cobertura; (b) preencher e integrar o cadastro bitemporal dos contratos WIN; (c) definir a política de rolagem com base em dados e objetivo de série; (d) concluir reconciliação e obter fonte autorizada de negócios individuais. A FASE 1 só será declarada concluída quando esses gates forem demonstrados, não apenas quando os registries estiverem implementados.
