@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from typing import Sequence
 
 from qmsi.channels.windows import select_clock_time_window
+from qmsi.market_calendar import CalendarStatus
 from qmsi.session import SessionScopedTickEvent
 
 
@@ -61,6 +62,11 @@ def calculate_scoped_risk_features(
         events, duration=duration, min_events=min_events
     )
     selected = selection.events
+    if any(
+        item.segment_status is not CalendarStatus.CONTINUOUS or not item.segment_id
+        for item in selected
+    ):
+        raise ValueError("risk channel R requires CONTINUOUS segment events with segment_id")
     latest = selected[-1]
     source_id = latest.event.source_id
     if any(item.event.source_id != source_id for item in selected):
