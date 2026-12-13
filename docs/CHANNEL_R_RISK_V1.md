@@ -29,7 +29,7 @@ A função reutiliza `select_clock_time_window` e opera sobre:
 (t-\Delta t,\ t]
 \]
 
-O instante corrente é incluído; o limite esquerdo é exclusivo. O período integral precisa estar disponível desde a abertura do segmento contínuo mais recente. A função não atravessa segmentos, leilões, pausas, sessões, calendários, símbolos ou contratos. Correções e cancelamentos são rejeitados até reconciliação. Timestamps iguais exigem sequência estritamente crescente.
+O instante corrente é incluído; o limite esquerdo é exclusivo. O seletor verifica se o horizonte solicitado cabe temporalmente desde a abertura do segmento contínuo mais recente e exige o número mínimo de negócios. Isso é um controle de warm-up, não uma prova de que o feed não possui lacunas: a função não consegue detectar negócios omitidos na origem. A função não atravessa segmentos, leilões, pausas, sessões, calendários, símbolos ou contratos. Correções e cancelamentos são rejeitados até reconciliação. Timestamps iguais exigem sequência estritamente crescente.
 
 O Canal R também rejeita mistura de `source_id` dentro da janela selecionada.
 
@@ -100,13 +100,14 @@ Correlação e redundância entre canais deverão ser quantificadas na futura an
 ## 6. Limitações e riscos metodológicos
 
 1. A janela por tempo de relógio foi escolhida para explicitar o horizonte de risco; sua duração é parâmetro obrigatório, ainda não calibrado.
-2. O drawdown é calculado somente sobre os preços presentes na janela. Não representa drawdown desde a abertura da sessão nem risco de uma posição com preço de entrada externo.
-3. Semivariância depende da frequência de observação e da sequência de negócios. Mudanças na granularidade e no feed alteram a amostra.
-4. O uso de retornos entre negócios não corrige automaticamente negócios repetidos no mesmo preço, timestamps agrupados ou microestrutura.
-5. O canal não pondera por quantidade, agressor, spread ou liquidez.
-6. Converter `Decimal` para `float` é feito para logaritmos e estatísticas; a precisão resultante é adequada a estatística descritiva, não a contabilidade de preço.
-7. Testes usam eventos sintéticos. Não demonstram qualidade de dados nem eficácia no WIN real.
-8. Não há classificação de regime, amplitude, score, previsão ou recomendação operacional.
+2. O seletor verifica warm-up temporal e mínimo de eventos, mas não prova completude do fluxo. O chamador precisa garantir cobertura e reconciliação por meio da aquisição e do manifesto de dados.
+3. O drawdown é calculado somente sobre os preços presentes na janela. Não representa drawdown desde a abertura da sessão nem risco de uma posição com preço de entrada externo.
+4. Semivariância depende da frequência de observação e da sequência de negócios. Mudanças na granularidade e no feed alteram a amostra.
+5. O uso de retornos entre negócios não corrige automaticamente negócios repetidos no mesmo preço, timestamps agrupados ou microestrutura.
+6. O canal não pondera por quantidade, agressor, spread ou liquidez.
+7. Converter `Decimal` para `float` é feito para logaritmos e estatísticas; a precisão resultante é adequada a estatística descritiva, não a contabilidade de preço.
+8. Testes usam eventos sintéticos. Não demonstram qualidade de dados nem eficácia no WIN real.
+9. Não há classificação de regime, amplitude, score, previsão ou recomendação operacional.
 
 ## 7. Testes e gate
 
