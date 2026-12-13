@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -10,6 +11,7 @@ from qmsi.market_calendar import (
     TradingSegment,
 )
 from qmsi.tick_contract import TickEvent
+from qmsi.session import scope_tick_events_with_calendar
 from qmsi.validation.revision_session_bridge import (
     ReconciledSessionFrame,
     scope_reconciled_trade_views,
@@ -89,8 +91,7 @@ def test_builds_snapshot_from_each_full_reconciled_view_without_arrival_carry():
     frame = ReconciledSessionFrame(
         decision_timestamp=DECISION,
         active_scoped_events=tuple(
-            __import__("qmsi.session", fromlist=["scope_tick_events_with_calendar"])
-            .scope_tick_events_with_calendar(events, calendar)
+            scope_tick_events_with_calendar(events, calendar)
         ),
         inactive_trade_ids=("cancelled-9",),
         applied_revision_ids=("revision-3",),
@@ -113,24 +114,17 @@ def test_builds_snapshot_from_each_full_reconciled_view_without_arrival_carry():
 
 def test_rejects_reconciled_view_with_event_received_after_decision():
     calendar = _calendar()
-    event = TickEvent(
-        event_timestamp=OPEN + timedelta(minutes=1),
-        receive_timestamp=DECISION + timedelta(seconds=1),
-        symbol="WIN",
-        contract="WINZ26",
-        price=Decimal("100000"),
-        quantity=Decimal("1"),
-        source_id="feed-a",
-        trade_id="late",
+    event = replace(_events()[0], receive_timestamp=DECISION + timedelta(seconds=1))
+    scoped = scope_tick_events_with_calendar((event,), calendar)
+    frame = ReconciledSessionFrame(
+        decision_timestamp=DECISION,
+        active_scoped_events=scoped,
+        inactive_trade_ids=(),
+        applied_revision_ids=(),
+        quarantined_event_count=0,
     )
-    frame = scope_reconciled_trade_views(
-        (type("Frame", (), {
-            "decision_timestamp": DECISION,
-            "active_events": (event,),
-            "inactive_trade_ids": (),
-            "applied_revision_ids": (),
-        })(),),
-        calendar,
-    )
-    # The session bridge itself must reject the late event before snapshotting.
-    assert frame == ()
+    with pytest.raises(ValueError, match='received after'):
+        build_snapshots_from_reconciled_session_views(
+            (frame,), calendar,
+            SnapshotParameters(trade_window_size=2, risk_duration=timedelta(minutes=5)),
+        )
