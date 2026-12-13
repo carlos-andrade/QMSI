@@ -56,6 +56,27 @@ class ResolvedTradingCalendar:
             raise ValueError("resolved schedule was not known at knowledge_cutoff")
         if self.calendar.timezone_name != self.schedule.timezone_name:
             raise ValueError("calendar and schedule timezones do not match")
+        sessions = [
+            item for item in self.calendar.sessions
+            if item.session_date == self.trading_date
+        ]
+        non_trading = [
+            item for item in self.calendar.non_trading_days
+            if item.session_date == self.trading_date
+        ]
+        if len(sessions) + len(non_trading) != 1:
+            raise ValueError(
+                "calendar must contain exactly one session or non-trading declaration "
+                "for trading_date"
+            )
+        if sessions:
+            if (
+                sessions[0].schedule_id != self.schedule.schedule_id
+                or sessions[0].source_reference != self.schedule.source_reference
+            ):
+                raise ValueError("calendar session provenance does not match schedule")
+        elif non_trading[0].source_reference != self.schedule.source_reference:
+            raise ValueError("non-trading provenance does not match schedule")
 
 
 def resolve_calendar_for_timestamp(
