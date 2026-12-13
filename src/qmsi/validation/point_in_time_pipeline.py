@@ -36,6 +36,8 @@ def _validate_event_scope(
     resolution: ResolvedTradingCalendar,
     decision: datetime,
 ) -> None:
+    if not isinstance(resolution, ResolvedTradingCalendar):
+        raise TypeError("event resolution must be ResolvedTradingCalendar")
     if event.receive_timestamp is None or event.receive_timestamp > decision:
         raise ValueError("event was not received by the decision")
     if event.event_timestamp > decision:
@@ -74,6 +76,8 @@ class PointInTimeReplayCalendarFrame:
             raise ValueError("point-in-time calendar frames require RECEIVE_TIME replay")
         if self.decision_timestamp != self.replay_frame.decision_timestamp:
             raise ValueError("decision timestamp must match replay frame")
+        if not isinstance(self.resolved_calendar, ResolvedTradingCalendar):
+            raise TypeError("resolved_calendar must be ResolvedTradingCalendar")
         if not isinstance(self.resolved_calendar, ResolvedTradingCalendar):
             raise TypeError("resolved_calendar must be ResolvedTradingCalendar")
         if self.resolved_calendar.decision_timestamp != self.decision_timestamp:
@@ -154,6 +158,7 @@ def scope_point_in_time_replay(
     previous_count = 0
     previous_knowledge_cutoff = None
     previous_receive_timestamp: datetime | None = None
+    stream_identity: tuple[str, str, str] | None = None
 
     for frame in frames:
         if not isinstance(frame, ReplayFrame):
@@ -175,6 +180,11 @@ def scope_point_in_time_replay(
         new_scopes = []
         new_resolutions = []
         for event in frame.newly_available_events:
+            identity = (event.source_id, event.symbol, event.contract)
+            if stream_identity is None:
+                stream_identity = identity
+            elif identity != stream_identity:
+                raise ValueError("replay stream cannot mix source, symbol or contract")
             if event.receive_timestamp is None:
                 raise ValueError("operational replay event lacks receive_timestamp")
             if event.receive_timestamp > decision:
