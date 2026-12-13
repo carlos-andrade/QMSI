@@ -35,6 +35,7 @@ def observation(channel, start, end, count, window, parameters):
         features={"x": 1.0},
         parameters=parameters,
         feature_version="features-v1",
+        completeness_evidence_ref=("attestation-1" if channel is ChannelId.L else None),
     )
 
 
