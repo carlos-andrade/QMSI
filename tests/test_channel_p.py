@@ -6,7 +6,8 @@ from qmsi.channels.channel_p import calculate_price_features
 from qmsi.tick_contract import EventAction, TickEvent
 
 
-def make_event(second, price, *, contract="WINZ26", sequence=None, timestamp=None,\n               source="synthetic-test", action=EventAction.TRADE):
+def make_event(second, price, *, contract="WINZ26", sequence=None, timestamp=None,
+               source="synthetic-test", action=EventAction.TRADE):
     instant = timestamp or (datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
                             + timedelta(seconds=second))
     return TickEvent(
