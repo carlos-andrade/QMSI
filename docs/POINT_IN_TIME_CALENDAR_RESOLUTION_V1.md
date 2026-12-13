@@ -46,7 +46,7 @@ tests/test_calendar_resolution.py verifica:
 - timestamp ingênuo;
 - conversão UTC para data local.
 
-Fixtures sintéticas; não são evidência de funcionamento com feed real WIN. GitHub Actions, execução 276 (run ID 49133039800), commit 344cb097c193f54d6611421c59a988282a2f5e6c: **298 testes aprovados em 1,13 s**.
+Fixtures sintéticas; não são evidência de funcionamento com feed real WIN. A resolução isolada passou na execução 276 (298 testes); a integração bitemporal completa passou na execução 296 (run ID 49134174672), com **305 testes aprovados em 1,00 s**.
 
 ## Integração implementada
 
