@@ -34,19 +34,19 @@ A dash in Emissão means no date was displayed in the captured UI; it must not b
 
 ## Semantics and interpretation
 
-Nelogica's public help article **Calendário de Contratos** states that the calendar displays contract status and dates of issuance and expiry. It explicitly states that negotiations in the next contract begin on the expiry date of the current contract (article section shown at lines 37–46).
+Nelogica's public help article **Calendário de Contratos** states that the calendar displays contract status and dates of issuance and expiry. It explicitly states that negotiations in the next contract begin on the expiry date of the current contract.
 
 Source: https://ajuda.nelogica.com.br/hc/pt-br/articles/7513138671387-Calend%C3%A1rio-de-Contratos
 
-The Nelogica article **Séries históricas** independently repeats the rule and gives a concrete WIN example: WINQ22's last trading day was 17/08/2022; from 17/08/2022 the continuous series FUTV received the new WINV22 contract. It also distinguishes FUT and FUTV roll behavior (lines 36–42).
+The Nelogica article **Séries históricas** independently repeats the rule and gives a concrete WIN example: WINQ22's last trading day was 17/08/2022; from 17/08/2022 the continuous series FUTV received the new WINV22 contract. It also distinguishes FUT and FUTV roll behavior.
 
 Source: https://ajuda.nelogica.com.br/hc/pt-br/articles/360047164712-S%C3%A9ries-hist%C3%B3ricas
 
-### Candidate first-trading dates derived from predecessor expiry
+### Candidate platform transition dates derived from predecessor expiry
 
 Applying the documented Nelogica operational rule to the expiry dates in the captured calendar produces the following candidate dates. These are **derived operational dates**, not dates independently published by B3 in the sources reviewed.
 
-| Contract | Predecessor | Predecessor expiry | Candidate first trading date | Provenance |
+| Contract | Predecessor | Predecessor expiry | Candidate start date | Provenance |
 |---|---|---:|---:|---|
 | WING26 | WINZ25 | Not present in capture | Unknown | BLOCKED |
 | WINJ26 | WING26 | 18/02/2026 | 18/02/2026 | DERIVED_FROM_PREVIOUS_CONTRACT_EXPIRY |
@@ -62,32 +62,37 @@ Applying the documented Nelogica operational rule to the expiry dates in the cap
 | WINZ27 | WINV27 | 13/10/2027 | 13/10/2027 | DERIVED_FROM_PREVIOUS_CONTRACT_EXPIRY |
 | WING28 | WINZ27 | 15/12/2027 | 15/12/2027 | DERIVED_FROM_PREVIOUS_CONTRACT_EXPIRY |
 
-Important: the predecessor expiry date is the date on which the next contract's negotiations begin according to Nelogica's platform documentation. This supports an operational candidate for a Profit-based dataset. It does not establish that the contract was first listed, issued, or made available by B3 on that date.
+The predecessor expiry is the date on which the next contract's negotiations begin according to Nelogica's platform documentation. This supports an operational candidate for a Profit-based dataset. It does not establish the date on which B3 first listed or made the contract available.
 
-Therefore:
+## B3 verification path discovered
+
+B3's official instrument taxonomy defines:
+- `TradgStartDt`: date on which trading of the financial instrument begins;
+- `TradgEndDt`: date on which trading of the financial instrument ends;
+- `XprtnDt`: instrument expiry date.
+
+These are the canonical B3 fields to compare with the candidate dates above. The B3 source audit and acquisition restrictions are documented in:
+`docs/B3_INSTRUMENT_MASTER_WIN_DATE_SOURCE_AUDIT.md`
+
+B3's historical **Pesquisa por pregão** page lists the BVBG.028.02 Instruments File and permits selection of historical dates, but prohibits automated collection (including AI tools). No file was downloaded or parsed for this update.
+
+## Data governance
 
 1. Preserve the screenshot's Emissão values as `platform_issuance_date`, with provenance identifying Nelogica Profit and this capture.
 2. Do **not** map Emissão to `first_trading_date`.
-3. Store the candidate dates above, if needed for platform replay, under a distinct field such as `platform_first_trading_date` or `candidate_first_trading_date`, with provenance `NELOGICA_RULE_DERIVED_FROM_PREVIOUS_CONTRACT_EXPIRY`.
-4. Do not populate the canonical B3 `first_trading_date` field until independently verified against B3 instrument notices, instrument master data, or other authoritative listing/trading evidence.
-5. The screenshot does not establish the historical date on which the platform first knew or displayed each contract. Do not populate bitemporal `recorded_from` from the Emissão field.
-6. Keep expiry/last trading date semantics aligned with the B3 product specification and the B3 expiry calendar; keep financial settlement date separate.
-
-## Cross-checks
-
-B3's Mini Ibovespa futures product page states that the last trading day and expiry date are the Wednesday nearest the 15th of the expiry month, subject to the next trading session rule when there is no session on that date. The B3 calendar separately distinguishes UDN (último dia de negociação) and LF (liquidação financeira).
-
-- B3 product: https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm
-- B3 financial futures expiry calendar: https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/vencimentos/calendario-de-vencimentos-de-contratos-financeiros/
+3. If platform replay needs a transition date before B3 verification, store it under a distinct field such as `candidate_platform_start_date`, provenance `NELOGICA_RULE_DERIVED_FROM_PREVIOUS_CONTRACT_EXPIRY`.
+4. Do not populate canonical B3 `first_trading_date` until the exact contract row and `TradgStartDt` have been inspected in an authorized B3 file.
+5. The screenshot does not establish the historical date on which the platform first knew or displayed each contract. Do not populate bitemporal `recorded_from` from Emissão.
+6. Keep expiry/last trading date semantics aligned with the B3 product specification and expiry calendar; keep financial settlement date separate.
 
 ## Registry impact
 
-No production `FuturesContractVersion` records are created or changed by this evidence alone. The canonical registry's `first_trading_date` remains subject to an authoritative evidence gate. The screenshot adds platform issuance observations and, through Nelogica's documented operational rule, candidate platform transition dates. These must remain separately typed and sourced.
+No production `FuturesContractVersion` records are created or changed by this evidence. Canonical `first_trading_date` remains subject to the B3 evidence gate. The screenshot contributes platform issuance observations and candidate transition dates only.
 
 ## Status
 
 - Profit UI values transcribed: COMPLETE.
 - Emissão distinguished from first trading date: COMPLETE.
 - Candidate platform transition dates derived for 12 of 13 visible contracts: COMPLETE; WING26 predecessor is outside the capture.
-- Canonical first trading dates independently verified against B3: PENDING.
+- Canonical B3 first trading dates independently verified: PENDING.
 - Production contract registry populated: NOT AUTHORIZED BY THIS EVIDENCE.
