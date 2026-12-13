@@ -18,6 +18,7 @@ from qmsi.validation.snapshot import (
     ObservationStatus,
     SegmentReference,
 )
+from qmsi.validation.event_integrity import validate_scoped_tick_stream
 
 
 _METADATA_FIELDS = {
@@ -58,6 +59,15 @@ def adapt_channel_observation(
         raise TypeError("parameters must be a mapping")
     if not isinstance(feature_version, str) or not feature_version.strip():
         raise ValueError("feature_version must be non-empty")
+
+    integrity = validate_scoped_tick_stream(
+        events,
+        allow_auctions=channel_id is ChannelId.L,
+        require_single_continuous_segment=channel_id is not ChannelId.L,
+    )
+    if not integrity.accepted:
+        codes = sorted({issue.code for issue in integrity.issues})
+        raise ValueError(f"event integrity gate rejected {channel_id.value}: {codes}")
 
     first = events[0]
     latest = events[-1]
