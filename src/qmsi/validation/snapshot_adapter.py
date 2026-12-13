@@ -130,6 +130,13 @@ def adapt_channel_observation(
     end_timestamp = getattr(features, "end_timestamp", None)
     if not isinstance(start_timestamp, datetime) or not isinstance(end_timestamp, datetime):
         raise TypeError("feature result must expose valid start/end timestamps")
+    expected_start = (
+        continuous[0].event.event_timestamp
+        if channel_id is ChannelId.L
+        else events[0].event.event_timestamp
+    )
+    if start_timestamp != expected_start:
+        raise ValueError("feature start_timestamp does not match supplied event window")
     if end_timestamp != latest.event.event_timestamp:
         raise ValueError("feature end_timestamp does not match latest supplied event")
 
