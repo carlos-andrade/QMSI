@@ -148,3 +148,8 @@ Não avançar para mapeamento definitivo de amplitudes complexas até:
 - a seleção de features ser documentada e reproduzível.
 
 Mesmo depois disso, amplitudes e fases continuarão sendo hipóteses de modelagem. A matriz de dependência não as determina matematicamente nem valida interferência.
+
+
+### Controle de fonte — aditivo 2026-12-13
+
+O seletor comum de janelas agora rejeita mistura de `source_id` em todo o fluxo recebido. P também rejeita mistura de fontes e eventos não `TRADE`; F e V incluem `source_id` nas saídas; R exige segmento `CONTINUOUS` explícito. L já exigia fonte única. Essa uniformização é necessária para que snapshots sincronizados preservem proveniência por canal.
