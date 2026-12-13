@@ -143,3 +143,16 @@ def test_adapter_preserves_event_time_only_status_metadata():
     )
     assert result.receive_timestamp_count == 1
     assert result.latest_receive_timestamp == T0 + timedelta(seconds=3)
+
+
+def test_adapter_runs_integrity_gate_and_rejects_duplicate_trade_ids():
+    events = (scoped_event(1), scoped_event(2))
+    events = (
+        replace(events[0], event=replace(events[0].event, trade_id="DUPLICATE")),
+        replace(events[1], event=replace(events[1].event, trade_id="DUPLICATE")),
+    )
+    with pytest.raises(ValueError, match="event integrity gate rejected"):
+        adapt_channel_observation(
+            ChannelId.P, features(ChannelId.P, events), events,
+            parameters={}, feature_version="synthetic-v1",
+        )
