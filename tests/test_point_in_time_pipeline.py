@@ -379,3 +379,47 @@ def test_snapshot_builder_rejects_missing_reclassification_after_cutoff_change()
             (frames[0], tampered_second),
             SnapshotParameters(3, timedelta(seconds=30), 2),
         )
+
+
+def test_point_in_time_pipeline_resolves_calendar_artifact_registry_and_persists_hash():
+    from qmsi.calendar_artifact_registry import (
+        CalendarArtifactRegistry,
+        CalendarArtifactVersion,
+    )
+
+    day = date(2026, 12, 14)
+    schedule = make_schedule("S1")
+    schedules = ScheduleRegistry((schedule,))
+    calendar = make_calendar("S1", (day,))
+    artifact = CalendarArtifactVersion(
+        artifact_id="ARTIFACT-S1-V1",
+        schedule_id="S1",
+        calendar_version=calendar.calendar_version,
+        effective_from=date(2026, 12, 1),
+        effective_until=date(2026, 12, 31),
+        published_on=date(2026, 12, 1),
+        recorded_from=date(2026, 12, 1),
+        recorded_until=None,
+        source_reference=calendar.source_reference,
+        calendar=calendar,
+    )
+    artifacts = CalendarArtifactRegistry((artifact,))
+    replay = replay_at_decisions(
+        make_events(day),
+        (decision(day),),
+        clock=ReplayClock.RECEIVE_TIME,
+    )
+
+    frames = scope_point_in_time_replay(
+        replay, schedules, artifacts, instrument=INSTRUMENT
+    )
+    assert frames[0].resolved_calendar.artifact == artifact
+
+    results = build_snapshots_from_point_in_time_replay(
+        frames,
+        SnapshotParameters(3, timedelta(seconds=30), 2),
+    )
+    snapshot = results[0].snapshot
+    assert snapshot is not None
+    assert snapshot.calendar_provenance["calendar_artifact_id"] == "ARTIFACT-S1-V1"
+    assert snapshot.calendar_provenance["calendar_artifact_sha256"] == artifact.content_sha256
