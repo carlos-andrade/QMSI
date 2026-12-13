@@ -14,6 +14,12 @@ from qmsi.validation.snapshot import (
     build_channel_snapshot,
 )
 from qmsi.validation.snapshot_adapter import adapt_channel_observation
+from qmsi.validation.event_integrity import (
+    EventIntegrityReport,
+    IntegrityIssue,
+    IntegritySeverity,
+    validate_scoped_tick_stream,
+)
 
 __all__ = [
     "PairwiseDependence",
@@ -26,4 +32,8 @@ __all__ = [
     "SegmentReference",
     "build_channel_snapshot",
     "adapt_channel_observation",
+    "EventIntegrityReport",
+    "IntegrityIssue",
+    "IntegritySeverity",
+    "validate_scoped_tick_stream",
 ]
