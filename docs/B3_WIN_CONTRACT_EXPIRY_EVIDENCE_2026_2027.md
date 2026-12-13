@@ -57,7 +57,7 @@ O registry atual exige:
 - `recorded_from`;
 - `source_reference`.
 
-A página de vencimentos fornece as datas tabuladas UDN/LF; a especificação do produto confirma que UDN coincide com a data de vencimento do WIN. As fontes consultadas não fornecem, no material recuperado, a primeira data de negociação de cada contrato, nem a data original de listagem/publicação individual de cada vencimento. Portanto:
+A página de vencimentos fornece as datas tabuladas UDN/LF; a especificação do produto confirma que UDN coincide com a data de vencimento do WIN. As fontes B3 consultadas não fornecem, no material recuperado, a primeira data de negociação de cada contrato, nem a data original de listagem/publicação individual de cada vencimento. A documentação de ajuda da Nelogica informa que o Calendário de Contratos do Profit exibe datas de emissão e vencimento e que, na data de vencimento do contrato vigente, começam as negociações do próximo. Essa fonte descreve uma funcionalidade da plataforma, mas não define a semântica contratual B3 nem fornece nesta consulta a tabela de datas; por isso, é uma pista para coleta complementar, não evidência suficiente para preencher `first_trading_date`. Fonte: https://ajuda.nelogica.com.br/hc/pt-br/articles/360047164712-S%C3%A9ries-hist%C3%B3ricas. Portanto:
 
 - não preencher `first_trading_date` por aproximação;
 - não tratar a data de captura atual da página como data de publicação original de cada contrato;
@@ -77,7 +77,7 @@ Não usar a data de vencimento como substituto automático de uma regra de rolag
 
 ## 6. Próximas verificações
 
-1. Obter documentação B3 que defina formalmente UDN e LF para essa tabela.
+1. UDN e LF estão definidos pela própria página B3: UDN = último dia de negociação; LF = liquidação financeira. Essa lacuna está encerrada.
 2. Obter evidência oficial de primeira data de negociação/listagem de cada vencimento, ou aprovar formalmente uma evolução de schema que represente esse campo como desconhecido e impeça resolução temporal antes de sua comprovação.
 3. Identificar a publicação e a data de conhecimento de cada alteração do cadastro de contratos.
 4. Conferir os símbolos de contrato efetivamente utilizados na fonte de negócios.
