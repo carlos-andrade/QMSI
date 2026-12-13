@@ -2,176 +2,133 @@
 
 **Mercado inicial:** WIN / Mini-Índice B3  
 **Plataforma:** Python  
+**Finalidade:** Combined — análise de estados e investigação preditiva  
 **Princípio:** matemática correta, implementação verificável, validação independente e vantagem estatística demonstrada.  
-**Estado deste roadmap:** 2026-12-13
+**Atualização:** 2026-12-13
 
-## 1. Situação atual
+## 1. Escopo e fronteira entre repositórios
 
-A FASE 1 — Data Engineering está parcialmente implementada. O QMSI contém contratos canônicos de eventos, calendário segmentado, Schedule Registry bitemporal, replay RECEIVE_TIME, resolução point-in-time, snapshots P/F/V/L/R, integridade pré-cálculo e agregação por contagem de negócios. A aquisição, preservação e reconciliação histórica dos dados WIN são responsabilidade do repositório B3; o QMSI consome releases versionados por meio de um contrato de integração.
+O QMSI é responsável pelo modelo quantitativo: contratos de consumo, preparação causal das observações, canais P/F/V/L/R, núcleo matemático, estados de mercado, previsão, validação, diagnóstico e eventual integração operacional.
 
-O perfil visual operacional confirmado pela captura é WINZ26 60000T. O agregador genérico foi implementado com 60.000 como parâmetro de referência. A CI do commit que introduziu seus testes aprovou 319 testes em 0,79 s (run 320, ID 49138855981). A aprovação cobre fixtures sintéticas; não prova equivalência com Profit nem validação com feed real.
+O repositório **B3** é responsável pela aquisição, preservação, parsing, reconciliação semântica, licenciamento, qualidade e publicação de datasets versionados. O QMSI não deve duplicar essas rotinas. Releases B3 são dependências externas; sua ausência bloqueia validação empírica com dados reais, mas não impede o desenvolvimento matemático, testes sintéticos e baselines.
 
-A disponibilidade e o estado dos dados WIN devem ser acompanhados no repositório B3. No QMSI, a integração com releases reais e a validação empírica do modelo permanecem pendentes; nenhuma vantagem estatística foi demonstrada.
+O formato físico e o manifesto efetivamente publicados pelo B3 devem ser inspecionados antes de implementar o adaptador definitivo. Não presumir nomes de arquivos, colunas, formatos ou semântica ainda não confirmados.
 
-## 2. Roadmap por fases e gates
+## 2. Estado técnico verificado
+
+Já existem no repositório:
+- primitivas matemáticas para estado complexo bidimensional, normalização, matriz de densidade, pureza e entropias;
+- extratores/contratos dos canais P, F, V, L e R e auditorias documentais;
+- snapshots com proveniência, fronteira temporal e política explícita de indisponibilidade;
+- replay causal e resolução temporal/bitemporal;
+- integridade de eventos e infraestrutura de calendário/identidade de contrato;
+- construtor de barras por contagem de negócios, com 60.000 como parâmetro de referência.
+
+Os testes e fixtures sintéticos verificam propriedades de implementação, não desempenho de mercado. O construtor 60K ainda não tem equivalência com Profit demonstrada. Não existe vantagem estatística ou probabilidade preditiva calibrada demonstrada.
+
+## 3. Fases e critérios de saída
 
 ### FASE 0 — Governança e especificação
 **Estado: substancialmente concluída; manutenção contínua.**
 
-Entregas:
-- escopo QMSI, princípios, hipóteses H1–H7 e critérios de validação;
-- contrato de evento tick e proveniência;
-- arquitetura modular e regras anti-leakage;
-- decisões registradas e documentação versionada.
+Escopo, arquitetura, contratos, hipóteses H1–H7 e princípios anti-leakage documentados.
 
-Gate de saída:
-- definições e interfaces revisadas;
-- nenhuma hipótese apresentada como resultado empírico.
+**Gate:** definições versionadas; hipótese, demonstração matemática e resultado empírico claramente separados.
 
-### FASE 1 — Data Engineering e cronologia point-in-time
-**Estado: parcialmente concluída; fase atual.**
+### FASE 1 — Interface de dados e matriz causal de features
+**Estado: infraestrutura interna parcial; integração com release B3 pendente.**
 
-Implementado:
-- TickEvent canônico;
-- calendário segmentado e atribuição de sessão;
-- Schedule Registry bitemporal para grades FUT WIN cadastradas;
-- replay determinístico RECEIVE_TIME;
-- resolução bitemporal por valid time e knowledge time;
-- Snapshot Orchestrator P/F/V/L/R;
-- gate de integridade pré-cálculo;
-- Trade-count Bar Builder, com 60.000 eventos por barra como referência operacional.
+Entregas QMSI:
+1. Inspecionar o manifesto e contrato efetivamente publicados pelo B3.
+2. Implementar adaptador versionado, sem lógica de aquisição.
+3. Validar identidade de instrumento/contrato, timestamps, ordenação, duplicidade, correções/cancelamentos, proveniência, checksum e semântica dos campos.
+4. Preservar event time e receive time; usar receive time nos testes operacionais quando disponível.
+5. Gerar snapshots causais e uma matriz de features com nomes, unidades, janelas, versão, disponibilidade e máscara de missingness.
+6. Impedir mistura de contratos/sessões incompatíveis e qualquer preenchimento silencioso de ausências.
 
-Trabalho restante, em ordem:
-1. Calendar Artifact Registry bitemporal: **registry implementado e integrado ao resolvedor point-in-time**; persiste artifact_id e SHA-256 no snapshot quando usado. Falta cadastrar e auditar artefatos oficiais completos. Não sobrescrever calendar_version já consumido.
-2. Identidade bitemporal de contratos futuros: **schema/registry implementado e testado**; a página oficial B3 de vencimentos foi transcrita para 2026–2027, mas o cadastro ainda não pode ser materializado: a semântica UDN/LF já foi confirmada pela B3 (UDN = último dia de negociação; LF = liquidação financeira) e registrada em `docs/B3_WIN_CONTRACT_EXPIRY_EVIDENCE_2026_2027.md`; a primeira data de negociação/listagem por contrato ainda não foi comprovada. Falta integrar a identidade como gate obrigatório do replay.
-3. Auditoria de cobertura do calendário: sessões, feriados, horários especiais, leilões, pausas, segmentos e mudanças históricas. Registrar lacunas; não inferir horários.
-4. Identidade de instrumento/contrato WIN: distinguir símbolo contínuo, contrato negociável, vencimento, datas de negociação, vencimento final e política de rolagem; proibir mistura de contratos nos cálculos que exigem identidade única. A política de rolagem permanece decisão separada e ainda não definida.
-5. Reconciliação de eventos: especificar semântica da fonte para trade_id, sequence_number, duplicidade, correção, cancelamento, timestamp e receive_timestamp; só então liberar ações CORRECTION/CANCEL.
-6. Integração com o repositório B3: definir e validar o contrato de consumo dos releases WIN publicados por B3, preservando versão, checksum, proveniência, semântica dos eventos e limitações. Não duplicar aquisição, scraping, parsing ou reconstrução histórica no QMSI.
-7. Testes de carga e replay: volume realista, memória, latência, reprodutibilidade e comportamento em chegadas tardias.
-8. Reconstrução 60K: comparar OHLC, contagem, fronteiras e barras parciais contra exportação comparável do Profit. A equivalência permanece não comprovada até essa reconciliação.
+**Gate:** release B3 identificável e reproduzível; adaptador validado contra seu contrato real; nenhuma ambiguidade crítica de cronologia ou semântica.
 
-Gate de saída:
-- calendário e contrato selecionados point-in-time;
-- fonte autorizada e semanticamente reconciliada;
-- eventos sem ambiguidades críticas ou explicitamente em quarentena;
-- replay reproduzível;
-- comparação 60K documentada, sem alegar equivalência não demonstrada.
+### FASE 2 — Auditoria empírica dos canais
+**Estado: contratos e auditoria estrutural implementados; auditoria em dados reais pendente.**
 
-### FASE 2 — Auditoria empírica dos canais P/F/V/L/R
-**Estado: contratos e auditoria estrutural implementados; validação empírica pendente.**
+Medir cobertura, missingness, estabilidade, dependência, redundância e contribuição incremental. Considerar diferenças entre janelas TRADE_COUNT, CLOCK_TIME e SESSION_CUMULATIVE. Avaliar qualidade e cobertura da classificação agressora e a evidência externa de completude exigida por L.
+
+**Gate:** relatório empírico rastreável; nenhuma independência ou contribuição incremental presumida.
+
+### FASE 3 — Representação de features e Amplitude Mapping
+**Estado: desenho matemático pendente; primitivas genéricas existentes.**
 
 Entregas:
-- especificar entradas, janelas, normalização, missingness e limitações de cada canal;
-- medir dependência e redundância em dados reais;
-- testar estabilidade por sessão, contrato e regime;
-- avaliar cobertura e qualidade do agressor;
-- verificar completude exigida pelo canal L.
+1. Definir catálogo de features, unidades, transformações, limites e política de ausências.
+2. Ajustar normalizadores exclusivamente no conjunto de treino de cada fold.
+3. Estabelecer baseline clássico com exatamente as mesmas entradas.
+4. Avaliar dimensão do espaço de estados: C² não deve ser assumido suficiente para cinco canais.
+5. Definir mapeamento real/complexo reproduzível e versionado.
+6. Só introduzir fase quando houver definição observável, temporalmente causal e testável; fase livre ou peso manual não será aceito.
+7. Comparar pure states, density matrices e representações clássicas/multidimensionais quando justificável.
 
-Gate de saída:
-- dataset auditado e rastreável;
-- contribuição incremental e redundância medidas;
-- nenhum canal tratado como independente sem evidência.
+**Gate:** mapeamento matematicamente definido, estável, testado e sem parâmetros arbitrários não estimados; comparação clássica reproduzível.
 
-### FASE 3 — Núcleo matemático quantum-inspired
-**Estado: fundamentos e primitivas iniciais existentes; integração empírica pendente.**
+### FASE 4 — Interferência, coerência e observáveis
+**Estado: primitivas parciais; interpretação de mercado e contribuição incremental pendentes.**
 
-Trabalho:
-1. Formalizar espaço de estados, base, amplitudes complexas, fase e normalização.
-2. Definir transformação reproduzível de features dos canais em amplitudes.
-3. Avaliar dimensão 2 versus espaço multidimensional.
-4. Implementar e testar matriz de densidade, hermiticidade, positividade, traço unitário, pureza e coerência.
-5. Definir observáveis e interpretação de interferência.
-6. Separar amplitudes, scores, estados latentes e probabilidades futuras calibradas.
-7. Comparar com combinações clássicas usando exatamente as mesmas entradas.
+Formalizar observáveis e medidas; testar H1–H5 por ablação e comparação controlada. Distinguir coerência matemática da matriz de densidade de persistência direcional do mercado. Entropia não será tratada automaticamente como incerteza preditiva.
 
-Gate de saída:
-- invariantes matemáticos aprovados;
-- mapeamento de features justificado e versionado;
-- hipóteses H1–H5 operacionalizadas;
-- nenhum significado físico atribuído ao mercado por analogia quântica.
+**Gate:** cada medida tem definição, domínio, invariantes, interpretação limitada e teste de contribuição incremental.
 
-### FASE 4 — Estados e previsão probabilística
-**Estado: especificação e validação pendentes.**
-
-Estados-alvo:
-- continuidade;
-- desaceleração;
-- absorção;
-- exaustão;
-- transição;
-- reversão.
-
-Trabalho:
-- definir rótulos, horizonte, critérios de confirmação e invalidação;
-- distinguir transição de reversão;
-- estabelecer política para eventos ambíguos e classes raras;
-- produzir probabilidades condicionais calibradas;
-- testar Brier Score, Log Loss, ECE, precisão, recall e matriz de confusão.
-
-Gate de saída:
-- protocolo de rotulagem anterior ao teste;
-- calibração OOS;
-- comparação com baselines simples;
-- incerteza e horizonte reportados.
-
-### FASE 5 — Validação temporal e financeira
+### FASE 5 — Estados e previsão probabilística
 **Estado: pendente.**
 
-Protocolo:
+Formalizar continuidade, desaceleração, absorção, exaustão, transição e reversão. Definir horizonte, rótulos futuros, confirmação, invalidação, classes raras e casos ambíguos antes do treino. Transição não equivale a reversão.
+
+Produzir probabilidades calibradas, não converter amplitudes ou scores diretamente em probabilidades futuras.
+
+**Gate:** protocolo de rotulagem congelado antes dos testes; métricas probabilísticas e calibração OOS reportadas contra baselines.
+
+### FASE 6 — Validação temporal, estatística e financeira
+**Estado: pendente.**
+
 - divisão cronológica e walk-forward;
-- treino/validação/teste estritamente separados;
-- purging/embargo quando houver sobreposição de labels;
-- normalizadores ajustados somente no treino;
-- ablação por canal e por componente matemático;
-- robustez por regime, contrato e período;
+- treino, validação e teste separados;
+- purging/embargo quando os horizontes dos rótulos se sobrepuserem;
+- transformações ajustadas apenas no treino;
+- ablação por canal e componente;
+- robustez por período, contrato e regime;
 - controle de múltiplas tentativas e seleção retrospectiva;
-- custos, slippage, liquidez e regras de execução realistas.
+- custos, slippage, liquidez, latência e regras de execução realistas.
 
-Métricas:
-- estatísticas: Brier, Log Loss, ECE, precisão, recall;
-- financeiras: expectativa líquida, Profit Factor, drawdown, Sharpe, Sortino, ganho/perda, giro e custos.
+Métricas estatísticas: Brier Score, Log Loss, ECE, precisão, recall e matriz de confusão.  
+Métricas financeiras: expectativa líquida, Profit Factor, drawdown, Sharpe, Sortino, ganho/perda, giro e custos.
 
-Gate de saída:
-- resultado fora da amostra;
-- robustez e incerteza documentadas;
-- vantagem incremental contra baselines demonstrada ou hipótese rejeitada.
+**Gate:** desempenho fora da amostra e incerteza documentados; ganho incremental demonstrado ou hipótese rejeitada.
 
-### FASE 6 — Integração e execução assistida
+### FASE 7 — Runtime e integração operacional
 **Estado: não iniciada.**
 
-Somente após aprovação das fases anteriores:
-- API estável de inferência;
-- observabilidade e logs de decisão;
-- integração opcional com Profit/NTSL como camada de apresentação/execução;
-- limites de risco, kill switch, reconciliação de ordens e monitoramento;
-- piloto controlado antes de qualquer operação real.
+Somente após aprovação dos gates anteriores: API de inferência, observabilidade, logs, integração opcional com Profit/NTSL, limites de risco, kill switch e piloto em simulação/paper.
 
-Gate de saída:
-- operação em paper/simulação validada;
-- comportamento de falha testado;
-- nenhuma execução automática baseada apenas em score não calibrado.
+**Gate:** falhas e degradação testadas; nenhuma execução real baseada apenas em score ou probabilidade não calibrada.
 
-## 3. Dependências críticas
+## 4. Dependências e paralelismo
 
-A sequência de dependência é:
+O adaptador B3 depende do contrato real de publicação do repositório B3. A auditoria empírica dos canais depende de releases adequados. Enquanto isso, podem avançar em paralelo: formalização do catálogo de features, estudo dimensional do espaço de estados, baselines sintéticos, especificação de rótulos e testes matemáticos.
 
-`Calendar Artifact Registry → identidade/rolagem WIN → reconciliação e fonte tick → replay confiável → auditoria empírica dos canais → núcleo quantum-inspired → estados/probabilidades → validação OOS → integração`
+A validação empírica final depende de dados reais com proveniência e semântica suficientes. Fixtures sintéticas não substituem esse requisito.
 
-O construtor 60K é uma projeção derivada paralela do fluxo de eventos; não substitui a fonte tick nem bloqueia a investigação de propriedades que não dependam da equivalência visual com o Profit.
+## 5. Hipóteses de pesquisa
 
-## 4. Critérios de parada
+- H1: interferência entre canais acrescenta informação às mesmas entradas combinadas convencionalmente.
+- H2: coerência relaciona-se mensuravelmente com persistência ou instabilidade.
+- H3: divergência entre canais ajuda a detectar mudança de dinâmica.
+- H4: fluxo, volume e deslocamento identificam absorção melhor que referências.
+- H5: entropia acrescenta informação sobre incerteza ou transição.
+- H6: o modelo melhora previsões probabilísticas frente a baselines.
+- H7: o resultado generaliza para períodos e regimes não utilizados no desenvolvimento.
 
-O projeto deve simplificar ou interromper componentes quando:
-- não houver fonte com direitos e granularidade suficientes;
-- a cronologia operacional não puder ser demonstrada;
-- um canal não tiver qualidade ou contribuição incremental;
-- interferência/coerência/entropia não superarem baselines clássicos;
-- probabilidades não forem calibráveis ou não generalizarem;
-- custos eliminarem a expectativa líquida.
+Cada hipótese requer hipótese nula, variáveis, horizonte, baseline, métrica e critério de rejeição definidos antes do teste. Resultados negativos são válidos.
 
-Resultados negativos são resultados válidos. Não será declarada vantagem sem evidência OOS independente.
+## 6. Critérios de parada
 
-## 5. Próxima entrega de engenharia
+Simplificar ou remover componentes se não houver dados adequados, cronologia demonstrável, contribuição incremental, calibração ou generalização. Se estruturas quantum-inspired não superarem baselines clássicos sob comparação justa, elas não devem permanecer apenas por elegância matemática.
 
-As próximas entregas do QMSI são: (a) formalizar o contrato de integração com releases versionados do repositório B3; (b) consolidar a transformação causal P/F/V/L/R → amplitudes complexas, incluindo política de missingness e normalização; (c) implementar um baseline clássico com as mesmas entradas; (d) definir e testar a representação de fase/interferência sem arbitrariedade; (e) formalizar rótulos e horizontes dos estados de mercado. A FASE 1 do QMSI será concluída quando a integração, a cronologia point-in-time e os gates internos forem demonstrados. A aquisição e a reconciliação da série histórica permanecem sob responsabilidade do repositório B3.
+**Regra central:** primeiro demonstrar; depois validar; finalmente executar.
