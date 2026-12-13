@@ -4,6 +4,7 @@ from qmsi.validation.calendar_resolution import (
     CalendarResolutionError,
     ResolvedTradingCalendar,
     resolve_calendar_for_decision,
+    resolve_calendar_for_timestamp,
 )
 from qmsi.validation.channel_dependence import (
     PairwiseDependence,
@@ -46,6 +47,7 @@ __all__ = [
     "CalendarResolutionError",
     "ResolvedTradingCalendar",
     "resolve_calendar_for_decision",
+    "resolve_calendar_for_timestamp",
     "PairwiseDependence",
     "calculate_pairwise_dependence",
     "AvailabilityBasis",
