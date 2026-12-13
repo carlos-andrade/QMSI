@@ -164,3 +164,11 @@ def test_non_utc_timestamp_is_rejected_even_when_timezone_aware():
     non_utc = datetime(2026, 12, 12, 15, 0, tzinfo=timezone(timedelta(hours=2)))
     with pytest.raises(ValueError, match="normalized to UTC"):
         build_channel_snapshot(non_utc, snapshot_items())
+
+
+def test_snapshot_model_rejects_identity_mutation_after_build():
+    from dataclasses import replace
+
+    result = build_channel_snapshot(T0 + timedelta(seconds=4), snapshot_items())
+    with pytest.raises(ValueError, match="identity must match"):
+        replace(result, contract="WING27")
