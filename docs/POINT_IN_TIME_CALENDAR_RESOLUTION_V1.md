@@ -44,7 +44,7 @@ tests/test_calendar_resolution.py verifica:
 - timestamp ingênuo;
 - conversão UTC para data local.
 
-Fixtures sintéticas; não são evidência de funcionamento com feed real WIN. GitHub Actions, execução 273, commit 344cb097c193f54d6611421c59a988282a2f5e6c: **298 testes aprovados em 1,13 s**.
+Fixtures sintéticas; não são evidência de funcionamento com feed real WIN. GitHub Actions, execução 276 (run ID 49133039800), commit 344cb097c193f54d6611421c59a988282a2f5e6c: **298 testes aprovados em 1,13 s**.
 
 ## Próximo gate
 
