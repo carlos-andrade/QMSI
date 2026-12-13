@@ -23,6 +23,7 @@ class FlowFeatures:
 
     symbol: str
     contract: str
+    source_id: str
     session_id: str
     calendar_version: str
     segment_id: str
@@ -123,6 +124,7 @@ def calculate_scoped_flow_features(
     return FlowFeatures(
         symbol=symbol,
         contract=contract,
+        source_id=first.event.source_id,
         session_id=session_id,
         calendar_version=calendar_version,
         segment_id=segment_id,
