@@ -194,3 +194,19 @@ Para P, cuja estrutura `PriceFeatures` não carrega calendar_version nem segment
 Testes sintéticos do adaptador estão em `tests/test_snapshot_adapter.py`. Eles testam a conversão de metadados e não substituem a execução integrada dos cinco calculadores com um mesmo feed real. O chamador ainda precisa fornecer exatamente a janela usada por cada cálculo; o adaptador não consegue provar isso independentemente.
 
 **Próximo gate:** confirmar CI e executar um teste de integração que invoque os calculadores P/F/V/L/R em dados sintéticos controlados, gere as cinco observações pelo adaptador e construa um snapshot sincronizado.
+
+
+## 11. Integração sintética dos cinco calculadores — 2026-12-13
+
+Foi criado `tests/test_snapshot_integration.py`. O teste invoca os calculadores efetivos:
+- `calculate_scoped_price_features` (P);
+- `calculate_scoped_flow_features` (F);
+- `calculate_scoped_volume_features` (V);
+- `calculate_scoped_location_features` (L);
+- `calculate_scoped_risk_features` (R).
+
+Os resultados são convertidos pelo adaptador, reunidos em um snapshot e verificados quanto à identidade, janelas, contagens e disponibilidade temporal. O fixture contém dez eventos artificiais, com agressor classificado por uma etiqueta sintética e timestamps de recepção simulados.
+
+**Não são cotações WIN, não são observações reais da B3 e não validam a completude de um feed.** O identificador de evidência de L no teste é explicitamente sintético.
+
+A execução de CI para este novo teste está em andamento no momento desta atualização. A aprovação anterior da suíte, com 249 testes, corresponde ao commit `f6acec0` e antecede este teste de integração. O resultado da execução mais recente será registrado separadamente após confirmação.
