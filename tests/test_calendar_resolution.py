@@ -110,7 +110,7 @@ def test_retroactive_correction_does_not_rewrite_earlier_decision():
     )
     registry = ScheduleRegistry((original, correction))
     early = resolve_calendar_for_decision(
-        registry, {"V1": calendar("V1"), "V2": calendar("V2")},
+        registry, {"V1": calendar("V1", date(2026, 6, 19)), "V2": calendar("V2", date(2026, 6, 19))},
         instrument="FUT WIN", decision_timestamp=decision(day=date(2026, 6, 19)),
     )
     later = resolve_calendar_for_decision(
