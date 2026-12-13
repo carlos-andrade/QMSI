@@ -34,6 +34,7 @@ class ChannelWindowComparison:
     same_parameters: bool
     event_time_span_relation: str
     event_set_equivalence: str
+    event_identity_basis: str | None
 
 
 def compare_snapshot_windows(
@@ -70,6 +71,20 @@ def compare_snapshot_windows(
         else:
             relation = "DISJOINT_SPANS"
 
+        if (
+            left.event_membership_sha256 is not None
+            and right.event_membership_sha256 is not None
+            and left.event_identity_basis == right.event_identity_basis
+        ):
+            membership_relation = (
+                "MATCH" if left.event_membership_sha256 == right.event_membership_sha256
+                else "MISMATCH"
+            )
+            identity_basis = left.event_identity_basis
+        else:
+            membership_relation = "NOT_PROVABLE"
+            identity_basis = None
+
         reports.append(ChannelWindowComparison(
             channel_a=left.channel_id.value,
             channel_b=right.channel_id.value,
@@ -87,6 +102,7 @@ def compare_snapshot_windows(
             same_end=same_end,
             same_parameters=same_parameters,
             event_time_span_relation=relation,
-            event_set_equivalence="NOT_PROVABLE_FROM_SNAPSHOT",
+            event_set_equivalence=membership_relation,
+            event_identity_basis=identity_basis,
         ))
     return tuple(reports)
