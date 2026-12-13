@@ -43,9 +43,12 @@ def _validate_stream(
     if any(not isinstance(item, SessionScopedTickEvent) for item in stream):
         raise TypeError("events must contain SessionScopedTickEvent instances")
 
+    source_id = stream[0].event.source_id
     previous = None
     for item in stream:
         current = item.event
+        if current.source_id != source_id:
+            raise ValueError("a channel window stream cannot mix data sources")
         if current.event_action is not EventAction.TRADE:
             raise ValueError(
                 "price windows accept executed TRADE events only; corrections/cancellations require reconciliation"
