@@ -19,7 +19,12 @@ from qmsi.validation.snapshot import (
     build_channel_snapshot,
 )
 from qmsi.validation.snapshot_adapter import adapt_channel_observation
-from qmsi.validation.point_in_time_pipeline import (\n    PointInTimeReplayCalendarFrame,\n    build_snapshots_from_point_in_time_replay,\n    scope_point_in_time_replay,\n)\nfrom qmsi.validation.replay import ReplayClock, ReplayFrame, replay_at_decisions
+from qmsi.validation.point_in_time_pipeline import (
+    PointInTimeReplayCalendarFrame,
+    build_snapshots_from_point_in_time_replay,
+    scope_point_in_time_replay,
+)
+from qmsi.validation.replay import ReplayClock, ReplayFrame, replay_at_decisions
 from qmsi.validation.replay_calendar import (
     ReplayCalendarFrame,
     scope_operational_replay,
@@ -55,7 +60,10 @@ __all__ = [
     "IntegrityIssue",
     "IntegritySeverity",
     "validate_scoped_tick_stream",
-    "PointInTimeReplayCalendarFrame",\n    "scope_point_in_time_replay",\n    "build_snapshots_from_point_in_time_replay",\n    "ReplayClock",
+    "PointInTimeReplayCalendarFrame",
+    "scope_point_in_time_replay",
+    "build_snapshots_from_point_in_time_replay",
+    "ReplayClock",
     "ReplayFrame",
     "replay_at_decisions",
     "ReplayCalendarFrame",
