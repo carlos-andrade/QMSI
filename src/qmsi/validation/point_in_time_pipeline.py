@@ -60,6 +60,9 @@ class PointInTimeReplayCalendarFrame:
                 self.replay_frame.newly_available_events
             ):
                 raise ValueError("visible prefix must end with this frame's new arrivals")
+            if suffix != self.newly_scoped_events:
+                raise ValueError("incremental scopes must match the visible prefix scopes")
+        previous_receive: datetime | None = None
         for item in self.visible_scoped_events:
             if item.event.receive_timestamp is None:
                 raise ValueError("visible event lacks receive_timestamp")
@@ -67,6 +70,21 @@ class PointInTimeReplayCalendarFrame:
                 raise ValueError("visible event was received after decision")
             if item.event.event_timestamp > self.decision_timestamp:
                 raise ValueError("visible event timestamp is after decision")
+            if previous_receive is not None and item.event.receive_timestamp < previous_receive:
+                raise ValueError("visible prefix must preserve receive-time order")
+            previous_receive = item.event.receive_timestamp
+        expected_visible = scope_tick_events_with_calendar(
+            tuple(item.event for item in self.visible_scoped_events),
+            self.resolved_calendar.calendar,
+        )
+        if expected_visible != self.visible_scoped_events:
+            raise ValueError("visible event scopes do not match resolved calendar")
+        expected_new = scope_tick_events_with_calendar(
+            self.replay_frame.newly_available_events,
+            self.resolved_calendar.calendar,
+        )
+        if expected_new != self.newly_scoped_events:
+            raise ValueError("incremental event scopes do not match resolved calendar")
 
 
 def scope_point_in_time_replay(
