@@ -7,11 +7,11 @@
 
 ## 1. Situação atual
 
-A FASE 1 — Data Engineering está parcialmente implementada. O repositório contém contratos canônicos de eventos, calendário segmentado, Schedule Registry bitemporal, replay RECEIVE_TIME, resolução point-in-time, snapshots P/F/V/L/R, integridade pré-cálculo e agregação por contagem de negócios.
+A FASE 1 — Data Engineering está parcialmente implementada. O QMSI contém contratos canônicos de eventos, calendário segmentado, Schedule Registry bitemporal, replay RECEIVE_TIME, resolução point-in-time, snapshots P/F/V/L/R, integridade pré-cálculo e agregação por contagem de negócios. A aquisição, preservação e reconciliação histórica dos dados WIN são responsabilidade do repositório B3; o QMSI consome releases versionados por meio de um contrato de integração.
 
 O perfil visual operacional confirmado pela captura é WINZ26 60000T. O agregador genérico foi implementado com 60.000 como parâmetro de referência. A CI do commit que introduziu seus testes aprovou 319 testes em 0,79 s (run 320, ID 49138855981). A aprovação cobre fixtures sintéticas; não prova equivalência com Profit nem validação com feed real.
 
-Não há ingestão real trade-by-trade WIN autorizada e validada, nem vantagem estatística demonstrada.
+A disponibilidade e o estado dos dados WIN devem ser acompanhados no repositório B3. No QMSI, a integração com releases reais e a validação empírica do modelo permanecem pendentes; nenhuma vantagem estatística foi demonstrada.
 
 ## 2. Roadmap por fases e gates
 
@@ -47,7 +47,7 @@ Trabalho restante, em ordem:
 3. Auditoria de cobertura do calendário: sessões, feriados, horários especiais, leilões, pausas, segmentos e mudanças históricas. Registrar lacunas; não inferir horários.
 4. Identidade de instrumento/contrato WIN: distinguir símbolo contínuo, contrato negociável, vencimento, datas de negociação, vencimento final e política de rolagem; proibir mistura de contratos nos cálculos que exigem identidade única. A política de rolagem permanece decisão separada e ainda não definida.
 5. Reconciliação de eventos: especificar semântica da fonte para trade_id, sequence_number, duplicidade, correção, cancelamento, timestamp e receive_timestamp; só então liberar ações CORRECTION/CANCEL.
-6. Fonte autorizada de negócios individuais: documentar direitos/licença, granularidade, campos, latência, histórico e fixtures. Não tratar BDI, EOD ou OHLCV como tick.
+6. Integração com o repositório B3: definir e validar o contrato de consumo dos releases WIN publicados por B3, preservando versão, checksum, proveniência, semântica dos eventos e limitações. Não duplicar aquisição, scraping, parsing ou reconstrução histórica no QMSI.
 7. Testes de carga e replay: volume realista, memória, latência, reprodutibilidade e comportamento em chegadas tardias.
 8. Reconstrução 60K: comparar OHLC, contagem, fronteiras e barras parciais contra exportação comparável do Profit. A equivalência permanece não comprovada até essa reconciliação.
 
@@ -174,4 +174,4 @@ Resultados negativos são resultados válidos. Não será declarada vantagem sem
 
 ## 5. Próxima entrega de engenharia
 
-As próximas entregas são: (a) importar artefatos oficiais de calendário e auditar sua cobertura; (b) completar a evidência de primeira listagem por contrato e então preencher o cadastro bitemporal WIN;  (c) definir a política de rolagem com base em dados e objetivo de série; (d) concluir reconciliação e obter fonte autorizada de negócios individuais. A FASE 1 só será declarada concluída quando esses gates forem demonstrados, não apenas quando os registries estiverem implementados.
+As próximas entregas do QMSI são: (a) formalizar o contrato de integração com releases versionados do repositório B3; (b) consolidar a transformação causal P/F/V/L/R → amplitudes complexas, incluindo política de missingness e normalização; (c) implementar um baseline clássico com as mesmas entradas; (d) definir e testar a representação de fase/interferência sem arbitrariedade; (e) formalizar rótulos e horizontes dos estados de mercado. A FASE 1 do QMSI será concluída quando a integração, a cronologia point-in-time e os gates internos forem demonstrados. A aquisição e a reconciliação da série histórica permanecem sob responsabilidade do repositório B3.
