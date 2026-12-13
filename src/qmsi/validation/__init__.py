@@ -1,6 +1,6 @@
 """Validation utilities for QMSI research."""
 
-from qmsi.validation.channel_dependence import (
+from qmsi.validation.calendar_resolution import (\n    CalendarResolutionError,\n    ResolvedTradingCalendar,\n    resolve_calendar_for_decision,\n)\nfrom qmsi.validation.channel_dependence import (
     PairwiseDependence,
     calculate_pairwise_dependence,
 )
@@ -33,7 +33,7 @@ from qmsi.validation.event_integrity import (
 )
 
 __all__ = [
-    "PairwiseDependence",
+    "CalendarResolutionError",\n    "ResolvedTradingCalendar",\n    "resolve_calendar_for_decision",\n    "PairwiseDependence",
     "calculate_pairwise_dependence",
     "AvailabilityBasis",
     "ChannelId",
