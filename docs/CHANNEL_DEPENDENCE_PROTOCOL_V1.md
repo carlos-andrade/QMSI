@@ -103,7 +103,7 @@ A função `calculate_pairwise_dependence(features, min_observations=30)` produz
 - número de observações completas;
 - cobertura em relação às linhas disponíveis;
 - correlação de Pearson;
-- correlação de Spearman;
+- correlação de Spearman, calculada como Pearson sobre postos médios (*average ranks*) para tratar empates sem exigir SciPy;
 - status `OK`, `INSUFFICIENT_OBSERVATIONS` ou `CONSTANT_FEATURE`.
 
 Valida índice temporal timezone-aware, crescente e único; exige nomes únicos, colunas numéricas, pelo menos duas features e ausência de infinitos. Dados ausentes são tratados par a par e a cobertura fica explícita.
