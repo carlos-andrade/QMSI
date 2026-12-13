@@ -1,10 +1,10 @@
 """Bitemporal replay-to-snapshot pipeline.
 
-Each decision resolves the calendar valid for its exchange-local date using
-only schedule knowledge conservatively available before that date. The visible
-receive-time prefix is re-scoped under that decision's calendar version, so a
-later retroactive correction cannot mutate earlier frames or mix calendar
-versions inside one snapshot.
+Each decision resolves its own session calendar. Every visible event is then
+resolved on its event date using the schedule knowledge available at that
+decision. This separates valid time from knowledge time, handles late arrivals
+and retroactive corrections, and prevents mixed calendar versions within the
+active session snapshot.
 """
 from __future__ import annotations
 
@@ -12,11 +12,10 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Mapping, Sequence
 
-from qmsi.market_calendar import TradingCalendar
+from qmsi.market_calendar import CalendarStatus, TradingCalendar
 from qmsi.schedule_registry import ScheduleRegistry
 from qmsi.session import SessionScopedTickEvent, scope_tick_events_with_calendar
 from qmsi.validation.calendar_resolution import (
-    CalendarResolutionError,
     ResolvedTradingCalendar,
     resolve_calendar_for_decision,
     resolve_calendar_for_timestamp,
@@ -102,11 +101,11 @@ def scope_point_in_time_replay(
 ) -> tuple[PointInTimeReplayCalendarFrame, ...]:
     """Resolve and apply the correct bitemporal calendar independently per decision.
 
-    The raw arrival ledger is retained in receive order. At each decision the
-    full visible prefix is reclassified against the calendar selected for that
-    decision. This deliberately does not reuse prior frame classifications:
-    a retroactive schedule correction may affect a later decision, but never
-    changes a frame already emitted for an earlier decision.
+    The raw arrival ledger is retained in receive order. At each decision every
+    visible event is resolved against its own event date using the knowledge
+    cutoff for that decision. Prior frames remain immutable; a retroactive
+    correction can affect later classifications only when it was known by the
+    later decision's conservative cutoff.
     """
     if not isinstance(registry, ScheduleRegistry):
         raise TypeError("registry must be a ScheduleRegistry")
@@ -268,8 +267,8 @@ def build_snapshots_from_point_in_time_replay(
         quarantined_count = sum(
             item.session_id is None
             or item.segment_status not in {
-                __import__("qmsi.market_calendar", fromlist=["CalendarStatus"]).CalendarStatus.CONTINUOUS,
-                __import__("qmsi.market_calendar", fromlist=["CalendarStatus"]).CalendarStatus.AUCTION,
+                CalendarStatus.CONTINUOUS,
+                CalendarStatus.AUCTION,
             }
             for item in frame.visible_scoped_events
         )
