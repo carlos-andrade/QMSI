@@ -250,3 +250,12 @@ O adaptador agora executa `validate_scoped_tick_stream` antes de aceitar a obser
 - IDs de negócios duplicados, correções/cancelamentos não reconciliados, identidade mista, timestamps regressivos e escopo de calendário inválido bloqueiam a adaptação.
 
 A política continua sem exigir receive_timestamp por padrão: a ausência reduz a evidência para `EVENT_TIME_ONLY`, em vez de descartar automaticamente dados de pesquisa histórica. A decisão final sobre causalidade operacional é feita pelo construtor do snapshot.
+
+
+## 15. CI após integração do gate de integridade — 2026-12-13
+
+A primeira execução após ligar o gate ao adaptador encontrou uma falha exclusivamente no teste: faltava importar `dataclasses.replace` no arquivo de teste. A implementação do validador não foi apontada como causa. O import foi corrigido no commit `230abc1`.
+
+**Execução 229:** GitHub Actions `success`; **264 passed in 0.93s**. A execução incluiu a integração P/F/V/L/R, o gate de integridade pré-cálculo, a rejeição de IDs duplicados no adaptador e as validações do modelo de snapshot.
+
+A contagem representa testes automatizados, não amostras de mercado. Nenhum resultado empírico sobre WIN foi produzido.
