@@ -16,6 +16,9 @@ Política semântica desta V1:
 - `CANCEL`: tombstone que remove o negócio da visão ativa;
 - revisões são ordenadas por `knowledge_time`, nunca pelo timestamp do negócio;
 - somente revisões com `knowledge_time <= decision_timestamp` são aplicadas;
+- negócio original só integra a visão se `receive_timestamp <= decision_timestamp`;
+- negócio recebido com `event_timestamp` posterior à decisão é rejeitado;
+- substituição exige `receive_timestamp` igual a `knowledge_time` e não pode ter `event_timestamp` posterior à decisão;
 - múltiplas substituições sequenciais são permitidas;
 - revisão após cancelamento, referências órfãs, IDs duplicados, revisões concorrentes no mesmo instante e identidade incompatível são rejeitados.
 
@@ -29,6 +32,9 @@ A política `REPLACE` é um contrato canônico do QMSI, não uma afirmação sob
 
 O ledger rejeita:
 - negócio original sem `trade_id` ou `receive_timestamp`;
+- negócio original ainda não recebido na decisão (é omitido da visão, não antecipado);
+- negócio recebido com timestamp de evento posterior à decisão;
+- substituição sem timestamp de recepção, com recepção divergente de `knowledge_time` ou timestamp de evento futuro;
 - revisão órfã ou recebida antes do negócio original;
 - duplicidade de identificadores;
 - duas revisões para o mesmo negócio no mesmo `knowledge_time`;
@@ -44,7 +50,8 @@ Os testes são sintéticos e verificam:
 - correção tardia não afeta decisão anterior;
 - cancelamento só afeta decisões a partir do conhecimento;
 - múltiplas substituições em ordem temporal;
-- órfãos, IDs duplicados, revisões concorrentes, pós-cancelamento e identidade inválida.
+- órfãos, IDs duplicados, revisões concorrentes, pós-cancelamento e identidade inválida;
+- negócio original ainda não recebido, negócio futuro e substituição com timestamps inconsistentes.
 
 Esses testes validam a lógica do ledger; não validam a compatibilidade com dados reais B3.
 
