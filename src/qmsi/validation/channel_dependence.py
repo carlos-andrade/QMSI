@@ -95,7 +95,11 @@ def calculate_pairwise_dependence(
                 continue
 
             pearson = float(paired[name_a].corr(paired[name_b], method="pearson"))
-            spearman = float(paired[name_a].corr(paired[name_b], method="spearman"))
+            # Spearman is Pearson correlation over average ranks. This avoids
+            # pandas' optional SciPy dependency and handles tied ranks.
+            rank_a = paired[name_a].rank(method="average")
+            rank_b = paired[name_b].rank(method="average")
+            spearman = float(rank_a.corr(rank_b, method="pearson"))
             if not math.isfinite(pearson) or not math.isfinite(spearman):
                 raise ArithmeticError("correlation calculation produced non-finite output")
             results.append(PairwiseDependence(
