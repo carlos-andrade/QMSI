@@ -75,3 +75,8 @@ As quantidades permanecem como \`Decimal\` para evitar conversões prematuras pa
 \`tests/test_channel_v.py\` verifica soma, média, mediana par/ímpar, máximo, participação do maior negócio, limites e comportamento do HHI, independência da classificação do agressor, rejeição de leilão, empate temporal sem sequência, janela incompleta e tamanho inválido.
 
 Todos os testes usam fixtures sintéticas. Nenhum feed WIN foi validado empiricamente.
+
+
+### Proveniência — aditivo 2026-12-13
+
+`VolumeFeatures` expõe `source_id`. O seletor compartilhado de janelas rejeita fluxos de entrada que misturem fontes. Não combinar feeds no mesmo fluxo canônico; reconciliação entre fornecedores exige etapa própria, documentada e auditável.
