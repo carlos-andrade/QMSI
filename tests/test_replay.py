@@ -59,8 +59,8 @@ def test_receive_time_replay_preserves_late_arrival_instead_of_reordering_by_eve
         (T0 + timedelta(seconds=3), T0 + timedelta(seconds=4)),
         clock=ReplayClock.RECEIVE_TIME,
     )
-    assert frames[0].available_events == (stream[0],)
-    assert frames[1].available_events == stream
+    assert frames[0].newly_available_events == (stream[0],)
+    assert frames[1].newly_available_events == (stream[1],)
     assert frames[1].late_arrival_count == 1
     assert frames[1].max_event_timestamp_seen == T0 + timedelta(seconds=2)
 
@@ -111,7 +111,7 @@ def test_receive_time_ties_preserve_capture_order():
         (T0 + timedelta(seconds=3),),
         clock=ReplayClock.RECEIVE_TIME,
     )
-    assert frame.available_events == stream
+    assert frame.newly_available_events == stream
     assert frame.late_arrival_count == 1
 
 
