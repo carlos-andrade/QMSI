@@ -30,11 +30,11 @@ As janelas não são equivalentes. P/F/V usam contagem de negócios; R usa tempo
 
 ## 3. Protocolo obrigatório de sincronização
 
-Cada linha da matriz deve representar um **instante de decisão** (t_k), identificado por timestamp UTC único e crescente.
+Cada linha da matriz deve representar um **instante de decisão** \(t_k\), identificado por timestamp UTC único e crescente.
 
-Para cada (t_k):
+Para cada \(t_k\):
 
-- todas as features devem usar somente eventos com timestamp de ocorrência menor ou igual a (t_k);
+- todas as features devem usar somente eventos com timestamp de ocorrência menor ou igual a \(t_k\);
 - guardar o timestamp do último evento efetivamente consumido por cada canal;
 - guardar o tipo e a extensão efetiva da janela de cada canal;
 - registrar símbolo, contrato, sessão, versão de calendário, fonte, versão do código e parâmetros;
@@ -42,7 +42,7 @@ Para cada (t_k):
 - não preencher features ausentes com zero;
 - não deslocar valores para frente nem usar interpolação que introduza observações futuras;
 - não misturar feeds, contratos, sessões ou calendários;
-- evitar que uma feature calculada em (t_k) incorpore negócios recebidos depois da decisão, se o sistema for simular disponibilidade em tempo real. Nesse caso, usar também receive_timestamp e definir a política de latência.
+- evitar que uma feature calculada em \(t_k\) incorpore negócios recebidos depois da decisão, se o sistema for simular disponibilidade em tempo real. Nesse caso, usar também receive_timestamp e definir a política de latência.
 
 O índice do DataFrame de entrada do módulo deve ser um `DatetimeIndex` UTC, único e crescente. Uma linha é uma observação sincronizada; NaN representa indisponibilidade, não neutralidade.
 
@@ -70,15 +70,15 @@ Transformações, normalização e seleção final precisam ser ajustadas apenas
 
 ### 5.1 P e R — variação realizada versus semivariâncias
 
-Para a mesma sequência de retornos logarítmicos (r_i):
+Para a mesma sequência de retornos logarítmicos \(r_i\):
 
-[
+\[
 RV=\sum_{i=1}^{n}r_i^2
-]
+\]
 
-[
+\[
 SV^-+SV^+=\frac{1}{n}\sum_{i=1}^{n}r_i^2=\frac{RV}{n}
-]
+\]
 
 Logo, a soma das semivariâncias é exatamente a variação realizada média por retorno. Não deve ser contada como nova informação independente. O possível conteúdo adicional de R está na decomposição negativa/positiva e no drawdown, que depende da ordem da trajetória.
 
