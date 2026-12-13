@@ -22,7 +22,7 @@ O repositório **B3** adquire, preserva, faz parsing, reconcilia, licencia, audi
 | 0 | Governança, especificação, hipóteses e arquitetura | Substancialmente concluída |
 | 1 | Adaptador de releases B3, cronologia e matriz causal | Infraestrutura interna parcial; release real pendente |
 | 2 | Auditoria empírica P/F/V/L/R, cobertura, dependência e contribuição incremental | Estrutural concluída; dados reais pendentes |
-| 3 | Feature Registry, normalização, missingness e baseline clássico | Registry/Transformer, catálogo e auditoria descritiva implementados; CI da última alteração pendente; baseline pendente |
+| 3 | Feature Registry, normalização, missingness e baseline clássico | Registry/Transformer, catálogo, auditoria de qualidade e anotação registry-aware de dependência implementados; CI da última alteração pendente; baseline pendente |
 | 4 | Dimensão do espaço, amplitudes, fase, interferência, coerência e observáveis | Pesquisa/especificação pendente |
 | 5 | Rótulos de estados e previsão probabilística calibrada | Pendente |
 | 6 | Walk-forward, OOS, ablação, robustez e validação financeira | Pendente |
@@ -39,7 +39,7 @@ Medir cobertura, missingness, dependência, redundância e contribuição increm
 **Gate:** relatório empírico rastreável; independência não presumida.
 
 ### FASE 3 — Features e baseline
-Catálogo candidato de 27 features implementado e alinhado às saídas atuais; transformer ajustado apenas no treino de cada fold; auditoria descritiva reporta cobertura, missingness, cardinalidade e quartis sem decidir automaticamente a inclusão. Próximo: executar a auditoria em releases reais e estudar estabilidade/dependência. O baseline clássico depende de rótulos e horizonte formalizados; não inventar targets para antecipar essa etapa.
+Catálogo candidato de 27 features implementado e alinhado às saídas atuais; transformer ajustado apenas no treino de cada fold; auditoria descritiva reporta cobertura, missingness, cardinalidade e quartis sem decidir automaticamente a inclusão. Próximo: executar qualidade e dependência em releases reais e estudar estabilidade por sessão/regime; correlação é apenas descritiva. O baseline clássico depende de rótulos e horizonte formalizados; não inventar targets para antecipar essa etapa.
 
 **Gate:** pipeline causal reproduzível e baseline mensurável.
 
@@ -69,4 +69,4 @@ H1 interferência agrega informação; H2 coerência relaciona-se a persistênci
 
 Se o método quantum-inspired não superar baselines clássicos sob comparação justa, simplificar ou remover a complexidade. Fixtures sintéticas não substituem dados reais. Não declarar vantagem sem validação independente fora da amostra.
 
-**Próxima entrega:** estabilizar CI da auditoria, aplicar qualidade/cobertura a um release real B3 quando seu contrato estiver publicado e estudar redundância/ablação. O baseline clássico será implementado após a formalização dos rótulos e horizonte; em seguida, avaliar dimensão e mapeamento de amplitudes.
+**Próxima entrega:** estabilizar CI da anotação registry-aware, aplicar qualidade/dependência a um release real B3 quando seu contrato estiver publicado e estudar redundância/ablação. O baseline clássico será implementado após a formalização dos rótulos e horizonte; em seguida, avaliar dimensão e mapeamento de amplitudes.
