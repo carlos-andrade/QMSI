@@ -82,6 +82,6 @@ pytest
 
 ## Estado
 
-A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, registro bitemporal, resolução de validade e conhecimento por decisão, replay determinístico, atribuição de sessão, integridade de eventos e Snapshot Orchestrator. O pipeline resolve cada evento pela sua data válida usando o conhecimento disponível na decisão, reclassifica o ledger quando o corte diário avança e grava a proveniência do schedule/calendário no snapshot. A CI do pipeline integrada será registrada após a conclusão do workflow mais recente. Os testes usam fixtures sintéticas.
+A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, registro bitemporal, resolução de validade e conhecimento por decisão, replay determinístico, atribuição de sessão, integridade de eventos e Snapshot Orchestrator. O pipeline resolve cada evento pela sua data válida usando o conhecimento disponível na decisão, reclassifica o ledger quando o corte diário avança e grava a proveniência do schedule/calendário no snapshot. A CI do pipeline bitemporal integrado aprovou **305 testes em 1,00 s** (execução 296, run ID `49134174672`). Os testes usam fixtures sintéticas.
 
 **Ainda não há ingestão real tick WIN, fonte autorizada validada, reconstrução operacional completa do calendário B3, validação empírica dos canais, probabilidades calibradas ou vantagem estatística demonstrada.** BDI diário não substitui tick.
