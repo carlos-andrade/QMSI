@@ -26,6 +26,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - [Replay determinístico point-in-time V1](docs/DETERMINISTIC_REPLAY_V1.md)
 - [Integração Replay + Calendário V1](docs/REPLAY_CALENDAR_INTEGRATION_V1.md)
 - [Snapshot Orchestrator V1](docs/SNAPSHOT_ORCHESTRATOR_V1.md)
+- [Resolução bitemporal point-in-time do calendário V1](docs/POINT_IN_TIME_CALENDAR_RESOLUTION_V1.md)
 - [Contrato de calendário de negociação V1](docs/MARKET_CALENDAR_V1.md)
 - [Schedule Registry V2 — modelo bitemporal](docs/SCHEDULE_REGISTRY_V2_BITEMPORAL.md)
 - [Mathematical Foundations V1](docs/MATHEMATICAL_FOUNDATIONS.md)
@@ -47,6 +48,7 @@ Projeto de pesquisa e desenvolvimento de um modelo clássico **quantum-inspired*
 - `src/qmsi/channels/windows.py`: janelas causais por negócios e tempo.
 - `src/qmsi/validation/replay.py`: replay point-in-time por event-time ou receive-time.
 - `src/qmsi/validation/replay_calendar.py`: atribuição de calendário aos eventos incrementais do replay.
+- `src/qmsi/validation/calendar_resolution.py`: resolução conservadora do calendário a partir do Schedule Registry bitemporal.
 - `src/qmsi/validation/snapshot.py`: contrato de observações e snapshots sincronizados.
 - `src/qmsi/validation/snapshot_adapter.py`: validação de proveniência dos resultados dos canais.
 - `src/qmsi/validation/snapshot_orchestrator.py`: orquestra P/F/V/L/R em cada decisão operacional.
@@ -78,6 +80,6 @@ pytest
 
 ## Estado
 
-A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, registro bitemporal, replay determinístico, atribuição de sessão, integridade de eventos, adaptadores e Snapshot Orchestrator. O orquestrador foi testado com fixtures sintéticas e integra os cinco calculadores, emitindo indisponibilidade explícita quando um canal não tem aquecimento ou evidência suficiente. A CI do commit `9383549` aprovou 291 testes em 0,79 s.
+A infraestrutura de Data Engineering inclui contratos tick, calendário segmentado, registro bitemporal, resolução conservadora point-in-time, replay determinístico, atribuição de sessão, integridade de eventos, adaptadores e Snapshot Orchestrator. O resolvedor bitemporal seleciona a versão conhecida até o dia local anterior, pois as publicações disponíveis têm precisão diária. O orquestrador integra os cinco calculadores com fixtures sintéticas e emite indisponibilidade explícita quando um canal não tem aquecimento ou evidência suficiente. A CI do Snapshot Orchestrator aprovou 291 testes; a CI do resolvedor point-in-time aprovou 298 testes.
 
 **Ainda não há ingestão real tick WIN, fonte autorizada validada, reconstrução operacional completa do calendário B3, validação empírica dos canais, probabilidades calibradas ou vantagem estatística demonstrada.** BDI diário não substitui tick.
