@@ -149,6 +149,11 @@ def resolve_trades_as_of(
 
     resolved: list[ResolvedTrade] = []
     for trade_id, original in base_by_id.items():
+        # A trade not yet received is not part of the point-in-time market view.
+        if original.receive_timestamp > decision_timestamp:
+            continue
+        if original.event_timestamp > decision_timestamp:
+            raise ValueError(f"received original trade is future-dated at decision: {trade_id}")
         visible = sorted(
             (item for item in grouped[trade_id] if item.knowledge_time <= decision_timestamp),
             key=lambda item: item.knowledge_time,
@@ -166,7 +171,14 @@ def resolve_trades_as_of(
                 raise ValueError(f"revision follows cancellation for {trade_id}")
             applied.append(revision.revision_id)
             if revision.action is RevisionAction.REPLACE:
-                assert revision.replacement is not None
+                if revision.replacement is None:  # guarded by TradeRevision validation
+                    raise ValueError("REPLACE revision is missing replacement payload")
+                if revision.replacement.receive_timestamp is None:
+                    raise ValueError("replacement requires receive_timestamp")
+                if revision.replacement.receive_timestamp != revision.knowledge_time:
+                    raise ValueError("replacement receive_timestamp must equal knowledge_time")
+                if revision.replacement.event_timestamp > decision_timestamp:
+                    raise ValueError(f"replacement is future-dated at decision: {trade_id}")
                 effective = revision.replacement
             else:
                 active = False
