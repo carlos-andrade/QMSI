@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import math
@@ -198,3 +199,19 @@ def test_maximum_absolute_log_return_reports_largest_single_move():
     )
     result = calculate(events)
     assert result.maximum_absolute_log_return == pytest.approx(math.log(1.2))
+
+
+def test_risk_rejects_events_without_explicit_continuous_segment():
+    events = (
+        scoped_event(0, 100),
+        replace(
+            scoped_event(11, 101),
+            segment_id=None,
+            segment_status=None,
+            segment_open_timestamp=None,
+            segment_close_timestamp=None,
+        ),
+        scoped_event(20, 102),
+    )
+    with pytest.raises(ValueError, match="CONTINUOUS segment"):
+        calculate(events)
