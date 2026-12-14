@@ -60,6 +60,8 @@ class CriterionEvidence:
             not isinstance(ref, str) or not ref.strip() for ref in self.evidence_refs
         ):
             raise ValueError("evidence_refs must be a tuple of non-empty strings")
+        if self.observed_value is not None and type(self.observed_value) not in (str, int, float, bool):
+            raise TypeError("observed_value must be a JSON scalar or None")
         if isinstance(self.observed_value, float) and not math.isfinite(self.observed_value):
             raise ValueError("observed_value must be finite")
 
@@ -78,8 +80,14 @@ class StateLabelDecision:
             raise TypeError("state must be MarketState")
         if not isinstance(self.status, StateLabelStatus):
             raise TypeError("status must be StateLabelStatus")
-        if not self.criteria:
-            raise ValueError("a state decision requires at least one criterion")
+        if not isinstance(self.criteria, tuple) or not self.criteria:
+            raise ValueError("a state decision requires a non-empty criteria tuple")
+        if any(not isinstance(item, CriterionEvidence) for item in self.criteria):
+            raise TypeError("criteria must contain CriterionEvidence")
+        if not isinstance(self.reason_codes, tuple) or not self.reason_codes or any(
+            not isinstance(code, str) or not code.strip() for code in self.reason_codes
+        ):
+            raise ValueError("reason_codes must be a non-empty tuple of non-empty strings")
         if len({item.criterion_id for item in self.criteria}) != len(self.criteria):
             raise ValueError("criterion_id values must be unique within a state")
         if not isinstance(self.reason_codes, tuple) or not self.reason_codes:
@@ -123,6 +131,8 @@ class MultiLabelStateResult:
                 raise ValueError(f"{field} must be a lowercase SHA-256 digest")
         if not isinstance(self.decisions, tuple):
             raise TypeError("decisions must be a tuple")
+        if any(not isinstance(item, StateLabelDecision) for item in self.decisions):
+            raise TypeError("decisions must contain StateLabelDecision")
         states = [item.state for item in self.decisions]
         if len(states) != len(set(states)):
             raise ValueError("each market state may appear only once")
