@@ -1,6 +1,15 @@
 """Validation utilities for QMSI research."""
 
 from qmsi.validation.experiment_config import ExperimentConfig, ExperimentParameter
+from qmsi.validation.state_label_contract import (
+    CriterionEvidence,
+    CriterionStatus,
+    MarketState,
+    MultiLabelStateResult,
+    StateLabelDecision,
+    StateLabelStatus,
+    evaluate_state_criteria,
+)
 
 from qmsi.validation.label_windows import (
     FutureLabelWindow,
@@ -56,6 +65,13 @@ from qmsi.validation.event_integrity import (
 __all__ = [
     "ExperimentConfig",
     "ExperimentParameter",
+    "CriterionEvidence",
+    "CriterionStatus",
+    "MarketState",
+    "MultiLabelStateResult",
+    "StateLabelDecision",
+    "StateLabelStatus",
+    "evaluate_state_criteria",
     "FutureLabelWindow",
     "HorizonKind",
     "LabelHorizon",
