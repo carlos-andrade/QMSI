@@ -3,7 +3,7 @@
 **Mercado inicial:** WIN / Mini-Índice B3  
 **Plataforma:** Python  
 **Finalidade:** Combined — análise de estados e investigação preditiva  
-**Atualização:** 2026-12-13
+**Atualização:** 2026-12-14
 
 ## Situação atual
 
@@ -49,7 +49,7 @@ Avaliar C² versus dimensão maior; cinco canais não cabem sem compressão just
 **Gate:** invariantes matemáticos e contribuição incremental demonstrados.
 
 ### FASE 5 — Estados e probabilidades
-O protocolo candidato está documentado em [STATE_LABELING_PROTOCOL_V1.md](STATE_LABELING_PROTOCOL_V1.md). O extrator de janelas futuras está implementado em [label_windows.py](../src/qmsi/validation/label_windows.py), com contrato em [FUTURE_LABEL_WINDOW_BUILDER_V1.md](FUTURE_LABEL_WINDOW_BUILDER_V1.md) e testes sintéticos em [test_label_windows.py](../tests/test_label_windows.py). Ele separa horizontes CLOCK_TIME e TRADE_COUNT, exclui o instante t, exige atestação externa de cobertura para horizonte de relógio e censura a janela ao cruzar sessão. CI confirmada com sucesso no commit `f2177c442b895f8d52f7f6f3c99b154306a1e288`: 404 testes aprovados em 1,40 s (workflow 49170482479). O módulo não classifica os seis estados nem fixa limiares. Foi adicionado [EXPERIMENT_CONFIGURATION_V1.md](EXPERIMENT_CONFIGURATION_V1.md), com `ExperimentConfig` e `ExperimentParameter` imutáveis, vínculo a versões/hash do dataset, horizonte, métodos causais, base de preço, política de revisão/sessão, parâmetros unitários e fingerprint SHA-256. A configuração registra um desenho; não valida seus parâmetros nem classifica estados. Testes sintéticos em `tests/test_experiment_config.py`; CI ainda pendente. Próximos passos: confirmar CI; formalizar as métricas observáveis e critérios de cada estado sem defaults universais; depois implementar rótulos multi-label e auditoria de prevalência/cobertura em dados reais.
+O protocolo candidato está documentado em [STATE_LABELING_PROTOCOL_V1.md](STATE_LABELING_PROTOCOL_V1.md). O extrator de janelas futuras está implementado em [label_windows.py](../src/qmsi/validation/label_windows.py), com contrato em [FUTURE_LABEL_WINDOW_BUILDER_V1.md](FUTURE_LABEL_WINDOW_BUILDER_V1.md) e testes sintéticos em [test_label_windows.py](../tests/test_label_windows.py). Ele separa horizontes CLOCK_TIME e TRADE_COUNT, exclui o instante t, exige atestação externa de cobertura para horizonte de relógio e censura a janela ao cruzar sessão. CI confirmada com sucesso no commit `f2177c442b895f8d52f7f6f3c99b154306a1e288`: 404 testes aprovados em 1,40 s (workflow 49170482479). O módulo não classifica os seis estados nem fixa limiares. Foi adicionado [EXPERIMENT_CONFIGURATION_V1.md](EXPERIMENT_CONFIGURATION_V1.md), com `ExperimentConfig` e `ExperimentParameter` imutáveis, vínculo a versões/hash do dataset, horizonte, métodos causais, base de preço, política de revisão/sessão, parâmetros unitários e fingerprint SHA-256. A configuração registra um desenho; não valida seus parâmetros nem classifica estados. Testes sintéticos em `tests/test_experiment_config.py`; CI confirmada com sucesso no workflow 49175337536. Foi especificado [MULTILABEL_STATE_OBSERVABLES_V1.md](MULTILABEL_STATE_OBSERVABLES_V1.md), definindo observáveis, condições de disponibilidade e critérios configuráveis para os seis estados, preservando sobreposição multi-label e sem impor thresholds universais. Foi registrada a revisão independente [INTERFERENCE_FALSIFICATION_REVIEW_V1.md](INTERFERENCE_FALSIFICATION_REVIEW_V1.md): a fórmula de interferência testada falhou nos dois cenários sintéticos e não deve ser promovida; a revisão identifica baseline de prevalência ausente, clipping não auditado, calibração por fold e semântica de purging como próximos controles. Próximos passos: implementar o contrato multi-label com resultados TRUE/FALSE/UNAVAILABLE/AMBIGUOUS, motivos e proveniência; adicionar testes de sobreposição, censura, fluxo indisponível e revisão point-in-time.
 
 **Gate:** rótulos predefinidos e reproduzíveis, testes de cronologia/leakage aprovados, calibração OOS e comparação com baseline.
 
@@ -69,7 +69,7 @@ H1 interferência agrega informação; H2 coerência relaciona-se a persistênci
 
 Se o método quantum-inspired não superar baselines clássicos sob comparação justa, simplificar ou remover a complexidade. Fixtures sintéticas não substituem dados reais. Não declarar vantagem sem validação independente fora da amostra.
 
-**Próxima entrega QMSI:** validar a CI do envelope de configuração; em seguida, formalizar métricas e critérios de rotulagem multi-label dos seis estados e construir o classificador point-in-time com testes de censura, revisão, sobreposição e ausência de leakage. A integração com releases reais permanece condicionada ao contrato publicado pelo repositório B3; QMSI não duplica aquisição.
+**Próxima entrega QMSI:** implementar a saída multi-label versionada e point-in-time, com status ternário/quaternário explícito, motivos e evidências; cobrir censura, sobreposição, ausência de fluxo, revisões e leakage. Em paralelo, endurecer o protocolo de falsificação com baseline de prevalência e diagnósticos por fold. A integração com releases reais permanece condicionada ao contrato publicado pelo repositório B3; QMSI não duplica aquisição.
 
 ## Visualização conceitual do QMSI V1
 
